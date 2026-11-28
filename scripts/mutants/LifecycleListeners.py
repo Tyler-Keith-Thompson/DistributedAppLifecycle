@@ -17,6 +17,8 @@ D = "DistributedApplicationDelegate.swift"
 L = "ApplicationLaunchForwarding.swift"
 N = "ApplicationStateForwarding.swift"
 H = "ApplicationHandledEventForwarding.swift"
+C = "ApplicationCompletionForwarding.swift"
+G = "CompletionGroup.swift"
 
 MUTANTS = [
     # Every read creates the listeners again.
@@ -78,6 +80,8 @@ MUTANTS = [
     Mutant("dropsprotecteddatawillbecomeunavailable", N, "for listener in listeners { listener.applicationProtectedDataWillBecomeUnavailable?(application) }", "_ = application", mode="stmt"),
     Mutant("dropsprotecteddatadidbecomeavailable", N, "for listener in listeners { listener.applicationProtectedDataDidBecomeAvailable?(application) }", "_ = application", mode="stmt"),
     Mutant("dropsdiddiscardscenesessions", N, "for listener in listeners { listener.application?(application, didDiscardSceneSessions: sceneSessions) }", "_ = sceneSessions", mode="stmt"),
+    Mutant("dropsdidregister", N, "for listener in listeners { listener.application?(application, didRegisterForRemoteNotificationsWithDeviceToken: deviceToken) }", "_ = deviceToken", mode="stmt"),
+    Mutant("dropsdidfailtoregister", N, "for listener in listeners { listener.application?(application, didFailToRegisterForRemoteNotificationsWithError: error) }", "_ = error", mode="stmt"),
     # A notice sent to the listeners as another.
     Mutant("activeasresign", N, "listener.applicationDidBecomeActive?(application)", "listener.applicationWillResignActive?(application)"),
     Mutant("backgroundasforeground", N, "listener.applicationDidEnterBackground?(application)", "listener.applicationWillEnterForeground?(application)"),
@@ -105,4 +109,29 @@ MUTANTS = [
     Mutant("continueignoreslisteners", H, "listenerAnswers.contains(true) || appAnswer", "appAnswer", nth=2),
     Mutant("continueignoresapp", H, "listenerAnswers.contains(true) || appAnswer", "listenerAnswers.contains(true)", nth=2),
     Mutant("continueall", H, "listenerAnswers.contains(true) || appAnswer", "listenerAnswers.allSatisfy { $0 } && appAnswer", nth=2),
+    # The group counts a participant's second call, finishes before everyone has called, keeps
+    # only the last result, or calls the system's handler before the app's body has a handler.
+    Mutant("groupcountsrepeats", G, "!state.called[participant]", "true"),
+    Mutant("groupfinishesearly", G, "state.called.allSatisfy { $0 }", "state.called.contains(true)"),
+    Mutant("groupkeepslast", G, "combine(state.result, result)", "result"),
+    # The fetch results ranked wrongly, or a listener left out of the count, given the app's
+    # handler, or counted as reporting new data when it doesn't implement the method.
+    Mutant("fetchrank", C, "[Self.newData, .failed, .noData]", "[Self.failed, .newData, .noData]"),
+    Mutant("fetchcount", C, "listeners.count + 1", "listeners.count", nth=0),
+    Mutant("fetchinitial", C, ".noData", "UIBackgroundFetchResult.newData", nth=2),
+    Mutant("fetchapphandler", C, "appBody(handlers[0])", "appBody(handlers[handlers.count - 1])", nth=0),
+    Mutant("fetchunimplemented", C, "handler(.noData)", "handler(.newData)"),
+    Mutant("fetchimplemented", C, "listener.application?(application, didReceiveRemoteNotification: userInfo, fetchCompletionHandler: handler) != nil", "listener.application?(application, didReceiveRemoteNotification: userInfo, fetchCompletionHandler: handler) == nil"),
+    # The same for background sessions.
+    Mutant("sessioncount", C, "listeners.count + 1", "listeners.count", nth=1),
+    Mutant("sessionapphandler", C, "appBody { handlers[0](()) }", "appBody { handlers[handlers.count - 1](()) }"),
+    Mutant("sessionunimplemented", C, "if !implemented { handler(()) }", "_ = implemented", mode="stmt"),
+    Mutant("sessionimplemented", C, "listener.application?(application, handleEventsForBackgroundURLSession: identifier, completionHandler: { handler(()) }) != nil", "listener.application?(application, handleEventsForBackgroundURLSession: identifier, completionHandler: { handler(()) }) == nil"),
+    # The same for quick actions, which also combine as "all true" or start from true.
+    Mutant("shortcutcount", C, "listeners.count + 1", "listeners.count", nth=2),
+    Mutant("shortcutinitial", C, "false", "true", nth=1),
+    Mutant("shortcutcombine", C, "$0 || $1", "$0 && $1"),
+    Mutant("shortcutapphandler", C, "appBody(handlers[0])", "appBody(handlers[handlers.count - 1])", nth=1),
+    Mutant("shortcutunimplemented", C, "handler(false)", "handler(true)"),
+    Mutant("shortcutimplemented", C, "listener.application?(application, performActionFor: shortcutItem, completionHandler: handler) != nil", "listener.application?(application, performActionFor: shortcutItem, completionHandler: handler) == nil"),
 ]

@@ -18,6 +18,8 @@ enum Notice: String, CaseIterable, Sendable {
     case protectedDataWillBecomeUnavailable
     case protectedDataDidBecomeAvailable
     case didDiscardSceneSessions
+    case didRegisterForRemoteNotifications
+    case didFailToRegisterForRemoteNotifications
 
     /// Sends the notice through `family`'s forwarding.
     @MainActor
@@ -34,6 +36,8 @@ enum Notice: String, CaseIterable, Sendable {
         case .protectedDataWillBecomeUnavailable: family.applicationProtectedDataWillBecomeUnavailable(application)
         case .protectedDataDidBecomeAvailable: family.applicationProtectedDataDidBecomeAvailable(application)
         case .didDiscardSceneSessions: family.application(application, didDiscardSceneSessions: [])
+        case .didRegisterForRemoteNotifications: family.application(application, didRegisterForRemoteNotificationsWithDeviceToken: Data([1, 2]))
+        case .didFailToRegisterForRemoteNotifications: family.application(application, didFailToRegisterForRemoteNotificationsWithError: CocoaError(.featureUnsupported))
         }
     }
 
@@ -52,6 +56,8 @@ enum Notice: String, CaseIterable, Sendable {
         case .protectedDataWillBecomeUnavailable: delegate.applicationProtectedDataWillBecomeUnavailable?(application)
         case .protectedDataDidBecomeAvailable: delegate.applicationProtectedDataDidBecomeAvailable?(application)
         case .didDiscardSceneSessions: delegate.application?(application, didDiscardSceneSessions: [])
+        case .didRegisterForRemoteNotifications: delegate.application?(application, didRegisterForRemoteNotificationsWithDeviceToken: Data([1, 2]))
+        case .didFailToRegisterForRemoteNotifications: delegate.application?(application, didFailToRegisterForRemoteNotificationsWithError: CocoaError(.featureUnsupported))
         }
     }
 }
@@ -71,6 +77,8 @@ final class FirstNoticeListener: NSObject, DistributedApplicationDelegate {
     func applicationProtectedDataWillBecomeUnavailable(_ application: UIApplication) { Self.calls[.protectedDataWillBecomeUnavailable, default: 0] += 1 }
     func applicationProtectedDataDidBecomeAvailable(_ application: UIApplication) { Self.calls[.protectedDataDidBecomeAvailable, default: 0] += 1 }
     func application(_ application: UIApplication, didDiscardSceneSessions sceneSessions: Set<UISceneSession>) { Self.calls[.didDiscardSceneSessions, default: 0] += 1 }
+    func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) { Self.calls[.didRegisterForRemoteNotifications, default: 0] += 1 }
+    func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: any Error) { Self.calls[.didFailToRegisterForRemoteNotifications, default: 0] += 1 }
 }
 
 final class SecondNoticeListener: NSObject, DistributedApplicationDelegate {
@@ -88,6 +96,8 @@ final class SecondNoticeListener: NSObject, DistributedApplicationDelegate {
     func applicationProtectedDataWillBecomeUnavailable(_ application: UIApplication) { Self.calls[.protectedDataWillBecomeUnavailable, default: 0] += 1 }
     func applicationProtectedDataDidBecomeAvailable(_ application: UIApplication) { Self.calls[.protectedDataDidBecomeAvailable, default: 0] += 1 }
     func application(_ application: UIApplication, didDiscardSceneSessions sceneSessions: Set<UISceneSession>) { Self.calls[.didDiscardSceneSessions, default: 0] += 1 }
+    func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) { Self.calls[.didRegisterForRemoteNotifications, default: 0] += 1 }
+    func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: any Error) { Self.calls[.didFailToRegisterForRemoteNotifications, default: 0] += 1 }
 }
 
 enum FixtureNoticeListenerRecords {

@@ -105,12 +105,18 @@ struct DistributeAppDelegatesHandledExpansionTests {
                     let __macro_local_9appAnswerfMu12_ = __macro_local_7appBodyfMu12_()
                     return LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.application(application, continue: activity, restorationHandler: restore, appAnswer: __macro_local_9appAnswerfMu12_)
                 }
+                func application(_ application: UIKit.UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Foundation.Data) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.application(application, didRegisterForRemoteNotificationsWithDeviceToken: deviceToken)
+                }
+                func application(_ application: UIKit.UIApplication, didFailToRegisterForRemoteNotificationsWithError error: any Swift.Error) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.application(application, didFailToRegisterForRemoteNotificationsWithError: error)
+                }
                 func application(_ application: UIKit.UIApplication, willContinueUserActivityWithType userActivityType: String) -> Bool {
-                    func __macro_local_7appBodyfMu13_() -> Bool {
+                    func __macro_local_7appBodyfMu15_() -> Bool {
                         false
                     }
-                    let __macro_local_9appAnswerfMu13_ = __macro_local_7appBodyfMu13_()
-                    return LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.application(application, willContinueUserActivityWithType: userActivityType, appAnswer: __macro_local_9appAnswerfMu13_)
+                    let __macro_local_9appAnswerfMu15_ = __macro_local_7appBodyfMu15_()
+                    return LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.application(application, willContinueUserActivityWithType: userActivityType, appAnswer: __macro_local_9appAnswerfMu15_)
                 }
             }
             """

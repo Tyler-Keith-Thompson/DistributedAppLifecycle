@@ -1,0 +1,122 @@
+#if canImport(UIKit)
+import UIKit
+
+extension ListenerFamily where Listener == any DistributedApplicationDelegate {
+    /// Hands a remote notification to the app and every listener, and calls the system's handler
+    /// once all of them have called theirs, with the strongest result.
+    ///
+    /// The app's body and each listener that implements
+    /// `application(_:didReceiveRemoteNotification:fetchCompletionHandler:)` get a handler of their
+    /// own; one that doesn't implement it counts as reporting `.noData`. The system's handler gets
+    /// `.newData` if anyone reported it, else `.failed` if anyone reported it, else `.noData`. A
+    /// handler's second call is ignored, and if one is never called, neither is the system's.
+    ///
+    /// `@DistributeAppDelegates` calls this with the app's own method body.
+    ///
+    /// - Parameters:
+    ///   - application: The app, as the system passed it.
+    ///   - userInfo: The notification's payload, as the system passed it.
+    ///   - completionHandler: The system's handler.
+    ///   - appBody: The app's own method body, given the app's handler.
+    /// - Complexity: O(*n*) in the listeners.
+    @MainActor
+    public func application(
+        _ application: UIApplication,
+        didReceiveRemoteNotification userInfo: [AnyHashable: Any],
+        fetchCompletionHandler completionHandler: @escaping (UIBackgroundFetchResult) -> Void,
+        appBody: (_ completionHandler: @escaping (UIBackgroundFetchResult) -> Void) -> Void
+    ) {
+        let group = CompletionGroup(participants: listeners.count + 1, initial: .noData, combine: UIBackgroundFetchResult.strongest, completion: completionHandler)
+        // `participants` counts the app, so `handlers` is never empty.
+        let handlers = group.handlers
+        appBody(handlers[0])
+        for (listener, handler) in zip(listeners, handlers.dropFirst()) {
+            // A listener without the method reports the weakest result at once, so it never holds
+            // the system's handler up.
+            let implemented = listener.application?(application, didReceiveRemoteNotification: userInfo, fetchCompletionHandler: handler) != nil
+            if !implemented { handler(.noData) }
+        }
+    }
+
+    /// Hands a background URL session's events to the app and every listener, and calls the
+    /// system's handler once all of them have called theirs.
+    ///
+    /// The app's body and each listener that implements
+    /// `application(_:handleEventsForBackgroundURLSession:completionHandler:)` get a handler of
+    /// their own; one that doesn't implement it counts as done. A handler's second call is ignored,
+    /// and if one is never called, neither is the system's.
+    ///
+    /// `@DistributeAppDelegates` calls this with the app's own method body.
+    ///
+    /// - Parameters:
+    ///   - application: The app, as the system passed it.
+    ///   - identifier: The session's identifier, as the system passed it.
+    ///   - completionHandler: The system's handler.
+    ///   - appBody: The app's own method body, given the app's handler.
+    /// - Complexity: O(*n*) in the listeners.
+    @MainActor
+    public func application(
+        _ application: UIApplication,
+        handleEventsForBackgroundURLSession identifier: String,
+        completionHandler: @escaping () -> Void,
+        appBody: (_ completionHandler: @escaping () -> Void) -> Void
+    ) {
+        let group = CompletionGroup(participants: listeners.count + 1, initial: (), combine: { _, _ in }, completion: { _ in completionHandler() })
+        // `participants` counts the app, so `handlers` is never empty.
+        let handlers = group.handlers
+        appBody { handlers[0](()) }
+        for (listener, handler) in zip(listeners, handlers.dropFirst()) {
+            // A listener without the method reports the weakest result at once, so it never holds
+            // the system's handler up.
+            let implemented = listener.application?(application, handleEventsForBackgroundURLSession: identifier, completionHandler: { handler(()) }) != nil
+            if !implemented { handler(()) }
+        }
+    }
+
+    #if !os(tvOS)
+    /// Hands a home screen quick action to the app and every listener, and calls the system's
+    /// handler once all of them have called theirs, with `true` if any of them succeeded.
+    ///
+    /// The app's body and each listener that implements
+    /// `application(_:performActionFor:completionHandler:)` get a handler of their own; one that
+    /// doesn't implement it counts as reporting `false`. A handler's second call is ignored, and if
+    /// one is never called, neither is the system's.
+    ///
+    /// `@DistributeAppDelegates` calls this with the app's own method body.
+    ///
+    /// - Parameters:
+    ///   - application: The app, as the system passed it.
+    ///   - shortcutItem: The quick action, as the system passed it.
+    ///   - completionHandler: The system's handler.
+    ///   - appBody: The app's own method body, given the app's handler.
+    /// - Complexity: O(*n*) in the listeners.
+    @MainActor
+    public func application(
+        _ application: UIApplication,
+        performActionFor shortcutItem: UIApplicationShortcutItem,
+        completionHandler: @escaping (Bool) -> Void,
+        appBody: (_ completionHandler: @escaping (Bool) -> Void) -> Void
+    ) {
+        let group = CompletionGroup(participants: listeners.count + 1, initial: false, combine: { $0 || $1 }, completion: completionHandler)
+        // `participants` counts the app, so `handlers` is never empty.
+        let handlers = group.handlers
+        appBody(handlers[0])
+        for (listener, handler) in zip(listeners, handlers.dropFirst()) {
+            // A listener without the method reports the weakest result at once, so it never holds
+            // the system's handler up.
+            let implemented = listener.application?(application, performActionFor: shortcutItem, completionHandler: handler) != nil
+            if !implemented { handler(false) }
+        }
+    }
+    #endif
+}
+
+extension UIBackgroundFetchResult {
+    /// The stronger of two results: new data over a failure over no data.
+    @Sendable
+    fileprivate static func strongest(_ first: Self, _ second: Self) -> Self {
+        // A result this list doesn't name yet loses to every one it does.
+        [Self.newData, .failed, .noData].first { $0 == first || $0 == second } ?? first
+    }
+}
+#endif

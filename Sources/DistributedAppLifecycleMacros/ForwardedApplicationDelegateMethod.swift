@@ -1,7 +1,7 @@
 import SwiftSyntax
 
 /// An application delegate method `@DistributeAppDelegates` forwards to the listeners: its base
-/// name, its parameters and how its answers combine.
+/// name, its parameters and how the app's and the listeners' replies combine.
 struct ForwardedApplicationDelegateMethod: Hashable {
     /// One parameter of a forwarded method, as the macro writes it when it adds the method.
     struct Parameter: Hashable {
@@ -30,12 +30,22 @@ struct ForwardedApplicationDelegateMethod: Hashable {
         }
     }
 
+    /// How a method replies to the system.
+    enum Reply: Hashable {
+        /// It returns nothing.
+        case nothing
+        /// It returns a `Bool` that means `answer`.
+        case answer(Answer)
+        /// It calls the completion handler it takes last, once it and every listener are done.
+        case completionHandler
+    }
+
     /// The method's base name, such as `applicationDidBecomeActive`.
     let baseName: String
     /// The method's parameters, in order.
     let parameters: [Parameter]
-    /// What the method's answer means, or `nil` for a method that returns nothing.
-    let answer: Answer?
+    /// How the method replies to the system.
+    let reply: Reply
 
     /// Every method the macro forwards.
     static let all: [Self] = [
@@ -50,21 +60,44 @@ struct ForwardedApplicationDelegateMethod: Hashable {
         .notice("applicationSignificantTimeChange"),
         .notice("applicationProtectedDataWillBecomeUnavailable"),
         .notice("applicationProtectedDataDidBecomeAvailable"),
-        .application([Parameter(label: "didDiscardSceneSessions", name: "sceneSessions", type: "Set<UIKit.UISceneSession>")], answer: nil),
+        .application([Parameter(label: "didDiscardSceneSessions", name: "sceneSessions", type: "Set<UIKit.UISceneSession>")], reply: .nothing),
+        .application([Parameter(label: "didRegisterForRemoteNotificationsWithDeviceToken", name: "deviceToken", type: "Foundation.Data")], reply: .nothing),
+        .application([Parameter(label: "didFailToRegisterForRemoteNotificationsWithError", name: "error", type: "any Swift.Error")], reply: .nothing),
         .application(
             [
                 Parameter(label: "open", name: "url", type: "Foundation.URL"),
                 Parameter(label: "options", name: "options", type: "[UIKit.UIApplication.OpenURLOptionsKey: Any]"),
             ],
-            answer: .handled
+            reply: .answer(.handled)
         ),
-        .application([Parameter(label: "willContinueUserActivityWithType", name: "userActivityType", type: "String")], answer: .handled),
+        .application([Parameter(label: "willContinueUserActivityWithType", name: "userActivityType", type: "String")], reply: .answer(.handled)),
         .application(
             [
                 Parameter(label: "continue", name: "userActivity", type: "Foundation.NSUserActivity"),
                 Parameter(label: "restorationHandler", name: "restorationHandler", type: "@escaping ([any UIKit.UIUserActivityRestoring]?) -> Void"),
             ],
-            answer: .handled
+            reply: .answer(.handled)
+        ),
+        .application(
+            [
+                Parameter(label: "didReceiveRemoteNotification", name: "userInfo", type: "[AnyHashable: Any]"),
+                Parameter(label: "fetchCompletionHandler", name: "completionHandler", type: "@escaping (UIKit.UIBackgroundFetchResult) -> Void"),
+            ],
+            reply: .completionHandler
+        ),
+        .application(
+            [
+                Parameter(label: "handleEventsForBackgroundURLSession", name: "identifier", type: "String"),
+                Parameter(label: "completionHandler", name: "completionHandler", type: "@escaping () -> Void"),
+            ],
+            reply: .completionHandler
+        ),
+        .application(
+            [
+                Parameter(label: "performActionFor", name: "shortcutItem", type: "UIKit.UIApplicationShortcutItem"),
+                Parameter(label: "completionHandler", name: "completionHandler", type: "@escaping (Bool) -> Void"),
+            ],
+            reply: .completionHandler
         ),
     ]
 
@@ -77,10 +110,19 @@ struct ForwardedApplicationDelegateMethod: Hashable {
         self = method
     }
 
-    private init(baseName: String, parameters: [Parameter], answer: Answer?) {
+    private init(baseName: String, parameters: [Parameter], reply: Reply) {
         self.baseName = baseName
         self.parameters = parameters
-        self.answer = answer
+        self.reply = reply
+    }
+
+    /// Whether the macro adds the method to a delegate that doesn't declare it.
+    ///
+    /// A method that takes a completion handler is forwarded only when the app's delegate declares
+    /// it: implementing one changes what the system does (it expects a background mode, or hands
+    /// the delegate a shortcut), which a listener mustn't impose on an app.
+    var isAddedWhenMissing: Bool {
+        reply != .completionHandler
     }
 
     /// The method as the app's delegate gets it when it doesn't declare it: no body of its own, so
@@ -92,22 +134,24 @@ struct ForwardedApplicationDelegateMethod: Hashable {
         let parameterList = parameters.map(\.declaration).joined(separator: ", ")
         return """
             @ForwardedToApplicationDelegates
-            \(raw: modifiers)func \(raw: baseName)(\(raw: parameterList))\(raw: answer == nil ? "" : " -> Bool")
+            \(raw: modifiers)func \(raw: baseName)(\(raw: parameterList))\(raw: reply == .nothing ? "" : " -> Bool")
             """
     }
 
     /// The call that hands the event to every listener, with the app's answer for a method that
-    /// answers.
+    /// answers, or the app's body for one that takes a completion handler.
     ///
     /// - Parameters:
     ///   - arguments: The names of the method's parameters, in order.
     ///   - appAnswer: The name of the constant holding the app's own answer, for a method that
     ///     answers.
-    func forwarding(arguments: [TokenSyntax], appAnswer: TokenSyntax) -> ExprSyntax {
+    ///   - appBody: The name of the local function holding the app's own body, for a method that
+    ///     takes a completion handler.
+    func forwarding(arguments: [TokenSyntax], appAnswer: TokenSyntax, appBody: TokenSyntax) -> ExprSyntax {
         let labeled = zip(parameters, arguments).map { parameter, argument in
             parameter.label == "_" ? argument.text : "\(parameter.label): \(argument.text)"
         }
-        let argumentList = (labeled + (answer == nil ? [] : ["appAnswer: \(appAnswer.text)"])).joined(separator: ", ")
+        let argumentList = (labeled + reply.appArgument(appAnswer: appAnswer, appBody: appBody)).joined(separator: ", ")
         return """
             LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.\(raw: baseName)(\(raw: argumentList))
             """
@@ -117,17 +161,28 @@ struct ForwardedApplicationDelegateMethod: Hashable {
 extension ForwardedApplicationDelegateMethod {
     /// A launch method, `application(_:<label>:)`, whose answer says whether to go on.
     fileprivate static func launch(_ label: String) -> Self {
-        .application([Parameter(label: label, name: "launchOptions", type: "[UIKit.UIApplication.LaunchOptionsKey: Any]?")], answer: .shouldContinue)
+        .application([Parameter(label: label, name: "launchOptions", type: "[UIKit.UIApplication.LaunchOptionsKey: Any]?")], reply: .answer(.shouldContinue))
     }
 
     /// A notice of a state change or system event, `<baseName>(_:)`, which doesn't answer.
     fileprivate static func notice(_ baseName: String) -> Self {
-        Self(baseName: baseName, parameters: [.application], answer: nil)
+        Self(baseName: baseName, parameters: [.application], reply: .nothing)
     }
 
     /// A method named `application`, which takes the app and then `parameters`.
-    fileprivate static func application(_ parameters: [Parameter], answer: Answer?) -> Self {
-        Self(baseName: "application", parameters: [.application] + parameters, answer: answer)
+    fileprivate static func application(_ parameters: [Parameter], reply: Reply) -> Self {
+        Self(baseName: "application", parameters: [.application] + parameters, reply: reply)
+    }
+}
+
+extension ForwardedApplicationDelegateMethod.Reply {
+    /// The argument that hands the listeners' forwarding the app's part of the reply, if it has one.
+    fileprivate func appArgument(appAnswer: TokenSyntax, appBody: TokenSyntax) -> [String] {
+        switch self {
+        case .nothing: []
+        case .answer: ["appAnswer: \(appAnswer.text)"]
+        case .completionHandler: ["appBody: \(appBody.text)"]
+        }
     }
 }
 

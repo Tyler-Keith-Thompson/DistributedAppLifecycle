@@ -35,8 +35,17 @@
 ///   restoration handler.
 /// - The system notices `applicationDidReceiveMemoryWarning(_:)`,
 ///   `applicationSignificantTimeChange(_:)`, `applicationProtectedDataWillBecomeUnavailable(_:)`,
-///   `applicationProtectedDataDidBecomeAvailable(_:)` and
-///   `application(_:didDiscardSceneSessions:)`.
+///   `applicationProtectedDataDidBecomeAvailable(_:)`,
+///   `application(_:didDiscardSceneSessions:)`,
+///   `application(_:didRegisterForRemoteNotificationsWithDeviceToken:)` and
+///   `application(_:didFailToRegisterForRemoteNotificationsWithError:)`.
+/// - `application(_:didReceiveRemoteNotification:fetchCompletionHandler:)`,
+///   `application(_:handleEventsForBackgroundURLSession:completionHandler:)` and
+///   `application(_:performActionFor:completionHandler:)`, but only when the delegate declares
+///   them, since declaring one changes what the system does. The delegate's body and every
+///   listener get a completion handler of their own, and the system's is called once, after all
+///   of them have called theirs. Its result is the strongest reported: new data over a failure
+///   over no data, or, for a quick action, `true` if the delegate or any listener performed it.
 ///
 /// In an app that uses scenes, UIKit sends the state changes, URLs and user activities to the
 /// scene delegate rather than the app's, so the app delegate's methods for them aren't called.
@@ -62,7 +71,9 @@
     named(application(_:didDiscardSceneSessions:)),
     named(application(_:open:options:)),
     named(application(_:willContinueUserActivityWithType:)),
-    named(application(_:continue:restorationHandler:))
+    named(application(_:continue:restorationHandler:)),
+    named(application(_:didRegisterForRemoteNotificationsWithDeviceToken:)),
+    named(application(_:didFailToRegisterForRemoteNotificationsWithError:))
 )
 @attached(memberAttribute)
 public macro DistributeAppDelegates() = #externalMacro(module: "DistributedAppLifecycleMacros", type: "DistributeAppDelegatesMacro")

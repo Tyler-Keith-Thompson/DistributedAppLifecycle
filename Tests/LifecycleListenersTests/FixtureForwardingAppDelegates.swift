@@ -67,6 +67,29 @@ final class LoggingLifecycleListener: NSObject, UIApplicationDelegate {
         LifecycleLog.events.append("listener: didDiscardSceneSessions")
     }
 
+    func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
+        LifecycleLog.events.append("listener: didRegisterForRemoteNotifications")
+    }
+
+    func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: any Error) {
+        LifecycleLog.events.append("listener: didFailToRegisterForRemoteNotifications")
+    }
+
+    func application(_ application: UIApplication, didReceiveRemoteNotification userInfo: [AnyHashable: Any], fetchCompletionHandler completionHandler: @escaping (UIBackgroundFetchResult) -> Void) {
+        LifecycleLog.events.append("listener: fetch")
+        completionHandler(.noData)
+    }
+
+    func application(_ application: UIApplication, handleEventsForBackgroundURLSession identifier: String, completionHandler: @escaping () -> Void) {
+        LifecycleLog.events.append("listener: session")
+        completionHandler()
+    }
+
+    func application(_ application: UIApplication, performActionFor shortcutItem: UIApplicationShortcutItem, completionHandler: @escaping (Bool) -> Void) {
+        LifecycleLog.events.append("listener: shortcut")
+        completionHandler(false)
+    }
+
     func application(_ app: UIApplication, open url: URL, options: [UIApplication.OpenURLOptionsKey: Any] = [:]) -> Bool {
         LifecycleLog.events.append("listener: openURL")
         return false
@@ -141,6 +164,14 @@ final class NoticingFixtureAppDelegate: NSObject, UIApplicationDelegate {
     func application(_ application: UIApplication, didDiscardSceneSessions sceneSessions: Set<UISceneSession>) {
         LifecycleLog.events.append("app: didDiscardSceneSessions")
     }
+
+    func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
+        LifecycleLog.events.append("app: didRegisterForRemoteNotifications")
+    }
+
+    func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: any Error) {
+        LifecycleLog.events.append("app: didFailToRegisterForRemoteNotifications")
+    }
 }
 
 /// An app delegate that declares every handled event, each logging its name and answering `answer`.
@@ -161,6 +192,32 @@ final class HandlingFixtureAppDelegate: NSObject, UIApplicationDelegate {
     func application(_ application: UIApplication, continue userActivity: NSUserActivity, restorationHandler: @escaping ([any UIUserActivityRestoring]?) -> Void) -> Bool {
         LifecycleLog.events.append("app: continueUserActivity")
         return answer
+    }
+}
+
+/// An app delegate that declares every method that takes a completion handler, each logging its
+/// name and calling the handler at once: with `fetchResult`, or `true` for a quick action.
+@DistributeAppDelegates
+final class CompletingFixtureAppDelegate: NSObject, UIApplicationDelegate {
+    let fetchResult: UIBackgroundFetchResult
+
+    init(fetchResult: UIBackgroundFetchResult) {
+        self.fetchResult = fetchResult
+    }
+
+    func application(_ application: UIApplication, didReceiveRemoteNotification userInfo: [AnyHashable: Any], fetchCompletionHandler handler: @escaping (UIBackgroundFetchResult) -> Void) {
+        LifecycleLog.events.append("app: fetch")
+        handler(fetchResult)
+    }
+
+    func application(_ application: UIApplication, handleEventsForBackgroundURLSession identifier: String, completionHandler: @escaping () -> Void) {
+        LifecycleLog.events.append("app: session")
+        completionHandler()
+    }
+
+    func application(_ application: UIApplication, performActionFor shortcutItem: UIApplicationShortcutItem, completionHandler: @escaping (Bool) -> Void) {
+        LifecycleLog.events.append("app: shortcut")
+        completionHandler(true)
     }
 }
 

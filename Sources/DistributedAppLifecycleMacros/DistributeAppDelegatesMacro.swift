@@ -7,7 +7,8 @@ import SwiftSyntaxMacros
 ///
 /// Each forwarded method the class declares in its body gets `@ForwardedToApplicationDelegates`,
 /// which keeps the method's own body and runs it first; each it doesn't declare is added with that
-/// attribute and no body, which the attribute fills (an app answer of `true` for a launch method).
+/// attribute and no body, which the attribute fills (an app answer of `true` for a launch method),
+/// except a method that takes a completion handler, which is forwarded only when declared.
 /// A method inside an `#if` clause counts as declared. It refuses a declaration that isn't a
 /// class.
 public enum DistributeAppDelegatesMacro: MemberMacro, MemberAttributeMacro {
@@ -28,7 +29,7 @@ public enum DistributeAppDelegatesMacro: MemberMacro, MemberAttributeMacro {
         // A method that witnesses a protocol requirement of a public class must be public too.
         let modifiers = delegate.isPublic ? "public " : ""
         return ForwardedApplicationDelegateMethod.all
-            .filter { !declared.contains($0) }
+            .filter { $0.isAddedWhenMissing && !declared.contains($0) }
             .map { $0.synthesized(modifiers: modifiers) }
     }
 

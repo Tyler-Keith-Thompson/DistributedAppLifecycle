@@ -126,5 +126,35 @@ extension ListenerFamily where Listener == any DistributedApplicationDelegate {
     public func application(_ application: UIApplication, didDiscardSceneSessions sceneSessions: Set<UISceneSession>) {
         for listener in listeners { listener.application?(application, didDiscardSceneSessions: sceneSessions) }
     }
+
+    /// Tells every listener that implements
+    /// `application(_:didRegisterForRemoteNotificationsWithDeviceToken:)` that the app registered
+    /// for remote notifications.
+    ///
+    /// `@DistributeAppDelegates` calls this after the app's own method has run.
+    ///
+    /// - Parameters:
+    ///   - application: The app, as the system passed it.
+    ///   - deviceToken: The token that addresses this device, as the system passed it.
+    /// - Complexity: O(*n*) in the listeners.
+    @MainActor
+    public func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
+        for listener in listeners { listener.application?(application, didRegisterForRemoteNotificationsWithDeviceToken: deviceToken) }
+    }
+
+    /// Tells every listener that implements
+    /// `application(_:didFailToRegisterForRemoteNotificationsWithError:)` that the app couldn't
+    /// register for remote notifications.
+    ///
+    /// `@DistributeAppDelegates` calls this after the app's own method has run.
+    ///
+    /// - Parameters:
+    ///   - application: The app, as the system passed it.
+    ///   - error: Why registering failed, as the system passed it.
+    /// - Complexity: O(*n*) in the listeners.
+    @MainActor
+    public func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: any Error) {
+        for listener in listeners { listener.application?(application, didFailToRegisterForRemoteNotificationsWithError: error) }
+    }
 }
 #endif

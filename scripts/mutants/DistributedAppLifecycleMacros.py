@@ -100,10 +100,19 @@ MUTANTS = [
     # The launch methods don't answer, or the notices do.
     Mutant(
         "launchanswers", FM,
-        '.application([Parameter(label: label, name: "launchOptions", type: "[UIKit.UIApplication.LaunchOptionsKey: Any]?")], answer: .shouldContinue)',
-        '.application([Parameter(label: label, name: "launchOptions", type: "[UIKit.UIApplication.LaunchOptionsKey: Any]?")], answer: nil)',
+        '.application([Parameter(label: label, name: "launchOptions", type: "[UIKit.UIApplication.LaunchOptionsKey: Any]?")], reply: .answer(.shouldContinue))',
+        '.application([Parameter(label: label, name: "launchOptions", type: "[UIKit.UIApplication.LaunchOptionsKey: Any]?")], reply: .nothing)',
     ),
-    Mutant("noticeanswers", FM, "Self(baseName: baseName, parameters: [.application], answer: nil)", "Self(baseName: baseName, parameters: [.application], answer: .shouldContinue)"),
+    Mutant("noticeanswers", FM, "Self(baseName: baseName, parameters: [.application], reply: .nothing)", "Self(baseName: baseName, parameters: [.application], reply: .answer(.shouldContinue))"),
+    # The registration notices dropped from the table.
+    Mutant("dropsregistered", FM, '"didRegisterForRemoteNotificationsWithDeviceToken"', '"didRegisterForRemoteNotificationsWithToken"'),
+    Mutant("dropsfailedtoregister", FM, '"didFailToRegisterForRemoteNotificationsWithError"', '"didFailToRegisterForRemoteNotifications"'),
+    # A method that takes a completion handler dropped from the table, added to a delegate that
+    # doesn't declare it, or replying as a notice.
+    Mutant("dropsfetch", FM, '"fetchCompletionHandler"', '"fetchHandler"'),
+    Mutant("addscompletionmethods", FM, "reply != .completionHandler", "true"),
+    # nth 1 is the background session row's reply.
+    Mutant("completionasnotice", FM, ".completionHandler", "ForwardedApplicationDelegateMethod.Reply.nothing", nth=1),
     # A handled event combined as "should continue", or either rule assuming the other's answer
     # for a delegate without the method. nth 1 is open URL's row (0 is the switch's pattern).
     Mutant("openurlrule", FM, ".handled", "ForwardedApplicationDelegateMethod.Answer.shouldContinue", nth=1),
@@ -111,8 +120,9 @@ MUTANTS = [
     Mutant("handledwithoutmethod", FM, '"false"', "String(true)"),
     Mutant("continuewithoutmethod", FM, '"true"', "String(false)"),
     # The added method loses its return type, or the call loses the app's answer or its labels.
-    Mutant("synthesizedreturn", FM, 'answer == nil ? "" : " -> Bool"', '""'),
-    Mutant("forwardingappanswer", FM, r'answer == nil ? [] : ["appAnswer: \(appAnswer.text)"]', "[]"),
+    Mutant("synthesizedreturn", FM, 'reply == .nothing ? "" : " -> Bool"', '""'),
+    Mutant("forwardingappanswer", FM, r'["appAnswer: \(appAnswer.text)"]', "[]"),
+    Mutant("forwardingappbody", FM, r'["appBody: \(appBody.text)"]', "[]"),
     Mutant("forwardinglabels", FM, 'parameter.label == "_"', "true"),
     # The body drops the app's own body, answers false for a method with none, or ignores the
     # app's answer. `[]` and `Array(names)` keep each mutant's text apart from the others'.
@@ -120,15 +130,23 @@ MUTANTS = [
     Mutant("missingbodyanswer", B, r'["\(raw: answer.withoutMethod)"]', '["true"]'),
     Mutant(
         "appanswernotused", B,
-        "method.forwarding(arguments: names, appAnswer: appAnswer)",
-        'method.forwarding(arguments: Array(names), appAnswer: .identifier("true"))',
+        "method.forwarding(arguments: names, appAnswer: appAnswer, appBody: appBody)",
+        'method.forwarding(arguments: Array(names), appAnswer: .identifier("true"), appBody: appBody)',
     ),
     # The body passes the parameters in the wrong order, or the label for the name.
     Mutant("parameterorder", FM, "zip(parameters, arguments)", "zip(parameters, arguments.reversed())"),
     Mutant("labelforname", B, "parameter.secondName ?? parameter.firstName", "parameter.firstName"),
-    # A notice runs its body as if it answered, or a launch method as if it didn't.
-    Mutant("answerasnotice", B, "method.answer", "nil"),
-    Mutant("noticeasanswer", B, "method.answer", "Optional(method.answer ?? .shouldContinue)"),
+    # A launch method or a completion method runs its body as if it were a notice. (FM's
+    # noticeanswers plants the reverse.)
+    Mutant("answerasnotice", B, "method.reply", "ForwardedApplicationDelegateMethod.Reply.nothing"),
+    # A completion method's body dropped, or given its first parameter rather than the handler.
+    # (labelforname gives the handler another name than the app's.)
+    Mutant("completiondropsbody", B, r"function.body?.statements.map(\.trimmed) ?? []", "[]"),
+    Mutant(
+        "completionfirstparameter", B,
+        'zip(names, parameters).map { name, parameter in "_ \\(name.text): \\(parameter.type.trimmedDescription)" }.last',
+        'zip(names, parameters).map { name, parameter in "_ \\(name.text): \\(parameter.type.trimmedDescription)" }.first',
+    ),
     # A notice drops the app's body, doesn't call it, or doesn't call the listeners.
     Mutant("noticedropsbody", B, "!body.statements.isEmpty", "false"),
     Mutant("noticebodynotcalled", B, r'"\(appBody)()"', '"()"'),
