@@ -71,7 +71,7 @@ APPLE_ONLY_TESTS = []
 # test host and .bazelrc's simulator settings, which the app type, --ios and --simulator ship. A
 # target in PERFORMANCE_TESTS too takes only its debug tests into the simulator; its Performance/
 # tests stay on the Mac and Linux.
-SIMULATOR_TESTS = []
+SIMULATOR_TESTS = ["LifecycleListenersTests"]
 
 # Environment variables a test target's tests read, by test target name: Bazel runs a test with
 # almost none of the caller's environment, so each name listed is handed through to that target's
@@ -107,6 +107,7 @@ MOCKING = "mockable/Mockable"
 MODULES = [
     # Discovery
     ("LifecycleKinds", "Discovery", "LifecycleKind: the LinkerSets kind of each delegate family's listener records, with no dependencies so the macro plugin and the library both import it.", []),
+    ("LifecycleListeners", "Discovery", "ListenerFamily: the listeners of one kind, read through LinkerSets and each created once for the process's life; DistributedApplicationDelegate, the app delegate listeners' protocol.", ["LifecycleKinds", "linkersets/LinkerSetsRuntime"]),
 ]
 
 # Modules only iOS builds: SwiftUI views and what they draw with. Bazel builds them for the
@@ -205,6 +206,7 @@ EXECUTABLES = [
 # holds tests. (name, dependencies)
 TEST_TARGETS = [
     ("LifecycleKindsTests", ["LifecycleKinds", TEST_SUPPORT]),
+    ("LifecycleListenersTests", ["LifecycleListeners", "linkersets/LinkerSets", "swift-property-based/PropertyBased", TEST_SUPPORT]),
     (f"{PROJECT}Tests", [PROJECT]),
 ]
 

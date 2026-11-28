@@ -14,6 +14,7 @@ let bazelFiles = ["BUILD.bazel"]
 let products: [Product] = [
     .library(name: "DistributedAppLifecycle", targets: ["DistributedAppLifecycle"]),
     .library(name: "LifecycleKinds", targets: ["LifecycleKinds"]),
+    .library(name: "LifecycleListeners", targets: ["LifecycleListeners"]),
 ]
 
 let dependencies: [Package.Dependency] = [
@@ -26,14 +27,16 @@ let dependencies: [Package.Dependency] = [
 let targets: [Target] = [
     // Discovery
     .target(name: "LifecycleKinds", exclude: bazelFiles),
+    .target(name: "LifecycleListeners", dependencies: ["LifecycleKinds", .product(name: "LinkerSetsRuntime", package: "linkersets")], exclude: bazelFiles),
 
     // Umbrella: `import DistributedAppLifecycle` imports every module.
-    .target(name: "DistributedAppLifecycle", dependencies: ["LifecycleKinds"], exclude: bazelFiles),
+    .target(name: "DistributedAppLifecycle", dependencies: ["LifecycleKinds", "LifecycleListeners"], exclude: bazelFiles),
 
     // Shared fixtures (data only) for every test target.
     .target(name: "DistributedAppLifecycleTestSupport", path: "Tests/DistributedAppLifecycleTestSupport", exclude: bazelFiles),
 
     .testTarget(name: "LifecycleKindsTests", dependencies: ["LifecycleKinds", "DistributedAppLifecycleTestSupport"], exclude: bazelFiles),
+    .testTarget(name: "LifecycleListenersTests", dependencies: ["LifecycleListeners", .product(name: "LinkerSets", package: "linkersets"), .product(name: "PropertyBased", package: "swift-property-based"), "DistributedAppLifecycleTestSupport"], exclude: bazelFiles),
     .testTarget(name: "DistributedAppLifecycleTests", dependencies: ["DistributedAppLifecycle"], exclude: bazelFiles),
 ]
 

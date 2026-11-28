@@ -1,0 +1,44 @@
+# Planted bugs for LifecycleListeners; run with `just mutate LifecycleListeners`. See scripts/mutate.py.
+#
+# Each mutant is Mutant(name, file, old, new), where `old` occurs once in
+# Sources/LifecycleListeners/<file> (or `nth=` picks one), and mode="stmt" replaces whole statements
+# rather than an expression. Every mutant must be caught; one that survives needs a test, or a note
+# here saying why it is equivalent to the original.
+#
+# The mutants in DistributedApplicationDelegate.swift sit under `#if canImport(UIKit)`, so only the
+# simulator half of LifecycleListenersTests can catch them.
+#
+# Known equivalent mutants (they survive by design): none.
+
+TESTS = ["LifecycleListenersTests"]
+
+F = "ListenerFamily.swift"
+D = "DistributedApplicationDelegate.swift"
+
+MUTANTS = [
+    # Every read creates the listeners again.
+    Mutant("nocachelookup", F, "if let created = createdListeners[key] as? [Listener] { return created }", "_ = key", mode="stmt"),
+    Mutant("nocachestore", F, "createdListeners[key] = created", "_ = created", mode="stmt"),
+    # Families of different kinds share one entry.
+    Mutant("keyignoreskind", F, "kind.rawValue", "0"),
+    # A kind's records read as another type share the entry of those read as they are.
+    Mutant("keyignoresmetatype", F, "ObjectIdentifier(metatype)", "ObjectIdentifier(Never.self)"),
+    # Families of one kind and record type but different listener types share one entry.
+    Mutant("keyignoreslistener", F, "ObjectIdentifier(Listener.self)", "ObjectIdentifier(Never.self)"),
+    # One recorded type gets no listener.
+    Mutant(
+        "dropsalistener", F,
+        "LinkerSet<Metatype>(kind: kind).values.map(create)",
+        "Array(LinkerSet<Metatype>(kind: kind).values.dropFirst().map(create))",
+    ),
+    Mutant("storesanotherkind", F, "self.kind = kind", "self.kind = LinkerSetKind(rawValue: kind.rawValue ^ 1)", mode="stmt"),
+    # The program's application delegates read from another family's kind.
+    Mutant("applicationdelegateskind", D, "LinkerSetKind(rawValue: LifecycleKind.appDelegate)", "LinkerSetKind(rawValue: LifecycleKind.sceneDelegate)"),
+    # A family of application delegates ignores the kind it was given.
+    Mutant(
+        "applicationdelegatesofkind", D,
+        "self.init(kind: kind, reading: (any DistributedApplicationDelegate.Type).self) { $0.init() }",
+        "self.init(kind: LinkerSetKind(rawValue: LifecycleKind.appDelegate), reading: (any DistributedApplicationDelegate.Type).self) { $0.init() }",
+        mode="stmt",
+    ),
+]

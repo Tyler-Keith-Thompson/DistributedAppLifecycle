@@ -69,6 +69,7 @@ print(LifecycleKind.appDelegate == 0x6461_7064)  // true
 | Module | Holds |
 |---|---|
 | `LifecycleKinds` | `LifecycleKind`: the LinkerSets kind of each delegate family's listener records |
+| `LifecycleListeners` | `ListenerFamily`: the listeners recorded under one kind, each created once for the life of the process; `DistributedApplicationDelegate`, the protocol app delegate listeners conform to |
 
 ## Development
 

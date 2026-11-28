@@ -10,6 +10,7 @@ swift_library(
     module_name = "DistributedAppLifecycle",
     deps = [
         "//Sources/LifecycleKinds",
+        "//Sources/LifecycleListeners",
     ],
     visibility = ["//visibility:public"],
 )
@@ -21,6 +22,7 @@ docc_archive(
     catalog = glob(["*.docc/**"], allow_empty = True),
     deps = [
         "//Sources/LifecycleKinds:LifecycleKindsDocumentation",
+        "//Sources/LifecycleListeners:LifecycleListenersDocumentation",
     ],
     tags = ["manual"],
     visibility = ["//visibility:public"],

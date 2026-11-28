@@ -23,3 +23,4 @@ print(LifecycleKind.appDelegate == 0x6461_7064)  // true
 ### Modules
 
 - ``/LifecycleKinds``
+- ``/LifecycleListeners``

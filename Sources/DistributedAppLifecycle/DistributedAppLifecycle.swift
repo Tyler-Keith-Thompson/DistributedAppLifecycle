@@ -3,3 +3,4 @@
 // Umbrella: `import DistributedAppLifecycle` imports every module.
 
 @_exported import LifecycleKinds
+@_exported import LifecycleListeners
