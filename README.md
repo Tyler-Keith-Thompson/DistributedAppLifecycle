@@ -28,7 +28,8 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
 }
 ```
 
-The macros are being built; this shows the API the project is working toward.
+`@DistributedAppDelegate` is available. `@DistributeAppDelegates`, which forwards the events, is
+not yet.
 
 [Documentation](https://tyler-keith-thompson.github.io/DistributedAppLifecycle/documentation/)
 
@@ -69,7 +70,7 @@ print(LifecycleKind.appDelegate == 0x6461_7064)  // true
 | Module | Holds |
 |---|---|
 | `LifecycleKinds` | `LifecycleKind`: the LinkerSets kind of each delegate family's listener records |
-| `LifecycleListeners` | `ListenerFamily`: the listeners recorded under one kind, each created once for the life of the process; `DistributedApplicationDelegate`, the protocol app delegate listeners conform to |
+| `LifecycleListeners` | `ListenerFamily`: the listeners recorded under one kind, each created once for the life of the process; `DistributedApplicationDelegate`, the protocol app delegate listeners conform to; `@DistributedAppDelegate`, the macro that makes a class one |
 
 ## Development
 

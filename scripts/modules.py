@@ -43,10 +43,11 @@ PACKAGES = [
     ("swiftprng", "https://github.com/Tyler-Keith-Thompson/SwiftPRNG", "0.0.1"),
     # Discovery of the listeners: the records the macros write and the sets the library reads.
     ("linkersets", "https://github.com/Tyler-Keith-Thompson/LinkerSets", "0.0.31"),
-    # The macros' compiler plugin. The same range of majors as LinkerSets', whose macro support the
-    # plugin builds on, so adopters on any of them can resolve both. Widen the upper bound when a
-    # major ships and the plugin passes its tests on it.
-    ("swift-syntax", "https://github.com/swiftlang/swift-syntax", "range:509.0.0..<605.0.0"),
+    # The macros' compiler plugin. Every major LinkerSets' macro support admits from 600 on: 600 is
+    # the first with SwiftSyntaxMacrosGenericTestSupport, which the expansion tests use, and no
+    # Swift 6.4 toolchain pairs with 509 to 599, so the lower majors would gain nobody. Widen the
+    # upper bound when a major ships and the plugin passes its tests on it.
+    ("swift-syntax", "https://github.com/swiftlang/swift-syntax", "range:600.0.0..<605.0.0"),
     # Mocks generated from protocols (`@Mockable`). Uncomment when a module first needs one; see
     # MOCKING below.
     # ("mockable", "https://github.com/Kolos65/Mockable", "0.6.4"),
@@ -107,7 +108,7 @@ MOCKING = "mockable/Mockable"
 MODULES = [
     # Discovery
     ("LifecycleKinds", "Discovery", "LifecycleKind: the LinkerSets kind of each delegate family's listener records, with no dependencies so the macro plugin and the library both import it.", []),
-    ("LifecycleListeners", "Discovery", "ListenerFamily: the listeners of one kind, read through LinkerSets and each created once for the process's life; DistributedApplicationDelegate, the app delegate listeners' protocol.", ["LifecycleKinds", "linkersets/LinkerSetsRuntime"]),
+    ("LifecycleListeners", "Discovery", "ListenerFamily: the listeners of one kind, read through LinkerSets and each created once for the process's life; DistributedApplicationDelegate, the app delegate listeners' protocol, and @DistributedAppDelegate, the macro that records one.", ["LifecycleKinds", "DistributedAppLifecycleMacros", "linkersets/LinkerSetsRuntime"]),
 ]
 
 # Modules only iOS builds: SwiftUI views and what they draw with. Bazel builds them for the
@@ -185,7 +186,9 @@ GENERATED_SOURCES = {}
 # the same sources compiled as a library in the test's package, since rules_swift builds a
 # test's plugin dependency for the host and loads it as a plugin, not as a module. (In the
 # plugin's own package that library's swiftmodule would collide with the plugin's.)
-MACROS = []
+MACROS = [
+    ("DistributedAppLifecycleMacros", "Macros", "The compiler plugin of @DistributedAppDelegate: a LinkerSets record of kind \"dapd\" holding the listener's type, and the refusals of a type that can't be one.", ["LifecycleKinds", "linkersets/LinkerSetsMacroSupport", "swift-syntax/SwiftCompilerPlugin", "swift-syntax/SwiftDiagnostics", "swift-syntax/SwiftSyntax", "swift-syntax/SwiftSyntaxBuilder", "swift-syntax/SwiftSyntaxMacros"]),
+]
 
 # SwiftPM command plugins: (name, verb, description, reason), run with `swift package <verb>`.
 # Each is a `.plugin` target with a product of the same name, its sources in Plugins/<name>
@@ -206,6 +209,7 @@ EXECUTABLES = [
 # holds tests. (name, dependencies)
 TEST_TARGETS = [
     ("LifecycleKindsTests", ["LifecycleKinds", TEST_SUPPORT]),
+    ("DistributedAppLifecycleMacrosTests", ["DistributedAppLifecycleMacros", "swift-syntax/SwiftSyntax", "swift-syntax/SwiftSyntaxMacroExpansion", "swift-syntax/SwiftSyntaxMacrosGenericTestSupport"]),
     ("LifecycleListenersTests", ["LifecycleListeners", "linkersets/LinkerSets", "swift-property-based/PropertyBased", TEST_SUPPORT]),
     (f"{PROJECT}Tests", [PROJECT]),
 ]

@@ -1,0 +1,78 @@
+# Sources that must not compile, each with the errors it must report, and controls that must.
+# Hand-written: no Package.swift target holds them (see tools/compile_failure_test.bzl).
+#
+# @DistributedAppDelegate and the protocol it requires exist under `#if canImport(UIKit)` alone, so
+# every fixture type-checks for the iOS simulator, against modules built for it, and runs on macOS
+# alone. Each refusal of a type at file scope or in a type reports one error: the macro's, with no
+# second from the conformance its extension would otherwise add. A local type reports two, as the
+# compiler refuses any extension macro on it before the macro runs.
+
+load("//tools:compile_failure_test.bzl", "swift_compile_failure_test")
+
+# IOS_MINIMUM in scripts/modules.py. The fixtures' deps are built for it too (the rule's transition).
+IOS_MINIMUM_OS = "18.0"
+
+PLUGIN = "//Sources/DistributedAppLifecycleMacros"
+
+# (fixture, errors it must report, how many errors it reports)
+FAILURES = [
+    ("NotAClass", ["error: '@DistributedAppDelegate' applies to a final class: an application delegate is an NSObject"], 1),
+    ("NonFinalClass", ["error: '@DistributedAppDelegate' applies to a final class: mark the class 'final'"], 1),
+    ("NoSuperclass", ["error: '@DistributedAppDelegate' applies to a subclass of NSObject: an application delegate is an NSObject"], 1),
+    ("NoInitializer", ["error: '@DistributedAppDelegate' needs the class to have an 'init()': each listener is created with it, once"], 1),
+    ("GenericClass", ["error: '@DistributedAppDelegate' cannot apply to a generic type: a record holds one concrete type"], 1),
+    # A local type takes no extension macro, so the compiler adds its own error to LinkerSets'.
+    ("LocalClass", [
+        "error: '@DistributedAppDelegate' applies at file scope or in a type, not inside a function, closure or accessor: a record is a global",
+        "error: local type cannot have attached extension macro",
+    ], 2),
+    # The macro can't see that an extension's type is generic, so the record is written and the
+    # compiler refuses it inside the expansion.
+    ("ClassInGenericExtension", ["error: static stored properties not supported in generic types"], 0),
+    # The compiler's error, not the macro's: the syntax doesn't say whether a superclass is an
+    # NSObject, so this class has only the protocol, and the conformance the macro adds fails.
+    ("NotAnNSObject", ["error: cannot declare conformance to 'NSObjectProtocol' in Swift; 'AnalyticsLifecycle' should inherit 'NSObject' instead"], 0),
+]
+
+[
+    swift_compile_failure_test(
+        name = name,
+        size = "small",
+        src = name + ".swift",
+        error_count = error_count,
+        expected_errors = errors,
+        ios_simulator_minimum_os = IOS_MINIMUM_OS,
+        plugin = PLUGIN,
+        plugin_module_name = "DistributedAppLifecycleMacros",
+        tags = ["debug-only"],
+        target_compatible_with = ["@platforms//os:macos"],
+        deps = ["//Sources/LifecycleListeners"],
+    )
+    for name, errors, error_count in FAILURES
+]
+
+# The controls: a module that marks listeners depends on LifecycleListeners, or the umbrella,
+# alone.
+swift_compile_failure_test(
+    name = "AcceptedAppDelegates",
+    size = "small",
+    src = "AcceptedAppDelegates.swift",
+    ios_simulator_minimum_os = IOS_MINIMUM_OS,
+    plugin = PLUGIN,
+    plugin_module_name = "DistributedAppLifecycleMacros",
+    tags = ["debug-only"],
+    target_compatible_with = ["@platforms//os:macos"],
+    deps = ["//Sources/LifecycleListeners"],
+)
+
+swift_compile_failure_test(
+    name = "AcceptedThroughUmbrella",
+    size = "small",
+    src = "AcceptedThroughUmbrella.swift",
+    ios_simulator_minimum_os = IOS_MINIMUM_OS,
+    plugin = PLUGIN,
+    plugin_module_name = "DistributedAppLifecycleMacros",
+    tags = ["debug-only"],
+    target_compatible_with = ["@platforms//os:macos"],
+    deps = ["//Sources/DistributedAppLifecycle"],
+)
