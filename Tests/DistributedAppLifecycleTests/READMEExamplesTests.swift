@@ -6,8 +6,8 @@ import Testing
 @Suite("README examples")
 struct READMEExamplesTests {
     @Test("Usage")
-    func usage() throws {
-        let greeting = try Greeting(name: "Ada").formal().punctuated(with: "!")
-        #expect(greeting.text == "Good day, Ada!")
+    func usage() {
+        // The LinkerSets kind of app delegate listeners' records: "dapd".
+        #expect(LifecycleKind.appDelegate == 0x6461_7064)
     }
 }

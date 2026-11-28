@@ -18,12 +18,12 @@ let package = Package(
     targets: [
         .target(
             name: "ExampleViews",
-            dependencies: [.product(name: "Greetings", package: "DistributedAppLifecycle")],
+            dependencies: [.product(name: "LifecycleKinds", package: "DistributedAppLifecycle")],
             exclude: bazelFiles
         ),
         .testTarget(
             name: "ExampleViewsTests",
-            dependencies: ["ExampleViews", .product(name: "Greetings", package: "DistributedAppLifecycle")]
+            dependencies: ["ExampleViews", .product(name: "LifecycleKinds", package: "DistributedAppLifecycle")]
         ),
     ]
 )

@@ -41,6 +41,12 @@ PACKAGES = [
     ("swift-property-based", "https://github.com/x-sheep/swift-property-based", "2.0.1"),
     # Tests only: seeded generators and draws that reproduce on every platform.
     ("swiftprng", "https://github.com/Tyler-Keith-Thompson/SwiftPRNG", "0.0.1"),
+    # Discovery of the listeners: the records the macros write and the sets the library reads.
+    ("linkersets", "https://github.com/Tyler-Keith-Thompson/LinkerSets", "0.0.31"),
+    # The macros' compiler plugin. The same range of majors as LinkerSets', whose macro support the
+    # plugin builds on, so adopters on any of them can resolve both. Widen the upper bound when a
+    # major ships and the plugin passes its tests on it.
+    ("swift-syntax", "https://github.com/swiftlang/swift-syntax", "range:509.0.0..<605.0.0"),
     # Mocks generated from protocols (`@Mockable`). Uncomment when a module first needs one; see
     # MOCKING below.
     # ("mockable", "https://github.com/Kolos65/Mockable", "0.6.4"),
@@ -99,8 +105,8 @@ MOCKING = "mockable/Mockable"
 
 # (name, group, description, dependencies)
 MODULES = [
-    # Example
-    ("Greetings", "Example", "Greeting: a greeting composed from a name and modifiers. Replace with the first real module.", []),
+    # Discovery
+    ("LifecycleKinds", "Discovery", "LifecycleKind: the LinkerSets kind of each delegate family's listener records, with no dependencies so the macro plugin and the library both import it.", []),
 ]
 
 # Modules only iOS builds: SwiftUI views and what they draw with. Bazel builds them for the
@@ -198,7 +204,7 @@ EXECUTABLES = [
 # Test targets. SwiftPM rejects a target with no sources, so list a target only once its directory
 # holds tests. (name, dependencies)
 TEST_TARGETS = [
-    ("GreetingsTests", ["Greetings", TEST_SUPPORT, "swift-property-based/PropertyBased", "swiftprng/Generators", "swiftprng/Sampling"]),
+    ("LifecycleKindsTests", ["LifecycleKinds", TEST_SUPPORT]),
     (f"{PROJECT}Tests", [PROJECT]),
 ]
 

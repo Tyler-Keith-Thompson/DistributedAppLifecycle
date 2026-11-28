@@ -2,4 +2,4 @@
 //
 // Umbrella: `import DistributedAppLifecycle` imports every module.
 
-@_exported import Greetings
+@_exported import LifecycleKinds

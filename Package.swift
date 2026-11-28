@@ -13,25 +13,27 @@ let bazelFiles = ["BUILD.bazel"]
 // the type checker.
 let products: [Product] = [
     .library(name: "DistributedAppLifecycle", targets: ["DistributedAppLifecycle"]),
-    .library(name: "Greetings", targets: ["Greetings"]),
+    .library(name: "LifecycleKinds", targets: ["LifecycleKinds"]),
 ]
 
 let dependencies: [Package.Dependency] = [
     .package(url: "https://github.com/x-sheep/swift-property-based", from: "2.0.1"),
     .package(url: "https://github.com/Tyler-Keith-Thompson/SwiftPRNG", from: "0.0.1"),
+    .package(url: "https://github.com/Tyler-Keith-Thompson/LinkerSets", from: "0.0.31"),
+    .package(url: "https://github.com/swiftlang/swift-syntax", "509.0.0"..<"605.0.0"),
 ]
 
 let targets: [Target] = [
-    // Example
-    .target(name: "Greetings", exclude: bazelFiles),
+    // Discovery
+    .target(name: "LifecycleKinds", exclude: bazelFiles),
 
     // Umbrella: `import DistributedAppLifecycle` imports every module.
-    .target(name: "DistributedAppLifecycle", dependencies: ["Greetings"], exclude: bazelFiles),
+    .target(name: "DistributedAppLifecycle", dependencies: ["LifecycleKinds"], exclude: bazelFiles),
 
     // Shared fixtures (data only) for every test target.
     .target(name: "DistributedAppLifecycleTestSupport", path: "Tests/DistributedAppLifecycleTestSupport", exclude: bazelFiles),
 
-    .testTarget(name: "GreetingsTests", dependencies: ["Greetings", "DistributedAppLifecycleTestSupport", .product(name: "PropertyBased", package: "swift-property-based"), .product(name: "Generators", package: "swiftprng"), .product(name: "Sampling", package: "swiftprng")], exclude: bazelFiles),
+    .testTarget(name: "LifecycleKindsTests", dependencies: ["LifecycleKinds", "DistributedAppLifecycleTestSupport"], exclude: bazelFiles),
     .testTarget(name: "DistributedAppLifecycleTests", dependencies: ["DistributedAppLifecycle"], exclude: bazelFiles),
 ]
 

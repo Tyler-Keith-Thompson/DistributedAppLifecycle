@@ -49,7 +49,7 @@ Then add a product to your target, either the umbrella or individual modules:
 .target(name: "MyApp", dependencies: [
     .product(name: "DistributedAppLifecycle", package: "DistributedAppLifecycle"),
     // or, for example:
-    // .product(name: "Greetings", package: "DistributedAppLifecycle"),
+    // .product(name: "LifecycleKinds", package: "DistributedAppLifecycle"),
 ]),
 ```
 
@@ -60,15 +60,15 @@ Every example here is a test in `Tests/DistributedAppLifecycleTests`, so it cann
 ```swift
 import DistributedAppLifecycle
 
-let greeting = try Greeting(name: "Ada").formal().punctuated(with: "!")
-print(greeting.text)  // Good day, Ada!
+// The LinkerSets kind of app delegate listeners' records: "dapd".
+print(LifecycleKind.appDelegate == 0x6461_7064)  // true
 ```
 
 ## Modules
 
 | Module | Holds |
 |---|---|
-| `Greetings` | `Greeting`: a greeting composed from a name and modifiers |
+| `LifecycleKinds` | `LifecycleKind`: the LinkerSets kind of each delegate family's listener records |
 
 ## Development
 

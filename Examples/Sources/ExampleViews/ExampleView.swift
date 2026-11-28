@@ -1,30 +1,27 @@
-import Greetings
+import LifecycleKinds
 
 #if canImport(SwiftUI)
 import SwiftUI
 
-/// The screen every example app shows: a greeting for a name.
+/// The screen every example app shows: the kind its app delegate listeners are recorded under.
 public struct ExampleView: View {
-    private let greeting: Greeting
-
-    /// A screen showing `greeting`.
-    public init(greeting: Greeting) {
-        self.greeting = greeting
-    }
+    /// A screen showing the app delegate listeners' kind.
+    public init() {}
 
     public var body: some View {
-        Text(greeting.text)
+        Text("App delegate listeners: \(LifecycleKind.letters(of: LifecycleKind.appDelegate))")
             .font(.title)
             .padding()
     }
 }
 #endif
 
-extension Greeting {
-    /// The greeting the example apps open with.
+extension LifecycleKind {
+    /// The four ASCII letters `kind` is read from, most significant byte first.
     ///
-    /// - Throws: `EmptyName`, as `Greeting(name:)` does, though its name, "World", isn't empty.
-    public static func example() throws(EmptyName) -> Greeting {
-        try Greeting(name: "World").casual().punctuated(with: "!")
+    /// - Parameter kind: A kind, such as `LifecycleKind.appDelegate`.
+    /// - Returns: The kind's bytes as text, such as `"dapd"`.
+    public static func letters(of kind: UInt32) -> String {
+        String(decoding: [24, 16, 8, 0].map { UInt8(truncatingIfNeeded: kind >> $0) }, as: UTF8.self)
     }
 }

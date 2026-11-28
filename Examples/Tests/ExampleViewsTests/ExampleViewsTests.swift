@@ -1,12 +1,12 @@
 import ExampleViews
-import Greetings
+import LifecycleKinds
 import Testing
 
 @Suite struct ExampleViewsTests {
-    @Test func `The example apps open by greeting the world casually`() throws {
-        let expected = "Hi, World!"
+    @Test func `The example apps show the app delegate kind as its four letters`() {
+        let expected = "dapd"
 
-        let actual = try Greeting.example().text
+        let actual = LifecycleKind.letters(of: LifecycleKind.appDelegate)
 
         #expect(actual == expected)
     }

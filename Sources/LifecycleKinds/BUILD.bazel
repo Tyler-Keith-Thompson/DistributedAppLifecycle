@@ -3,18 +3,18 @@
 load("//tools:docc.bzl", "docc_archive")
 load("//tools:swift_rules.bzl", "swift_library")
 
-# Greeting: a greeting composed from a name and modifiers. Replace with the first real module.
+# LifecycleKind: the LinkerSets kind of each delegate family's listener records, with no dependencies so the macro plugin and the library both import it.
 swift_library(
-    name = "Greetings",
+    name = "LifecycleKinds",
     srcs = glob(["**/*.swift"]),
-    module_name = "Greetings",
+    module_name = "LifecycleKinds",
     visibility = ["//visibility:public"],
 )
 
 # The module's DocC archive, merged into //:docs. `manual` keeps it out of `bazel build //...`.
 docc_archive(
-    name = "GreetingsDocumentation",
-    module = ":Greetings",
+    name = "LifecycleKindsDocumentation",
+    module = ":LifecycleKinds",
     catalog = glob(["*.docc/**"], allow_empty = True),
     tags = ["manual"],
     visibility = ["//visibility:public"],
