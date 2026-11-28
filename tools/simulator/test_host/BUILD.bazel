@@ -1,0 +1,45 @@
+load("@rules_apple//apple:tvos.bzl", "tvos_application")
+load("@rules_apple//apple:visionos.bzl", "visionos_application")
+load("//tools:swift_rules.bzl", "swift_library")
+
+swift_library(
+    name = "TestHostLibrary",
+    testonly = True,
+    srcs = glob(["**/*.swift"]),
+    module_name = "TestHost",
+    target_compatible_with = select({
+        "@platforms//os:tvos": [],
+        "@platforms//os:visionos": [],
+        "//conditions:default": ["@platforms//:incompatible"],
+    }),
+)
+
+# The hosts the tvOS and visionOS simulator tests run in (scripts/modules.py names them as each
+# tvos_unit_test's and visionos_unit_test's test_host): without one, a test runs as a logic test,
+# where UIKit has no application to give a window a scene. One Info.plist serves both, as neither
+# needs a key of its own. Keep minimum_os_version in step with PLATFORMS there.
+#
+# Built only as the hosts of tests only a Mac runs, so `manual`: `bazel test //...` on Linux would
+# otherwise build them and find no tvOS or visionOS toolchain. Not `target_compatible_with`: the
+# rule builds itself for its platform, where no constraint tells the host machine apart.
+tvos_application(
+    name = "tvos",
+    testonly = True,
+    bundle_id = "com.example.distributedapplifecycle.testhost.tvos",
+    infoplists = ["Info.plist"],
+    minimum_os_version = "18.0",
+    tags = ["manual"],
+    visibility = ["//visibility:public"],
+    deps = [":TestHostLibrary"],
+)
+
+visionos_application(
+    name = "visionos",
+    testonly = True,
+    bundle_id = "com.example.distributedapplifecycle.testhost.visionos",
+    infoplists = ["Info.plist"],
+    minimum_os_version = "2.0",
+    tags = ["manual"],
+    visibility = ["//visibility:public"],
+    deps = [":TestHostLibrary"],
+)

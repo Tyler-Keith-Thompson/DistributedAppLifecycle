@@ -93,10 +93,13 @@ final class LoggingLifecycleListener: NSObject, UIApplicationDelegate {
         completionHandler()
     }
 
+    // tvOS has no home screen quick actions.
+    #if !os(tvOS)
     func application(_ application: UIApplication, performActionFor shortcutItem: UIApplicationShortcutItem, completionHandler: @escaping (Bool) -> Void) {
         LifecycleLog.events.append("listener: shortcut")
         completionHandler(false)
     }
+    #endif
 
     func application(_ app: UIApplication, open url: URL, options: [UIApplication.OpenURLOptionsKey: Any] = [:]) -> Bool {
         LifecycleLog.events.append("listener: openURL")
@@ -231,10 +234,14 @@ final class CompletingFixtureAppDelegate: NSObject, UIApplicationDelegate {
         completionHandler()
     }
 
+    // tvOS has no home screen quick actions. Declared inside the `#if`, it is still forwarded where
+    // it compiles.
+    #if !os(tvOS)
     func application(_ application: UIApplication, performActionFor shortcutItem: UIApplicationShortcutItem, completionHandler: @escaping (Bool) -> Void) {
         LifecycleLog.events.append("app: shortcut")
         completionHandler(true)
     }
+    #endif
 }
 
 /// An app delegate that declares no forwarded method.

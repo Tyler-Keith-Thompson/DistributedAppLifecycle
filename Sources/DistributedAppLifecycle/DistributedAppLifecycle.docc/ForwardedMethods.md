@@ -57,7 +57,7 @@ handler, the system's isn't called either.
 | `application(_:didFailToRegisterForRemoteNotificationsWithError:)` | None |
 | `application(_:didReceiveRemoteNotification:fetchCompletionHandler:)` | Strongest fetch result, when declared |
 | `application(_:handleEventsForBackgroundURLSession:completionHandler:)` | Called once everyone is done, when declared |
-| `application(_:performActionFor:completionHandler:)` | Any true, when declared |
+| `application(_:performActionFor:completionHandler:)` | Any true, when declared. Not on tvOS. |
 
 In an app that uses scenes, UIKit sends the state changes, URLs and user activities to the scene
 delegate rather than the app's, so the app delegate's methods for them aren't called. Mark the
@@ -91,6 +91,15 @@ it needs the same mark. It reaches only the listeners that conform to `UIWindowS
 | `scene(_:willContinueUserActivityWithType:)` | Called |
 | `scene(_:continue:)` | Called |
 | `windowScene(_:didUpdateEffectiveGeometry:)` | Called, from iOS, tvOS and visionOS 26 |
+
+## tvOS, visionOS and Mac Catalyst
+
+UIKit's app and scene delegates run on tvOS, visionOS and Mac Catalyst as well, and both macros
+forward the same methods there as on iOS, with one exception. tvOS has no home screen quick
+actions: `UIApplicationShortcutItem` doesn't exist there, so
+`application(_:performActionFor:completionHandler:)` isn't forwarded on tvOS. An app delegate that
+builds for tvOS as well declares the method under `#if !os(tvOS)`, and the macro still forwards it
+on every platform where it compiles.
 
 ## macOS
 

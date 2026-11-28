@@ -22,9 +22,12 @@ final class CompletingListener: NSObject, DistributedApplicationDelegate {
         Self.sessionHandlers.append(completionHandler)
     }
 
+    // tvOS has no home screen quick actions.
+    #if !os(tvOS)
     func application(_ application: UIApplication, performActionFor shortcutItem: UIApplicationShortcutItem, completionHandler: @escaping (Bool) -> Void) {
         Self.shortcutHandlers.append(completionHandler)
     }
+    #endif
 }
 
 final class OtherCompletingListener: NSObject, DistributedApplicationDelegate {
@@ -42,9 +45,12 @@ final class OtherCompletingListener: NSObject, DistributedApplicationDelegate {
         Self.sessionHandlers.append(completionHandler)
     }
 
+    // tvOS has no home screen quick actions.
+    #if !os(tvOS)
     func application(_ application: UIApplication, performActionFor shortcutItem: UIApplicationShortcutItem, completionHandler: @escaping (Bool) -> Void) {
         Self.shortcutHandlers.append(completionHandler)
     }
+    #endif
 }
 
 enum FixtureCompletingListenerRecords {

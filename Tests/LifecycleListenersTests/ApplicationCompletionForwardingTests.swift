@@ -146,6 +146,8 @@ struct ApplicationCompletionForwardingTests {
         #expect(actual == expected)
     }
 
+    // tvOS has no home screen quick actions: UIApplicationShortcutItem is unavailable there.
+    #if !os(tvOS)
     @Test(
         "The system's quick action handler is called once, after everyone, with true if any of them succeeded",
         arguments: [true, false], [[true, true], [true, false], [false, true], [false, false]]
@@ -183,6 +185,7 @@ struct ApplicationCompletionForwardingTests {
 
         #expect(actual == expected)
     }
+    #endif
 }
 
 @Suite("@DistributeAppDelegates: forwarding methods that take a completion handler at run time")
@@ -220,6 +223,8 @@ struct DistributeAppDelegatesCompletionTests {
         #expect(actual == expected)
     }
 
+    // tvOS has no home screen quick actions: UIApplicationShortcutItem is unavailable there.
+    #if !os(tvOS)
     @Test("A declared quick action method runs the app's body, then the listener's, and the system's handler gets the app's result")
     func declaredShortcut() {
         let sut: any UIApplicationDelegate = CompletingFixtureAppDelegate(fetchResult: .noData)
@@ -234,7 +239,20 @@ struct DistributeAppDelegatesCompletionTests {
         #expect(actual == expected)
     }
 
-    @Test("A delegate that doesn't declare a method that takes a completion handler isn't given one")
+    @Test("A delegate that doesn't declare the quick action method isn't given one")
+    func undeclaredShortcutNotAdded() {
+        let sut: any UIApplicationDelegate = EmptyFixtureAppDelegate()
+        LifecycleLog.events = []
+        let expectedEvents: [String] = []
+
+        let shortcut: Void? = sut.application?(UIApplication.shared, performActionFor: UIApplicationShortcutItem(type: "fixture", localizedTitle: "Fixture"), completionHandler: { _ in })
+
+        #expect(shortcut == nil)
+        #expect(LifecycleLog.events == expectedEvents)
+    }
+    #endif
+
+    @Test("A delegate that doesn't declare a fetch or background session method isn't given one")
     func undeclaredNotAdded() {
         let sut: any UIApplicationDelegate = EmptyFixtureAppDelegate()
         LifecycleLog.events = []
@@ -242,11 +260,9 @@ struct DistributeAppDelegatesCompletionTests {
 
         let fetch: Void? = sut.application?(UIApplication.shared, didReceiveRemoteNotification: [:], fetchCompletionHandler: { _ in })
         let session: Void? = sut.application?(UIApplication.shared, handleEventsForBackgroundURLSession: "fixture", completionHandler: {})
-        let shortcut: Void? = sut.application?(UIApplication.shared, performActionFor: UIApplicationShortcutItem(type: "fixture", localizedTitle: "Fixture"), completionHandler: { _ in })
 
         #expect(fetch == nil)
         #expect(session == nil)
-        #expect(shortcut == nil)
         #expect(LifecycleLog.events == expectedEvents)
     }
 }

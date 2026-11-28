@@ -49,6 +49,11 @@
 ///   of them have called theirs. Its result is the strongest reported: new data over a failure
 ///   over no data, or, for a quick action, `true` if the delegate or any listener performed it.
 ///
+/// It forwards the same methods on iOS, iPadOS, tvOS, visionOS and Mac Catalyst, except
+/// `application(_:performActionFor:completionHandler:)` on tvOS, which has no quick actions. A
+/// delegate that builds for tvOS too declares that method under `#if !os(tvOS)`, and it is
+/// forwarded wherever it compiles.
+///
 /// In an app that uses scenes, UIKit sends the state changes, URLs and user activities to the
 /// scene delegate rather than the app's, so the app delegate's methods for them aren't called.
 /// Mark the scene delegate with ``DistributeSceneDelegates()`` to forward them.

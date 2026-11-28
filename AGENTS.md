@@ -22,9 +22,9 @@ Sources/<Module>/                One directory per module, each with a generated
 Sources/DistributedAppLifecycle/             Umbrella module (@_exported imports) and the landing DocC catalog
 Plugins/<Plugin>/                SwiftPM command plugins (PLUGINS in scripts/modules.py); Bazel builds none
 Tests/<Module>Tests/             One test target per module; Performance/ holds speed-reliant tests
-tools/test_host/                 The empty app every simulator test runs inside, so windows get a scene
+tools/test_host/                 The empty app every iOS simulator test runs inside, so windows get a scene
 tools/ui_test/                   The runner every UI test (`ios_ui_test`) takes, or its pre-action for one's own: it uninstalls the app first
-tools/watchos/                   The watchOS simulator tests' runner and the device build test's rule (WATCH_SIMULATOR_TESTS)
+tools/simulator/                 The tvOS, visionOS and watchOS simulator tests' runners, their tvOS and visionOS hosts (test_host/) and the device build test's rule (PLATFORM_SIMULATOR_TESTS)
 Tests/DistributedAppLifecycleTests/          The README examples, verbatim
 Tests/DistributedAppLifecycleTestSupport/    Shared test fixtures (data only)
 scripts/modules.py               The module graph
@@ -44,7 +44,7 @@ iPad, Mac, visionOS, watchOS), every target `manual`, so `just test` never build
 or on Linux. The root BUILD.bazel lists them in `APP_TARGETS`, so `just generate` gives each an
 Xcode scheme. rules_apple has no Mac Catalyst rule: the Mac app stands in for it, and a
 Catalyst build would have to come from SwiftPM (`--triple arm64-apple-ios18.0-macabi`) outside
-Bazel. See `Examples/README.md`.
+Bazel, as `just catalyst` builds the library. See `Examples/README.md`.
 
 ### Module graph
 
@@ -70,19 +70,25 @@ in beside the project's own: keep one definition, holding the project's rows, an
   too takes only its debug tests into the simulator; its `Performance/` tests stay on the Mac and
   Linux. A target that runs in the simulator alone can't be in `PERFORMANCE_TESTS`.
   `just mutate` runs a spec's simulator targets through Bazel (`scripts/mutate.py`).
-- Run a test target in the watchOS simulator as well (tests of code under `#if os(watchOS)`): its
-  name in `WATCH_SIMULATOR_TESTS`, then `just modules`. It gains
-  `//Tests/<Target>:<Target>WatchSimulator`, a hostless `watchos_unit_test` run by
-  `tools/watchos`'s runner (rules_apple's own watchOS runner only fails), and
-  `<Target>WatchDevice`, a build of the same tests for watchOS devices (arm64_32), linked into a
-  test bundle there. `just test` runs both on a Mac; Linux skips them. The simulator runs the
-  watchOS of the Xcode Bazel builds with, on the device type `tools/watchos/BUILD.bazel` sets, and
-  is left booted for the next run. That watchOS simulator runtime must be installed
-  (`xcodebuild -downloadPlatform watchOS`); the runner fails naming it when it isn't.
-  `--test_filter` takes `Module.Suite`, `Module.Suite/test()` or an XCTest `Class/test`, comma-separated;
-  the simulator can't skip, so a `-` entry is ignored. watchOS has no exit tests either: an exit
-  test in such a target goes under `#if !os(iOS) && !os(watchOS)`. `just mutate` runs the watch
-  target too, for the mutants the Mac tests let through.
+- Run a test target in the tvOS, visionOS or watchOS simulator as well (tests of code those
+  platforms compile differently, such as `#if os(watchOS)` or `#if !os(tvOS)`): its name under the
+  platform in `PLATFORM_SIMULATOR_TESTS` (`"tvos"`, `"visionos"`, `"watchos"`), then `just modules`.
+  For each platform it gains `//Tests/<Target>:<Target><Platform>Simulator` (`TV`, `Vision`,
+  `Watch`), a `tvos_unit_test`, `visionos_unit_test` or `watchos_unit_test` run by
+  `tools/simulator`'s runner (rules_apple's own runners for these platforms only fail), and
+  `<Target><Platform>Device`, a build of the same tests for the platform's devices (arm64, or
+  arm64_32 for watchOS), linked into a test bundle there. The tvOS and visionOS tests run inside a
+  host app (`tools/simulator/test_host`), so UIKit gives windows a scene, through `xcodebuild
+  test-without-building`; the watchOS ones run hostless. `just test` runs all of them on a Mac;
+  Linux skips them. Each simulator runs the OS of the Xcode Bazel builds with, on the device type
+  `tools/simulator/BUILD.bazel` sets, and is left booted for the next run. That simulator runtime
+  must be installed (`xcodebuild -downloadPlatform tvOS`, `visionOS` or `watchOS`); the runner
+  fails naming it when it isn't. `--test_filter` takes `Module.Suite`, `Module.Suite/test()` or an
+  XCTest `Class/test`, comma-separated, the module optional on tvOS and visionOS. There a `-`
+  entry skips a test; the watchOS simulator can't skip, so it ignores one. None of these platforms
+  has exit tests: an exit test in such a target goes under
+  `#if !os(iOS) && !os(tvOS) && !os(visionOS) && !os(watchOS)`.
+  `just mutate` runs these targets too, for the mutants the Mac tests let through.
 - Add an iOS app to this project: from the project template's checkout,
   `./template.py add <project> --ios` (after `just template-update`, if the stamp predates the
   option). It brings `Apps/DistributedAppLifecycle`, whose screens are iOS modules; the test host, the
@@ -233,6 +239,7 @@ Every shell command gets a timeout. macOS has no `timeout`; use
 | `just examples-test`, `just example-ios` / `-mac` / `-visionos` / `-watchos`, `just examples` | The examples' tests (SwiftPM, in `Examples/`); build one Apple example app; every app, then the tests |
 | `just test-release` | `--config=release`: builds and runs only the `XPerformanceTests` targets |
 | `just spm-test`, `just verify` | SwiftPM tests; both build systems |
+| `just catalyst` | Build the library for Mac Catalyst (SwiftPM, `arm64-apple-ios18.0-macabi`, in `.build/catalyst`); rules_apple has no Catalyst rule, and CI doesn't run it |
 | `just modules` | Regenerate build files from `scripts/modules.py` |
 | `just sources` | Rewrite the checked-in copies of generated sources (`GENERATED_SOURCES`) that SwiftPM compiles |
 | `just resolve` | Re-resolve Bazel's SwiftPM dependencies after editing `PACKAGES` |

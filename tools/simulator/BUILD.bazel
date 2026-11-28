@@ -1,0 +1,30 @@
+# The tvOS, visionOS and watchOS simulator tests' runners (PLATFORM_SIMULATOR_TESTS in
+# scripts/modules.py), which every generated tvos_unit_test, visionos_unit_test and
+# watchos_unit_test names, and the device build test's rule (device_build_test.bzl). The tvOS and
+# visionOS tests run inside the hosts in test_host/.
+
+load(":test_runner.bzl", "simulator_test_runner")
+
+exports_files(["test_runner.template.sh"])
+
+# Each runner makes a simulator of its own for its device type, on the OS of the Xcode Bazel builds
+# with (os_version left out), and fails, naming the download, when that runtime isn't installed.
+# Off Linux only, not "macOS only": the tests take them in their own platform's configuration. On
+# Linux `bazel test //...` would analyze them alone, with no Xcode to read.
+[
+    simulator_test_runner(
+        name = platform + "_runner",
+        device_type = device_type,
+        platform = platform,
+        target_compatible_with = select({
+            "@platforms//os:linux": ["@platforms//:incompatible"],
+            "//conditions:default": [],
+        }),
+        visibility = ["//visibility:public"],
+    )
+    for platform, device_type in {
+        "tvos": "Apple TV 4K (3rd generation)",
+        "visionos": "Apple Vision Pro",
+        "watchos": "Apple Watch Series 11 (46mm)",
+    }.items()
+]

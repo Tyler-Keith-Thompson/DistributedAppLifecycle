@@ -7,13 +7,13 @@
 #
 # The mutants in DistributedApplicationDelegate.swift, DistributedSceneDelegate.swift,
 # SceneDelegateListeners.swift and the forwarding files sit under `#if canImport(UIKit)`, so only the
-# simulator half of LifecycleListenersTests can catch them, and so does scenesharescached, as only
-# scenes create listeners uncached.
+# iOS, tvOS and visionOS simulator halves of LifecycleListenersTests can catch them (the quick
+# action's not on tvOS), and so does scenesharescached, as only scenes create listeners uncached.
 # Those in AppKitApplicationForwarding.swift and the AppKit half of DistributedApplicationDelegate.swift
 # sit under `#if !canImport(UIKit) && canImport(AppKit)`, so only the Mac half can catch them.
 # Those in WatchKitApplicationForwarding.swift and the watchOS half of
 # DistributedApplicationDelegate.swift sit under `#if os(watchOS)`, so only the watchOS simulator
-# half (LifecycleListenersTestsWatchSimulator, WATCH_SIMULATOR_TESTS) can catch them.
+# half (LifecycleListenersTestsWatchSimulator, PLATFORM_SIMULATOR_TESTS) can catch them.
 #
 # Known equivalent mutants (they survive by design): none.
 

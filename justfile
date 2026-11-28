@@ -44,6 +44,12 @@ resolve:
 spm:
     {{SWIFT}} build
 
+# rules_apple has no Mac Catalyst rule, so SwiftPM builds it. A build path of its own, so the Mac's
+# build in .build keeps its products. The deployment target is IOS_MINIMUM in scripts/modules.py.
+[doc('Build the library for Mac Catalyst via SwiftPM')]
+catalyst:
+    {{SWIFT}} build --build-path {{PROJECT_ROOT}}/.build/catalyst --triple arm64-apple-ios18.0-macabi --sdk "$(xcrun --sdk macosx --show-sdk-path)"
+
 [doc('Run the tests via SwiftPM')]
 spm-test *args="":
     {{SWIFT}} test {{args}}
