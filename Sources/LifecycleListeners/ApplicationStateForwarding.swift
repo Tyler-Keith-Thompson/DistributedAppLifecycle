@@ -128,6 +128,36 @@ extension ListenerFamily where Listener == any DistributedApplicationDelegate {
     }
 
     /// Tells every listener that implements
+    /// `application(_:didFailToContinueUserActivityWithType:error:)` that a user activity couldn't
+    /// be continued.
+    ///
+    /// `@DistributeAppDelegates` calls this after the app's own method has run.
+    ///
+    /// - Parameters:
+    ///   - application: The app, as the system passed it.
+    ///   - userActivityType: The activity's type, as the system passed it.
+    ///   - error: Why the activity couldn't be continued, as the system passed it.
+    /// - Complexity: O(*n*) in the listeners.
+    @MainActor
+    public func application(_ application: UIApplication, didFailToContinueUserActivityWithType userActivityType: String, error: any Error) {
+        for listener in listeners { listener.application?(application, didFailToContinueUserActivityWithType: userActivityType, error: error) }
+    }
+
+    /// Tells every listener that implements `application(_:didUpdate:)` that a user activity the
+    /// app continues was updated.
+    ///
+    /// `@DistributeAppDelegates` calls this after the app's own method has run.
+    ///
+    /// - Parameters:
+    ///   - application: The app, as the system passed it.
+    ///   - userActivity: The updated activity, as the system passed it.
+    /// - Complexity: O(*n*) in the listeners.
+    @MainActor
+    public func application(_ application: UIApplication, didUpdate userActivity: NSUserActivity) {
+        for listener in listeners { listener.application?(application, didUpdate: userActivity) }
+    }
+
+    /// Tells every listener that implements
     /// `application(_:didRegisterForRemoteNotificationsWithDeviceToken:)` that the app registered
     /// for remote notifications.
     ///

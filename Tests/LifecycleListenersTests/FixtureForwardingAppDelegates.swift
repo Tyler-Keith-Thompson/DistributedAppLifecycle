@@ -75,6 +75,14 @@ final class LoggingLifecycleListener: NSObject, UIApplicationDelegate {
         LifecycleLog.events.append("listener: didFailToRegisterForRemoteNotifications")
     }
 
+    func application(_ application: UIApplication, didFailToContinueUserActivityWithType userActivityType: String, error: any Error) {
+        LifecycleLog.events.append("listener: didFailToContinueUserActivity")
+    }
+
+    func application(_ application: UIApplication, didUpdate userActivity: NSUserActivity) {
+        LifecycleLog.events.append("listener: didUpdateUserActivity")
+    }
+
     func application(_ application: UIApplication, didReceiveRemoteNotification userInfo: [AnyHashable: Any], fetchCompletionHandler completionHandler: @escaping (UIBackgroundFetchResult) -> Void) {
         LifecycleLog.events.append("listener: fetch")
         completionHandler(.noData)
@@ -171,6 +179,14 @@ final class NoticingFixtureAppDelegate: NSObject, UIApplicationDelegate {
 
     func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: any Error) {
         LifecycleLog.events.append("app: didFailToRegisterForRemoteNotifications")
+    }
+
+    func application(_ application: UIApplication, didFailToContinueUserActivityWithType userActivityType: String, error: any Error) {
+        LifecycleLog.events.append("app: didFailToContinueUserActivity")
+    }
+
+    func application(_ application: UIApplication, didUpdate userActivity: NSUserActivity) {
+        LifecycleLog.events.append("app: didUpdateUserActivity")
     }
 }
 

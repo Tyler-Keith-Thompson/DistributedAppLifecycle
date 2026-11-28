@@ -112,6 +112,12 @@ struct DistributeAppDelegatesCompletionExpansionTests {
                     let __macro_local_9appAnswerfMu17_ = __macro_local_7appBodyfMu17_()
                     return LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.application(application, continue: userActivity, restorationHandler: restorationHandler, appAnswer: __macro_local_9appAnswerfMu17_)
                 }
+                func application(_ application: UIKit.UIApplication, didFailToContinueUserActivityWithType userActivityType: String, error: any Swift.Error) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.application(application, didFailToContinueUserActivityWithType: userActivityType, error: error)
+                }
+                func application(_ application: UIKit.UIApplication, didUpdate userActivity: Foundation.NSUserActivity) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.application(application, didUpdate: userActivity)
+                }
             }
             """
 

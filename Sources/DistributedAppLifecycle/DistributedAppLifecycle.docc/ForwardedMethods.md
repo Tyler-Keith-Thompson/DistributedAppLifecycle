@@ -41,6 +41,8 @@ handler, the system's isn't called either.
 | `application(_:open:options:)` | Any true |
 | `application(_:willContinueUserActivityWithType:)` | Any true |
 | `application(_:continue:restorationHandler:)` | Any true. Every listener gets the same restoration handler. |
+| `application(_:didFailToContinueUserActivityWithType:error:)` | None |
+| `application(_:didUpdate:)` | None |
 | `applicationDidBecomeActive(_:)` | None |
 | `applicationWillResignActive(_:)` | None |
 | `applicationDidEnterBackground(_:)` | None |

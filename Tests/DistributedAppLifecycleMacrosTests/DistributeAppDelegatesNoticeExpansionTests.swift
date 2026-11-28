@@ -115,6 +115,12 @@ struct DistributeAppDelegatesNoticeExpansionTests {
                     let __macro_local_9appAnswerfMu15_ = __macro_local_7appBodyfMu15_()
                     return LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.application(application, continue: userActivity, restorationHandler: restorationHandler, appAnswer: __macro_local_9appAnswerfMu15_)
                 }
+                func application(_ application: UIKit.UIApplication, didFailToContinueUserActivityWithType userActivityType: String, error: any Swift.Error) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.application(application, didFailToContinueUserActivityWithType: userActivityType, error: error)
+                }
+                func application(_ application: UIKit.UIApplication, didUpdate userActivity: Foundation.NSUserActivity) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.application(application, didUpdate: userActivity)
+                }
             }
             """
 
@@ -152,6 +158,8 @@ struct DistributeAppDelegatesNoticeExpansionTests {
                 func application(_ application: UIApplication, didDiscardSceneSessions sceneSessions: Set<UISceneSession>) {}
                 func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {}
                 func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: any Error) {}
+                func application(_ application: UIApplication, didFailToContinueUserActivityWithType userActivityType: String, error: any Error) {}
+                func application(_ application: UIApplication, didUpdate userActivity: NSUserActivity) {}
                 func application(_ app: UIApplication, open url: URL, options: [UIApplication.OpenURLOptionsKey: Any] = [:]) -> Bool {
                     false
                 }
@@ -224,44 +232,50 @@ struct DistributeAppDelegatesNoticeExpansionTests {
                 func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: any Error) {
                     LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.application(application, didFailToRegisterForRemoteNotificationsWithError: error)
                 }
+                func application(_ application: UIApplication, didFailToContinueUserActivityWithType userActivityType: String, error: any Error) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.application(application, didFailToContinueUserActivityWithType: userActivityType, error: error)
+                }
+                func application(_ application: UIApplication, didUpdate userActivity: NSUserActivity) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.application(application, didUpdate: userActivity)
+                }
                 func application(_ app: UIApplication, open url: URL, options: [UIApplication.OpenURLOptionsKey: Any] = [:]) -> Bool {
-                    func __macro_local_7appBodyfMu13_() -> Bool {
-                        false
-                    }
-                    let __macro_local_9appAnswerfMu13_ = __macro_local_7appBodyfMu13_()
-                    return LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.application(app, open: url, options: options, appAnswer: __macro_local_9appAnswerfMu13_)
-                }
-                func application(_ application: UIApplication, willContinueUserActivityWithType userActivityType: String) -> Bool {
-                    func __macro_local_7appBodyfMu14_() -> Bool {
-                        false
-                    }
-                    let __macro_local_9appAnswerfMu14_ = __macro_local_7appBodyfMu14_()
-                    return LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.application(application, willContinueUserActivityWithType: userActivityType, appAnswer: __macro_local_9appAnswerfMu14_)
-                }
-                func application(_ application: UIApplication, continue userActivity: NSUserActivity, restorationHandler: @escaping ([any UIUserActivityRestoring]?) -> Void) -> Bool {
                     func __macro_local_7appBodyfMu15_() -> Bool {
                         false
                     }
                     let __macro_local_9appAnswerfMu15_ = __macro_local_7appBodyfMu15_()
-                    return LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.application(application, continue: userActivity, restorationHandler: restorationHandler, appAnswer: __macro_local_9appAnswerfMu15_)
+                    return LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.application(app, open: url, options: options, appAnswer: __macro_local_9appAnswerfMu15_)
+                }
+                func application(_ application: UIApplication, willContinueUserActivityWithType userActivityType: String) -> Bool {
+                    func __macro_local_7appBodyfMu16_() -> Bool {
+                        false
+                    }
+                    let __macro_local_9appAnswerfMu16_ = __macro_local_7appBodyfMu16_()
+                    return LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.application(application, willContinueUserActivityWithType: userActivityType, appAnswer: __macro_local_9appAnswerfMu16_)
+                }
+                func application(_ application: UIApplication, continue userActivity: NSUserActivity, restorationHandler: @escaping ([any UIUserActivityRestoring]?) -> Void) -> Bool {
+                    func __macro_local_7appBodyfMu17_() -> Bool {
+                        false
+                    }
+                    let __macro_local_9appAnswerfMu17_ = __macro_local_7appBodyfMu17_()
+                    return LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.application(application, continue: userActivity, restorationHandler: restorationHandler, appAnswer: __macro_local_9appAnswerfMu17_)
                 }
                 func application(_ application: UIApplication, didReceiveRemoteNotification userInfo: [AnyHashable: Any], fetchCompletionHandler completionHandler: @escaping (UIBackgroundFetchResult) -> Void) {
-                    func __macro_local_7appBodyfMu16_(_ completionHandler: @escaping (UIBackgroundFetchResult) -> Void) {
+                    func __macro_local_7appBodyfMu18_(_ completionHandler: @escaping (UIBackgroundFetchResult) -> Void) {
                         completionHandler(.noData)
                     }
-                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.application(application, didReceiveRemoteNotification: userInfo, fetchCompletionHandler: completionHandler, appBody: __macro_local_7appBodyfMu16_)
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.application(application, didReceiveRemoteNotification: userInfo, fetchCompletionHandler: completionHandler, appBody: __macro_local_7appBodyfMu18_)
                 }
                 func application(_ application: UIApplication, handleEventsForBackgroundURLSession identifier: String, completionHandler: @escaping () -> Void) {
-                    func __macro_local_7appBodyfMu17_(_ completionHandler: @escaping () -> Void) {
+                    func __macro_local_7appBodyfMu19_(_ completionHandler: @escaping () -> Void) {
                         completionHandler()
                     }
-                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.application(application, handleEventsForBackgroundURLSession: identifier, completionHandler: completionHandler, appBody: __macro_local_7appBodyfMu17_)
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.application(application, handleEventsForBackgroundURLSession: identifier, completionHandler: completionHandler, appBody: __macro_local_7appBodyfMu19_)
                 }
                 func application(_ application: UIApplication, performActionFor shortcutItem: UIApplicationShortcutItem, completionHandler: @escaping (Bool) -> Void) {
-                    func __macro_local_7appBodyfMu18_(_ completionHandler: @escaping (Bool) -> Void) {
+                    func __macro_local_7appBodyfMu20_(_ completionHandler: @escaping (Bool) -> Void) {
                         completionHandler(false)
                     }
-                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.application(application, performActionFor: shortcutItem, completionHandler: completionHandler, appBody: __macro_local_7appBodyfMu18_)
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.application(application, performActionFor: shortcutItem, completionHandler: completionHandler, appBody: __macro_local_7appBodyfMu20_)
                 }
             }
             """
@@ -364,6 +378,12 @@ struct DistributeAppDelegatesNoticeExpansionTests {
                     }
                     let __macro_local_9appAnswerfMu15_ = __macro_local_7appBodyfMu15_()
                     return LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.application(application, continue: userActivity, restorationHandler: restorationHandler, appAnswer: __macro_local_9appAnswerfMu15_)
+                }
+                func application(_ application: UIKit.UIApplication, didFailToContinueUserActivityWithType userActivityType: String, error: any Swift.Error) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.application(application, didFailToContinueUserActivityWithType: userActivityType, error: error)
+                }
+                func application(_ application: UIKit.UIApplication, didUpdate userActivity: Foundation.NSUserActivity) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.application(application, didUpdate: userActivity)
                 }
             }
             """

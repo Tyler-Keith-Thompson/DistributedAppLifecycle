@@ -96,6 +96,12 @@ struct DistributeAppDelegatesExpansionTests {
                     let __macro_local_9appAnswerfMu15_ = __macro_local_7appBodyfMu15_()
                     return LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.application(application, continue: userActivity, restorationHandler: restorationHandler, appAnswer: __macro_local_9appAnswerfMu15_)
                 }
+                func application(_ application: UIKit.UIApplication, didFailToContinueUserActivityWithType userActivityType: String, error: any Swift.Error) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.application(application, didFailToContinueUserActivityWithType: userActivityType, error: error)
+                }
+                func application(_ application: UIKit.UIApplication, didUpdate userActivity: Foundation.NSUserActivity) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.application(application, didUpdate: userActivity)
+                }
             }
             """
 
@@ -188,6 +194,12 @@ struct DistributeAppDelegatesExpansionTests {
                     }
                     let __macro_local_9appAnswerfMu15_ = __macro_local_7appBodyfMu15_()
                     return LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.application(application, continue: userActivity, restorationHandler: restorationHandler, appAnswer: __macro_local_9appAnswerfMu15_)
+                }
+                func application(_ application: UIKit.UIApplication, didFailToContinueUserActivityWithType userActivityType: String, error: any Swift.Error) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.application(application, didFailToContinueUserActivityWithType: userActivityType, error: error)
+                }
+                func application(_ application: UIKit.UIApplication, didUpdate userActivity: Foundation.NSUserActivity) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.application(application, didUpdate: userActivity)
                 }
             }
             """
@@ -289,6 +301,12 @@ struct DistributeAppDelegatesExpansionTests {
                     let __macro_local_9appAnswerfMu15_ = __macro_local_7appBodyfMu15_()
                     return LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.application(application, continue: userActivity, restorationHandler: restorationHandler, appAnswer: __macro_local_9appAnswerfMu15_)
                 }
+                func application(_ application: UIKit.UIApplication, didFailToContinueUserActivityWithType userActivityType: String, error: any Swift.Error) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.application(application, didFailToContinueUserActivityWithType: userActivityType, error: error)
+                }
+                func application(_ application: UIKit.UIApplication, didUpdate userActivity: Foundation.NSUserActivity) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.application(application, didUpdate: userActivity)
+                }
             }
             """
 
@@ -386,6 +404,12 @@ struct DistributeAppDelegatesExpansionTests {
                     let __macro_local_9appAnswerfMu15_ = __macro_local_7appBodyfMu15_()
                     return LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.application(application, continue: userActivity, restorationHandler: restorationHandler, appAnswer: __macro_local_9appAnswerfMu15_)
                 }
+                public func application(_ application: UIKit.UIApplication, didFailToContinueUserActivityWithType userActivityType: String, error: any Swift.Error) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.application(application, didFailToContinueUserActivityWithType: userActivityType, error: error)
+                }
+                public func application(_ application: UIKit.UIApplication, didUpdate userActivity: Foundation.NSUserActivity) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.application(application, didUpdate: userActivity)
+                }
             }
             """
 
@@ -482,6 +506,12 @@ struct DistributeAppDelegatesExpansionTests {
                     }
                     let __macro_local_9appAnswerfMu15_ = __macro_local_7appBodyfMu15_()
                     return LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.application(application, continue: userActivity, restorationHandler: restorationHandler, appAnswer: __macro_local_9appAnswerfMu15_)
+                }
+                public func application(_ application: UIKit.UIApplication, didFailToContinueUserActivityWithType userActivityType: String, error: any Swift.Error) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.application(application, didFailToContinueUserActivityWithType: userActivityType, error: error)
+                }
+                public func application(_ application: UIKit.UIApplication, didUpdate userActivity: Foundation.NSUserActivity) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.application(application, didUpdate: userActivity)
                 }
             }
             """
@@ -615,6 +645,12 @@ struct DistributeAppDelegatesExpansionTests {
                     let __macro_local_9appAnswerfMu15_ = __macro_local_7appBodyfMu15_()
                     return LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.application(application, continue: userActivity, restorationHandler: restorationHandler, appAnswer: __macro_local_9appAnswerfMu15_)
                 }
+                func application(_ application: UIKit.UIApplication, didFailToContinueUserActivityWithType userActivityType: String, error: any Swift.Error) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.application(application, didFailToContinueUserActivityWithType: userActivityType, error: error)
+                }
+                func application(_ application: UIKit.UIApplication, didUpdate userActivity: Foundation.NSUserActivity) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.application(application, didUpdate: userActivity)
+                }
             }
             """
 
@@ -716,6 +752,12 @@ struct DistributeAppDelegatesExpansionTests {
                     let __macro_local_9appAnswerfMu15_ = __macro_local_7appBodyfMu15_()
                     return LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.application(application, continue: userActivity, restorationHandler: restorationHandler, appAnswer: __macro_local_9appAnswerfMu15_)
                 }
+                func application(_ application: UIKit.UIApplication, didFailToContinueUserActivityWithType userActivityType: String, error: any Swift.Error) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.application(application, didFailToContinueUserActivityWithType: userActivityType, error: error)
+                }
+                func application(_ application: UIKit.UIApplication, didUpdate userActivity: Foundation.NSUserActivity) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.application(application, didUpdate: userActivity)
+                }
             }
             """
 
@@ -815,6 +857,12 @@ struct DistributeAppDelegatesExpansionTests {
                     }
                     let __macro_local_9appAnswerfMu14_ = __macro_local_7appBodyfMu14_()
                     return LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.application(application, continue: userActivity, restorationHandler: restorationHandler, appAnswer: __macro_local_9appAnswerfMu14_)
+                }
+                func application(_ application: UIKit.UIApplication, didFailToContinueUserActivityWithType userActivityType: String, error: any Swift.Error) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.application(application, didFailToContinueUserActivityWithType: userActivityType, error: error)
+                }
+                func application(_ application: UIKit.UIApplication, didUpdate userActivity: Foundation.NSUserActivity) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.application(application, didUpdate: userActivity)
                 }
             }
             """

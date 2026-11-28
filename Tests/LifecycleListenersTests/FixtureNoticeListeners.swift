@@ -20,6 +20,8 @@ enum Notice: String, CaseIterable, Sendable {
     case didDiscardSceneSessions
     case didRegisterForRemoteNotifications
     case didFailToRegisterForRemoteNotifications
+    case didFailToContinueUserActivity
+    case didUpdateUserActivity
 
     /// Sends the notice through `family`'s forwarding.
     @MainActor
@@ -38,6 +40,8 @@ enum Notice: String, CaseIterable, Sendable {
         case .didDiscardSceneSessions: family.application(application, didDiscardSceneSessions: [])
         case .didRegisterForRemoteNotifications: family.application(application, didRegisterForRemoteNotificationsWithDeviceToken: Data([1, 2]))
         case .didFailToRegisterForRemoteNotifications: family.application(application, didFailToRegisterForRemoteNotificationsWithError: CocoaError(.featureUnsupported))
+        case .didFailToContinueUserActivity: family.application(application, didFailToContinueUserActivityWithType: "fixture", error: CocoaError(.featureUnsupported))
+        case .didUpdateUserActivity: family.application(application, didUpdate: NSUserActivity(activityType: "fixture"))
         }
     }
 
@@ -58,6 +62,8 @@ enum Notice: String, CaseIterable, Sendable {
         case .didDiscardSceneSessions: delegate.application?(application, didDiscardSceneSessions: [])
         case .didRegisterForRemoteNotifications: delegate.application?(application, didRegisterForRemoteNotificationsWithDeviceToken: Data([1, 2]))
         case .didFailToRegisterForRemoteNotifications: delegate.application?(application, didFailToRegisterForRemoteNotificationsWithError: CocoaError(.featureUnsupported))
+        case .didFailToContinueUserActivity: delegate.application?(application, didFailToContinueUserActivityWithType: "fixture", error: CocoaError(.featureUnsupported))
+        case .didUpdateUserActivity: delegate.application?(application, didUpdate: NSUserActivity(activityType: "fixture"))
         }
     }
 }
@@ -79,6 +85,8 @@ final class FirstNoticeListener: NSObject, DistributedApplicationDelegate {
     func application(_ application: UIApplication, didDiscardSceneSessions sceneSessions: Set<UISceneSession>) { Self.calls[.didDiscardSceneSessions, default: 0] += 1 }
     func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) { Self.calls[.didRegisterForRemoteNotifications, default: 0] += 1 }
     func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: any Error) { Self.calls[.didFailToRegisterForRemoteNotifications, default: 0] += 1 }
+    func application(_ application: UIApplication, didFailToContinueUserActivityWithType userActivityType: String, error: any Error) { Self.calls[.didFailToContinueUserActivity, default: 0] += 1 }
+    func application(_ application: UIApplication, didUpdate userActivity: NSUserActivity) { Self.calls[.didUpdateUserActivity, default: 0] += 1 }
 }
 
 final class SecondNoticeListener: NSObject, DistributedApplicationDelegate {
@@ -98,6 +106,8 @@ final class SecondNoticeListener: NSObject, DistributedApplicationDelegate {
     func application(_ application: UIApplication, didDiscardSceneSessions sceneSessions: Set<UISceneSession>) { Self.calls[.didDiscardSceneSessions, default: 0] += 1 }
     func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) { Self.calls[.didRegisterForRemoteNotifications, default: 0] += 1 }
     func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: any Error) { Self.calls[.didFailToRegisterForRemoteNotifications, default: 0] += 1 }
+    func application(_ application: UIApplication, didFailToContinueUserActivityWithType userActivityType: String, error: any Error) { Self.calls[.didFailToContinueUserActivity, default: 0] += 1 }
+    func application(_ application: UIApplication, didUpdate userActivity: NSUserActivity) { Self.calls[.didUpdateUserActivity, default: 0] += 1 }
 }
 
 enum FixtureNoticeListenerRecords {

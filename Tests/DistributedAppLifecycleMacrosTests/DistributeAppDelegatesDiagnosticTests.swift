@@ -149,6 +149,12 @@ struct DistributeAppDelegatesDiagnosticTests {
                     let __macro_local_9appAnswerfMu14_ = __macro_local_7appBodyfMu14_()
                     return LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.application(application, continue: userActivity, restorationHandler: restorationHandler, appAnswer: __macro_local_9appAnswerfMu14_)
                 }
+                func application(_ application: UIKit.UIApplication, didFailToContinueUserActivityWithType userActivityType: String, error: any Swift.Error) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.application(application, didFailToContinueUserActivityWithType: userActivityType, error: error)
+                }
+                func application(_ application: UIKit.UIApplication, didUpdate userActivity: Foundation.NSUserActivity) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.application(application, didUpdate: userActivity)
+                }
             }
             """
         let expectedMessage: String = "'@ForwardedToApplicationDelegates' needs the parameter named: the listeners get it too"

@@ -80,6 +80,8 @@ MUTANTS = [
     Mutant("dropsprotecteddatawillbecomeunavailable", N, "for listener in listeners { listener.applicationProtectedDataWillBecomeUnavailable?(application) }", "_ = application", mode="stmt"),
     Mutant("dropsprotecteddatadidbecomeavailable", N, "for listener in listeners { listener.applicationProtectedDataDidBecomeAvailable?(application) }", "_ = application", mode="stmt"),
     Mutant("dropsdiddiscardscenesessions", N, "for listener in listeners { listener.application?(application, didDiscardSceneSessions: sceneSessions) }", "_ = sceneSessions", mode="stmt"),
+    Mutant("dropsdidfailtocontinue", N, "for listener in listeners { listener.application?(application, didFailToContinueUserActivityWithType: userActivityType, error: error) }", "_ = userActivityType", mode="stmt"),
+    Mutant("dropsdidupdate", N, "for listener in listeners { listener.application?(application, didUpdate: userActivity) }", "_ = userActivity", mode="stmt"),
     Mutant("dropsdidregister", N, "for listener in listeners { listener.application?(application, didRegisterForRemoteNotificationsWithDeviceToken: deviceToken) }", "_ = deviceToken", mode="stmt"),
     Mutant("dropsdidfailtoregister", N, "for listener in listeners { listener.application?(application, didFailToRegisterForRemoteNotificationsWithError: error) }", "_ = error", mode="stmt"),
     # A notice sent to the listeners as another.

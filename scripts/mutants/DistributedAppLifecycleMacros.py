@@ -106,6 +106,8 @@ MUTANTS = [
     Mutant("noticeanswers", FM, "Self(baseName: baseName, parameters: [.application], reply: .nothing)", "Self(baseName: baseName, parameters: [.application], reply: .answer(.shouldContinue))"),
     # The registration notices dropped from the table.
     Mutant("dropsregistered", FM, '"didRegisterForRemoteNotificationsWithDeviceToken"', '"didRegisterForRemoteNotificationsWithToken"'),
+    Mutant("dropsfailedtocontinue", FM, '"didFailToContinueUserActivityWithType"', '"didFailToContinueUserActivity"'),
+    Mutant("dropsdidupdate", FM, '"didUpdate"', '"didUpdateActivity"'),
     Mutant("dropsfailedtoregister", FM, '"didFailToRegisterForRemoteNotificationsWithError"', '"didFailToRegisterForRemoteNotifications"'),
     # A method that takes a completion handler dropped from the table, added to a delegate that
     # doesn't declare it, or replying as a notice.

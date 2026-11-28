@@ -33,6 +33,8 @@
 ///   implement the method counts as `false`, and so does the delegate when it doesn't. A listener
 ///   that handles the event never keeps another from getting it, and each listener gets the same
 ///   restoration handler.
+/// - `application(_:didFailToContinueUserActivityWithType:error:)` and
+///   `application(_:didUpdate:)`, which follow will-continue and continue.
 /// - The system notices `applicationDidReceiveMemoryWarning(_:)`,
 ///   `applicationSignificantTimeChange(_:)`, `applicationProtectedDataWillBecomeUnavailable(_:)`,
 ///   `applicationProtectedDataDidBecomeAvailable(_:)`,
@@ -72,6 +74,8 @@
     named(application(_:open:options:)),
     named(application(_:willContinueUserActivityWithType:)),
     named(application(_:continue:restorationHandler:)),
+    named(application(_:didFailToContinueUserActivityWithType:error:)),
+    named(application(_:didUpdate:)),
     named(application(_:didRegisterForRemoteNotificationsWithDeviceToken:)),
     named(application(_:didFailToRegisterForRemoteNotificationsWithError:))
 )

@@ -80,6 +80,14 @@ struct ForwardedApplicationDelegateMethod: Hashable {
         ),
         .application(
             [
+                Parameter(label: "didFailToContinueUserActivityWithType", name: "userActivityType", type: "String"),
+                Parameter(label: "error", name: "error", type: "any Swift.Error"),
+            ],
+            reply: .nothing
+        ),
+        .application([Parameter(label: "didUpdate", name: "userActivity", type: "Foundation.NSUserActivity")], reply: .nothing),
+        .application(
+            [
                 Parameter(label: "didReceiveRemoteNotification", name: "userInfo", type: "[AnyHashable: Any]"),
                 Parameter(label: "fetchCompletionHandler", name: "completionHandler", type: "@escaping (UIKit.UIBackgroundFetchResult) -> Void"),
             ],
