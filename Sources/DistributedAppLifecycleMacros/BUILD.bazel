@@ -2,7 +2,7 @@
 
 load("//tools:swift_rules.bzl", "swift_compiler_plugin")
 
-# The compiler plugin of @DistributedAppDelegate: a LinkerSets record of kind "dapd" holding the listener's type, and the refusals of a type that can't be one.
+# The compiler plugin of @DistributedAppDelegate (a LinkerSets record of kind "dapd" holding the listener's type, and the refusals of a type that can't be one) and of @DistributeAppDelegates (the app delegate's launch methods, each running the app's body and then every listener).
 swift_compiler_plugin(
     name = "DistributedAppLifecycleMacros",
     srcs = [":srcs"],

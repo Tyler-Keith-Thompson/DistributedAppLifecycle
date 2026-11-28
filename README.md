@@ -28,8 +28,10 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
 }
 ```
 
-`@DistributedAppDelegate` is available. `@DistributeAppDelegates`, which forwards the events, is
-not yet.
+So far `@DistributeAppDelegates` forwards the two launch methods of `UIApplicationDelegate`,
+`application(_:willFinishLaunchingWithOptions:)` and `application(_:didFinishLaunchingWithOptions:)`.
+The app's own method runs first, then every listener's, and the app keeps launching only if all of
+them answer `true`. It doesn't forward the other app delegate methods yet.
 
 [Documentation](https://tyler-keith-thompson.github.io/DistributedAppLifecycle/documentation/)
 
@@ -70,7 +72,7 @@ print(LifecycleKind.appDelegate == 0x6461_7064)  // true
 | Module | Holds |
 |---|---|
 | `LifecycleKinds` | `LifecycleKind`: the LinkerSets kind of each delegate family's listener records |
-| `LifecycleListeners` | `ListenerFamily`: the listeners recorded under one kind, each created once for the life of the process; `DistributedApplicationDelegate`, the protocol app delegate listeners conform to; `@DistributedAppDelegate`, the macro that makes a class one |
+| `LifecycleListeners` | `ListenerFamily`: the listeners recorded under one kind, each created once for the life of the process; `DistributedApplicationDelegate`, the protocol app delegate listeners conform to; `@DistributedAppDelegate`, the macro that makes a class one; `@DistributeAppDelegates`, the macro that makes the app's delegate forward its events to them |
 
 ## Development
 

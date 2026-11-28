@@ -5,7 +5,7 @@
 # rather than an expression. Every mutant must be caught; one that survives needs a test, or a note
 # here saying why it is equivalent to the original.
 #
-# The mutants in DistributedApplicationDelegate.swift sit under `#if canImport(UIKit)`, so only the
+# The mutants in DistributedApplicationDelegate.swift and ApplicationLaunchForwarding.swift sit under `#if canImport(UIKit)`, so only the
 # simulator half of LifecycleListenersTests can catch them.
 #
 # Known equivalent mutants (they survive by design): none.
@@ -14,6 +14,7 @@ TESTS = ["LifecycleListenersTests"]
 
 F = "ListenerFamily.swift"
 D = "DistributedApplicationDelegate.swift"
+L = "ApplicationLaunchForwarding.swift"
 
 MUTANTS = [
     # Every read creates the listeners again.
@@ -41,4 +42,27 @@ MUTANTS = [
         "self.init(kind: LinkerSetKind(rawValue: LifecycleKind.appDelegate), reading: (any DistributedApplicationDelegate.Type).self) { $0.init() }",
         mode="stmt",
     ),
+    # The remaining listeners skipped once one answers false. `!= false` keeps the call's text apart
+    # from the unimplemented mutant's, which would otherwise find it twice.
+    Mutant(
+        "willfinishshortcircuits", L,
+        "listeners.map { $0.application?(application, willFinishLaunchingWithOptions: launchOptions) ?? true }",
+        "[listeners.allSatisfy { $0.application?(application, willFinishLaunchingWithOptions: launchOptions) != false }]",
+    ),
+    Mutant(
+        "didfinishshortcircuits", L,
+        "listeners.map { $0.application?(application, didFinishLaunchingWithOptions: launchOptions) ?? true }",
+        "[listeners.allSatisfy { $0.application?(application, didFinishLaunchingWithOptions: launchOptions) != false }]",
+    ),
+    # A listener that doesn't implement the method counts as refusing.
+    Mutant("willfinishunimplemented", L, "$0.application?(application, willFinishLaunchingWithOptions: launchOptions) ?? true", "$0.application?(application, willFinishLaunchingWithOptions: launchOptions) ?? false"),
+    Mutant("didfinishunimplemented", L, "$0.application?(application, didFinishLaunchingWithOptions: launchOptions) ?? true", "$0.application?(application, didFinishLaunchingWithOptions: launchOptions) ?? false"),
+    # The listeners' answers ignored, the app's ignored, or "handled" (any answer true) instead of
+    # "should continue". Both methods combine with the same text: nth 0 is will-finish's.
+    Mutant("willfinishignoreslisteners", L, "listenerAnswers.allSatisfy { $0 } && appAnswer", "appAnswer", nth=0),
+    Mutant("didfinishignoreslisteners", L, "listenerAnswers.allSatisfy { $0 } && appAnswer", "appAnswer", nth=1),
+    Mutant("willfinishignoresapp", L, "listenerAnswers.allSatisfy { $0 } && appAnswer", "listenerAnswers.allSatisfy { $0 }", nth=0),
+    Mutant("didfinishignoresapp", L, "listenerAnswers.allSatisfy { $0 } && appAnswer", "listenerAnswers.allSatisfy { $0 }", nth=1),
+    Mutant("willfinishany", L, "listenerAnswers.allSatisfy { $0 } && appAnswer", "listenerAnswers.contains(true) || appAnswer", nth=0),
+    Mutant("didfinishany", L, "listenerAnswers.allSatisfy { $0 } && appAnswer", "listenerAnswers.contains(true) || appAnswer", nth=1),
 ]

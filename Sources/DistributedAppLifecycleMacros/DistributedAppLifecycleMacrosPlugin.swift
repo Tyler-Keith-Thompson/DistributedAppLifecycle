@@ -3,5 +3,10 @@ import SwiftSyntaxMacros
 
 @main
 struct DistributedAppLifecycleMacrosPlugin: CompilerPlugin {
-    let providingMacros: [any Macro.Type] = [DistributedAppDelegateMacro.self, LifecycleListenerRecordMacro.self]
+    let providingMacros: [any Macro.Type] = [
+        DistributedAppDelegateMacro.self,
+        DistributeAppDelegatesMacro.self,
+        ForwardedToApplicationDelegatesMacro.self,
+        LifecycleListenerRecordMacro.self,
+    ]
 }

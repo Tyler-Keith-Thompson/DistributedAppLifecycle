@@ -108,7 +108,7 @@ MOCKING = "mockable/Mockable"
 MODULES = [
     # Discovery
     ("LifecycleKinds", "Discovery", "LifecycleKind: the LinkerSets kind of each delegate family's listener records, with no dependencies so the macro plugin and the library both import it.", []),
-    ("LifecycleListeners", "Discovery", "ListenerFamily: the listeners of one kind, read through LinkerSets and each created once for the process's life; DistributedApplicationDelegate, the app delegate listeners' protocol, and @DistributedAppDelegate, the macro that records one.", ["LifecycleKinds", "DistributedAppLifecycleMacros", "linkersets/LinkerSetsRuntime"]),
+    ("LifecycleListeners", "Discovery", "ListenerFamily: the listeners of one kind, read through LinkerSets and each created once for the process's life; DistributedApplicationDelegate, the app delegate listeners' protocol; @DistributedAppDelegate, the macro that records one; and @DistributeAppDelegates, the macro that makes the app's delegate forward its launch methods to every listener.", ["LifecycleKinds", "DistributedAppLifecycleMacros", "linkersets/LinkerSetsRuntime"]),
 ]
 
 # Modules only iOS builds: SwiftUI views and what they draw with. Bazel builds them for the
@@ -187,7 +187,7 @@ GENERATED_SOURCES = {}
 # test's plugin dependency for the host and loads it as a plugin, not as a module. (In the
 # plugin's own package that library's swiftmodule would collide with the plugin's.)
 MACROS = [
-    ("DistributedAppLifecycleMacros", "Macros", "The compiler plugin of @DistributedAppDelegate: a LinkerSets record of kind \"dapd\" holding the listener's type, and the refusals of a type that can't be one.", ["LifecycleKinds", "linkersets/LinkerSetsMacroSupport", "swift-syntax/SwiftCompilerPlugin", "swift-syntax/SwiftDiagnostics", "swift-syntax/SwiftSyntax", "swift-syntax/SwiftSyntaxBuilder", "swift-syntax/SwiftSyntaxMacros"]),
+    ("DistributedAppLifecycleMacros", "Macros", "The compiler plugin of @DistributedAppDelegate (a LinkerSets record of kind \"dapd\" holding the listener's type, and the refusals of a type that can't be one) and of @DistributeAppDelegates (the app delegate's launch methods, each running the app's body and then every listener).", ["LifecycleKinds", "linkersets/LinkerSetsMacroSupport", "swift-syntax/SwiftCompilerPlugin", "swift-syntax/SwiftDiagnostics", "swift-syntax/SwiftSyntax", "swift-syntax/SwiftSyntaxBuilder", "swift-syntax/SwiftSyntaxMacros"]),
 ]
 
 # SwiftPM command plugins: (name, verb, description, reason), run with `swift package <verb>`.

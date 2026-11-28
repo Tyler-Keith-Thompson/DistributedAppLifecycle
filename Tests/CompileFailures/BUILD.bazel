@@ -32,6 +32,9 @@ FAILURES = [
     # The compiler's error, not the macro's: the syntax doesn't say whether a superclass is an
     # NSObject, so this class has only the protocol, and the conformance the macro adds fails.
     ("NotAnNSObject", ["error: cannot declare conformance to 'NSObjectProtocol' in Swift; 'AnalyticsLifecycle' should inherit 'NSObject' instead"], 0),
+    # @DistributeAppDelegates's refusals.
+    ("ForwardingNotAClass", ["error: '@DistributeAppDelegates' applies to a class: the app's delegate is an NSObject"], 1),
+    ("ForwardingUnnamedParameter", ["error: '@ForwardedToApplicationDelegates' needs the parameter named: the listeners get it too"], 1),
 ]
 
 [
@@ -75,4 +78,17 @@ swift_compile_failure_test(
     tags = ["debug-only"],
     target_compatible_with = ["@platforms//os:macos"],
     deps = ["//Sources/DistributedAppLifecycle"],
+)
+
+# What @DistributeAppDelegates accepts: delegates that declare both launch methods, one or neither.
+swift_compile_failure_test(
+    name = "AcceptedForwardingDelegates",
+    size = "small",
+    src = "AcceptedForwardingDelegates.swift",
+    ios_simulator_minimum_os = IOS_MINIMUM_OS,
+    plugin = PLUGIN,
+    plugin_module_name = "DistributedAppLifecycleMacros",
+    tags = ["debug-only"],
+    target_compatible_with = ["@platforms//os:macos"],
+    deps = ["//Sources/LifecycleListeners"],
 )

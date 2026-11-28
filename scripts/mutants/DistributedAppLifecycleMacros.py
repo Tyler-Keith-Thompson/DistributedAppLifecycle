@@ -18,6 +18,10 @@ TESTS = ["DistributedAppLifecycleMacrosTests"]
 M = "DistributedAppDelegateMacro.swift"
 D = "DistributedAppDelegateDiagnostic.swift"
 R = "LifecycleListenerRecordMacro.swift"
+A = "DistributeAppDelegatesMacro.swift"
+B = "ForwardedToApplicationDelegatesMacro.swift"
+FM = "ForwardedApplicationDelegateMethod.swift"
+AD = "DistributeAppDelegatesDiagnostic.swift"
 
 MUTANTS = [
     # Records under another family's kind.
@@ -71,4 +75,45 @@ MUTANTS = [
     Mutant("severity", D, ".error", ".warning"),
     # The record macro writes nothing.
     Mutant("recordforwarding", R, "LinkerSetRecordMacro.expansion(of: node, in: context)", "[]"),
+    # @DistributeAppDelegates accepts a struct, or forwards a struct's methods.
+    Mutant("forwardingnotaclass", A, "declaration.as(ClassDeclSyntax.self)", 'declaration.as(ClassDeclSyntax.self) ?? ClassDeclSyntax(DeclSyntax("class Stand {}"))'),
+    Mutant("forwardingattributesonstruct", A, "declaration.is(ClassDeclSyntax.self)", "true"),
+    # Adds a launch method the class declares, or none it doesn't.
+    Mutant("synthesizesdeclared", A, "!declared.contains($0)", "true"),
+    Mutant("synthesizesnone", A, "!declared.contains($0)", "false"),
+    # A launch method inside `#if` goes unseen, so it is added a second time.
+    Mutant("forwardingifconfig", A, "return members.functions", "return []", mode="stmt"),
+    # A public class's added methods aren't public, or an internal one's are, or an open one's aren't.
+    Mutant("publicmodifier", A, 'delegate.isPublic ? "public " : ""', '""'),
+    Mutant("internalmodifier", A, 'delegate.isPublic ? "public " : ""', '"public "'),
+    Mutant("openisnotpublic", A, "[TokenKind.keyword(.public), .keyword(.open)]", "[TokenKind.keyword(.public)]"),
+    # A method that carries the attribute already gets a second, or a declared method gets none.
+    Mutant("secondattribute", A, "!function.hasAttribute(named: forwardingAttribute)", "true"),
+    Mutant("noattribute", A, "ForwardedApplicationDelegateMethod(function) != nil", "false"),
+    # Methods of other shapes are taken for launch methods.
+    Mutant("anyname", FM, 'function.name.text == "application"', "true"),
+    Mutant("anycount", FM, "labels.count == 2", "labels.count >= 2"),
+    Mutant("anyfirstlabel", FM, 'labels[0] == "_"', "true"),
+    # The two launch methods share a label, so one forwards as the other.
+    Mutant("willfinishlabel", FM, '"willFinishLaunchingWithOptions"', '"didFinishLaunchingWithOptions"'),
+    # The body drops the app's own body, answers false for a method with none, or ignores the
+    # app's answer. `[]` and `names.first!` keep each mutant's text apart from the others'.
+    Mutant("dropsappbody", B, r'function.body?.statements.map(\.trimmed) ?? ["true"]', "[]"),
+    Mutant("missingbodyfalse", B, '["true"]', '["false"]'),
+    Mutant(
+        "appanswernotused", B,
+        "method.forwarding(application: names[0], launchOptions: names[1], appAnswer: appAnswer)",
+        'method.forwarding(application: names.first!, launchOptions: names.last!, appAnswer: .identifier("true"))',
+    ),
+    # The body passes the launch options' name for the application, or the label for the name.
+    Mutant("parameterorder", B, "names[0]", "names[1]"),
+    Mutant("labelforname", B, "parameter.secondName ?? parameter.firstName", "parameter.firstName"),
+    # An unnamed parameter is accepted, or the attribute applies to any method.
+    Mutant("unnamedaccepted", B, "name.tokenKind != .wildcard", "true"),
+    Mutant("anymethod", B, "ForwardedApplicationDelegateMethod(function)", "Optional(ForwardedApplicationDelegateMethod(function) ?? .willFinishLaunching)"),
+    # Refusals say less than they should, or are warnings.
+    Mutant("forwardingnotaclassmessage", AD, "\"'\\(macroName)' applies to a class: the app's delegate is an NSObject\"", "\"'\\(macroName)' applies to a class\""),
+    Mutant("unnamedmessage", AD, "\"'\\(macroName)' needs the parameter named: the listeners get it too\"", "\"'\\(macroName)' needs the parameter named\""),
+    Mutant("notforwardedmessage", AD, '" or "', '", "'),
+    Mutant("forwardingseverity", AD, ".error", ".warning"),
 ]
