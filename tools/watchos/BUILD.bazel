@@ -11,5 +11,11 @@ exports_files(["test_runner.template.sh"])
 watchos_simulator_test_runner(
     name = "runner",
     device_type = "Apple Watch Series 11 (46mm)",
+    # Off Linux only, not "macOS only": the watch tests take it in their watchOS configuration.
+    # On Linux `bazel test //...` would analyze it alone, with no Xcode to read.
+    target_compatible_with = select({
+        "@platforms//os:linux": ["@platforms//:incompatible"],
+        "//conditions:default": [],
+    }),
     visibility = ["//visibility:public"],
 )
