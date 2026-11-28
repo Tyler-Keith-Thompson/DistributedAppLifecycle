@@ -4,10 +4,14 @@ load("//tools:swift_rules.bzl", "swift_library")
 # Bazel builds only what the Apple apps need (Examples/Apps/ExampleApp). `manual` keeps it out of
 # `bazel build //...`, so `just test` never builds the examples; `just examples-test` tests it.
 swift_library(
-    name = "ExampleViews",
+    name = "LifecycleLogFeature",
     srcs = glob(["**/*.swift"]),
-    module_name = "ExampleViews",
+    # The app needs the listeners' files only for their LinkerSets records, which nothing references
+    # by name, so every object file is linked whole. It is swift_library's default, written out
+    # because the module stops working without it.
+    alwayslink = True,
+    module_name = "LifecycleLogFeature",
     tags = ["manual"],
     visibility = ["//Examples:__subpackages__"],
-    deps = ["//Sources/LifecycleKinds"],
+    deps = ["//Sources/LifecycleListeners"],
 )

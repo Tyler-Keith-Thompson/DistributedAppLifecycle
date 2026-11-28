@@ -15,7 +15,8 @@ swift_library(
     module_name = "ExampleApp",
     tags = ["manual"],
     deps = [
-        "//Examples/Sources/ExampleViews",
+        "//Examples/Sources/LifecycleLogFeature",
+        "//Sources/LifecycleListeners",
     ],
 )
 
