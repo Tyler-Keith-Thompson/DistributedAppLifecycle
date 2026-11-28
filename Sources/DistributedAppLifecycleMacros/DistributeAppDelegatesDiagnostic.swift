@@ -30,8 +30,7 @@ struct DistributeAppDelegatesDiagnostic: DiagnosticMessage {
         case .notAClass:
             "'\(macroName)' applies to a class: the app's delegate is an NSObject"
         case .notAForwardedMethod:
-            "'\(macroName)' applies to a method it forwards: "
-                + ForwardedApplicationDelegateMethod.allCases.map { "'\($0.name)'" }.joined(separator: " or ")
+            "'\(macroName)' applies to an application delegate method that '@DistributeAppDelegates' forwards"
         case .unnamedParameter:
             "'\(macroName)' needs the parameter named: the listeners get it too"
         }

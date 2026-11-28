@@ -5,7 +5,7 @@
 # rather than an expression. Every mutant must be caught; one that survives needs a test, or a note
 # here saying why it is equivalent to the original.
 #
-# The mutants in DistributedApplicationDelegate.swift and ApplicationLaunchForwarding.swift sit under `#if canImport(UIKit)`, so only the
+# The mutants in DistributedApplicationDelegate.swift and the forwarding files sit under `#if canImport(UIKit)`, so only the
 # simulator half of LifecycleListenersTests can catch them.
 #
 # Known equivalent mutants (they survive by design): none.
@@ -15,6 +15,7 @@ TESTS = ["LifecycleListenersTests"]
 F = "ListenerFamily.swift"
 D = "DistributedApplicationDelegate.swift"
 L = "ApplicationLaunchForwarding.swift"
+N = "ApplicationStateForwarding.swift"
 
 MUTANTS = [
     # Every read creates the listeners again.
@@ -65,4 +66,18 @@ MUTANTS = [
     Mutant("didfinishignoresapp", L, "listenerAnswers.allSatisfy { $0 } && appAnswer", "listenerAnswers.allSatisfy { $0 }", nth=1),
     Mutant("willfinishany", L, "listenerAnswers.allSatisfy { $0 } && appAnswer", "listenerAnswers.contains(true) || appAnswer", nth=0),
     Mutant("didfinishany", L, "listenerAnswers.allSatisfy { $0 } && appAnswer", "listenerAnswers.contains(true) || appAnswer", nth=1),
+    # Each notice's forwarding dropped.
+    Mutant("dropsdidbecomeactive", N, "for listener in listeners { listener.applicationDidBecomeActive?(application) }", "_ = application", mode="stmt"),
+    Mutant("dropswillresignactive", N, "for listener in listeners { listener.applicationWillResignActive?(application) }", "_ = application", mode="stmt"),
+    Mutant("dropsdidenterbackground", N, "for listener in listeners { listener.applicationDidEnterBackground?(application) }", "_ = application", mode="stmt"),
+    Mutant("dropswillenterforeground", N, "for listener in listeners { listener.applicationWillEnterForeground?(application) }", "_ = application", mode="stmt"),
+    Mutant("dropswillterminate", N, "for listener in listeners { listener.applicationWillTerminate?(application) }", "_ = application", mode="stmt"),
+    Mutant("dropsdidreceivememorywarning", N, "for listener in listeners { listener.applicationDidReceiveMemoryWarning?(application) }", "_ = application", mode="stmt"),
+    Mutant("dropssignificanttimechange", N, "for listener in listeners { listener.applicationSignificantTimeChange?(application) }", "_ = application", mode="stmt"),
+    Mutant("dropsprotecteddatawillbecomeunavailable", N, "for listener in listeners { listener.applicationProtectedDataWillBecomeUnavailable?(application) }", "_ = application", mode="stmt"),
+    Mutant("dropsprotecteddatadidbecomeavailable", N, "for listener in listeners { listener.applicationProtectedDataDidBecomeAvailable?(application) }", "_ = application", mode="stmt"),
+    Mutant("dropsdiddiscardscenesessions", N, "for listener in listeners { listener.application?(application, didDiscardSceneSessions: sceneSessions) }", "_ = sceneSessions", mode="stmt"),
+    # A notice sent to the listeners as another.
+    Mutant("activeasresign", N, "listener.applicationDidBecomeActive?(application)", "listener.applicationWillResignActive?(application)"),
+    Mutant("backgroundasforeground", N, "listener.applicationDidEnterBackground?(application)", "listener.applicationWillEnterForeground?(application)"),
 ]

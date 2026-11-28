@@ -2,9 +2,9 @@ import SwiftSyntax
 import SwiftSyntaxBuilder
 import SwiftSyntaxMacros
 
-/// `@ForwardedToApplicationDelegates`: the body of a launch method of the app's delegate, which runs
-/// the method's own body first and then hands the event, and the app's answer, to every
-/// application delegate listener.
+/// `@ForwardedToApplicationDelegates`: the body of a forwarded method of the app's delegate, which
+/// runs the method's own body first and then hands the event, with the app's answer if it has one,
+/// to every application delegate listener.
 ///
 /// `@DistributeAppDelegates` puts it on each method it forwards. It refuses a declaration that
 /// isn't one, and a method whose parameter has no name (`_`), as the listeners are passed it.
@@ -25,14 +25,30 @@ public enum ForwardedToApplicationDelegatesMacro: BodyMacro {
             }
             return name.trimmed
         }
-        // The app's own body becomes a local function, so its `return`s answer for the app alone,
+        // The app's own body becomes a local function, so its `return`s end the app's part alone,
         // and it runs before any listener is created or called.
         let appBody = context.makeUniqueName("appBody")
         let appAnswer = context.makeUniqueName("appAnswer")
-        // Each statement trimmed, so the body takes the expansion's indentation rather than the
-        // source's. A method with no body, as `@DistributeAppDelegates` adds them, answers `true`.
+        let forwarding = method.forwarding(arguments: names, appAnswer: appAnswer)
+        guard method.answers else {
+            // A method with no body, as `@DistributeAppDelegates` adds them, or an empty one, does
+            // nothing of its own, so only the listeners are called.
+            guard let body = function.body, !body.statements.isEmpty else { return ["\(forwarding)"] }
+            // Each statement trimmed, so the body takes the expansion's indentation rather than
+            // the source's.
+            let statements = CodeBlockItemListSyntax(body.statements.map(\.trimmed)).formatted()
+            return [
+                """
+                func \(appBody)() {
+                    \(statements)
+                }
+                """,
+                "\(appBody)()",
+                "\(forwarding)",
+            ]
+        }
+        // A method with no body that answers answers `true`.
         let statements = CodeBlockItemListSyntax(function.body?.statements.map(\.trimmed) ?? ["true"]).formatted()
-        let forwarding = method.forwarding(application: names[0], launchOptions: names[1], appAnswer: appAnswer)
         return [
             """
             func \(appBody)() -> Bool {

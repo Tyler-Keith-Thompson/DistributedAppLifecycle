@@ -2,13 +2,14 @@ import SwiftSyntax
 import SwiftSyntaxBuilder
 import SwiftSyntaxMacros
 
-/// `@DistributeAppDelegates`: makes the app's delegate forward its launch methods to every
+/// `@DistributeAppDelegates`: makes the app's delegate forward its lifecycle methods to every
 /// application delegate listener.
 ///
 /// Each forwarded method the class declares in its body gets `@ForwardedToApplicationDelegates`,
 /// which keeps the method's own body and runs it first; each it doesn't declare is added with that
-/// attribute and no body, which the attribute fills with an app answer of `true`. A method inside an `#if` clause counts as declared.
-/// It refuses a declaration that isn't a class.
+/// attribute and no body, which the attribute fills (an app answer of `true` for a launch method).
+/// A method inside an `#if` clause counts as declared. It refuses a declaration that isn't a
+/// class.
 public enum DistributeAppDelegatesMacro: MemberMacro, MemberAttributeMacro {
     /// The attribute each forwarded method gets, as the macro's name.
     static let forwardingAttribute = "ForwardedToApplicationDelegates"
@@ -26,7 +27,7 @@ public enum DistributeAppDelegatesMacro: MemberMacro, MemberAttributeMacro {
         let declared = Set(delegate.memberBlock.members.functions.compactMap(ForwardedApplicationDelegateMethod.init))
         // A method that witnesses a protocol requirement of a public class must be public too.
         let modifiers = delegate.isPublic ? "public " : ""
-        return ForwardedApplicationDelegateMethod.allCases
+        return ForwardedApplicationDelegateMethod.all
             .filter { !declared.contains($0) }
             .map { $0.synthesized(modifiers: modifiers) }
     }

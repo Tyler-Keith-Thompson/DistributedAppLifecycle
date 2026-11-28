@@ -1,0 +1,130 @@
+#if canImport(UIKit)
+import UIKit
+
+// One function per method rather than one taking a closure over the listener: each is what an
+// expansion calls by name, and the method each calls is the one its name says.
+
+extension ListenerFamily where Listener == any DistributedApplicationDelegate {
+    /// Tells every listener that implements `applicationDidBecomeActive(_:)` that the app became
+    /// active.
+    ///
+    /// `@DistributeAppDelegates` calls this after the app's own method has run.
+    ///
+    /// - Parameter application: The app, as the system passed it.
+    /// - Complexity: O(*n*) in the listeners.
+    @MainActor
+    public func applicationDidBecomeActive(_ application: UIApplication) {
+        for listener in listeners { listener.applicationDidBecomeActive?(application) }
+    }
+
+    /// Tells every listener that implements `applicationWillResignActive(_:)` that the app is about
+    /// to stop being active.
+    ///
+    /// `@DistributeAppDelegates` calls this after the app's own method has run.
+    ///
+    /// - Parameter application: The app, as the system passed it.
+    /// - Complexity: O(*n*) in the listeners.
+    @MainActor
+    public func applicationWillResignActive(_ application: UIApplication) {
+        for listener in listeners { listener.applicationWillResignActive?(application) }
+    }
+
+    /// Tells every listener that implements `applicationDidEnterBackground(_:)` that the app is now
+    /// in the background.
+    ///
+    /// `@DistributeAppDelegates` calls this after the app's own method has run.
+    ///
+    /// - Parameter application: The app, as the system passed it.
+    /// - Complexity: O(*n*) in the listeners.
+    @MainActor
+    public func applicationDidEnterBackground(_ application: UIApplication) {
+        for listener in listeners { listener.applicationDidEnterBackground?(application) }
+    }
+
+    /// Tells every listener that implements `applicationWillEnterForeground(_:)` that the app is
+    /// about to enter the foreground.
+    ///
+    /// `@DistributeAppDelegates` calls this after the app's own method has run.
+    ///
+    /// - Parameter application: The app, as the system passed it.
+    /// - Complexity: O(*n*) in the listeners.
+    @MainActor
+    public func applicationWillEnterForeground(_ application: UIApplication) {
+        for listener in listeners { listener.applicationWillEnterForeground?(application) }
+    }
+
+    /// Tells every listener that implements `applicationWillTerminate(_:)` that the app is about to
+    /// end.
+    ///
+    /// `@DistributeAppDelegates` calls this after the app's own method has run.
+    ///
+    /// - Parameter application: The app, as the system passed it.
+    /// - Complexity: O(*n*) in the listeners.
+    @MainActor
+    public func applicationWillTerminate(_ application: UIApplication) {
+        for listener in listeners { listener.applicationWillTerminate?(application) }
+    }
+
+    /// Tells every listener that implements `applicationDidReceiveMemoryWarning(_:)` that the
+    /// system is low on memory.
+    ///
+    /// `@DistributeAppDelegates` calls this after the app's own method has run.
+    ///
+    /// - Parameter application: The app, as the system passed it.
+    /// - Complexity: O(*n*) in the listeners.
+    @MainActor
+    public func applicationDidReceiveMemoryWarning(_ application: UIApplication) {
+        for listener in listeners { listener.applicationDidReceiveMemoryWarning?(application) }
+    }
+
+    /// Tells every listener that implements `applicationSignificantTimeChange(_:)` that the time
+    /// changed significantly, such as at midnight or a time zone change.
+    ///
+    /// `@DistributeAppDelegates` calls this after the app's own method has run.
+    ///
+    /// - Parameter application: The app, as the system passed it.
+    /// - Complexity: O(*n*) in the listeners.
+    @MainActor
+    public func applicationSignificantTimeChange(_ application: UIApplication) {
+        for listener in listeners { listener.applicationSignificantTimeChange?(application) }
+    }
+
+    /// Tells every listener that implements `applicationProtectedDataWillBecomeUnavailable(_:)`
+    /// that protected files are about to be locked.
+    ///
+    /// `@DistributeAppDelegates` calls this after the app's own method has run.
+    ///
+    /// - Parameter application: The app, as the system passed it.
+    /// - Complexity: O(*n*) in the listeners.
+    @MainActor
+    public func applicationProtectedDataWillBecomeUnavailable(_ application: UIApplication) {
+        for listener in listeners { listener.applicationProtectedDataWillBecomeUnavailable?(application) }
+    }
+
+    /// Tells every listener that implements `applicationProtectedDataDidBecomeAvailable(_:)` that
+    /// protected files can be read again.
+    ///
+    /// `@DistributeAppDelegates` calls this after the app's own method has run.
+    ///
+    /// - Parameter application: The app, as the system passed it.
+    /// - Complexity: O(*n*) in the listeners.
+    @MainActor
+    public func applicationProtectedDataDidBecomeAvailable(_ application: UIApplication) {
+        for listener in listeners { listener.applicationProtectedDataDidBecomeAvailable?(application) }
+    }
+
+    /// Tells every listener that implements `application(_:didDiscardSceneSessions:)` that the user
+    /// discarded scene sessions.
+    ///
+    /// `@DistributeAppDelegates` calls this after the app's own method has run.
+    ///
+    /// - Parameters:
+    ///   - application: The app, as the system passed it.
+    ///   - sceneSessions: The discarded sessions, as the system passed them.
+    /// - Complexity: O(*n*) in the listeners.
+    @MainActor
+    public func application(_ application: UIApplication, didDiscardSceneSessions sceneSessions: Set<UISceneSession>) {
+        for listener in listeners { listener.application?(application, didDiscardSceneSessions: sceneSessions) }
+    }
+}
+#endif

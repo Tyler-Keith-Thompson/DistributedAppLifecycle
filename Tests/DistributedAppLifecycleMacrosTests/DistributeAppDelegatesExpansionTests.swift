@@ -39,6 +39,36 @@ struct DistributeAppDelegatesExpansionTests {
                     let __macro_local_9appAnswerfMu0_ = __macro_local_7appBodyfMu0_()
                     return LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.application(application, didFinishLaunchingWithOptions: launchOptions, appAnswer: __macro_local_9appAnswerfMu0_)
                 }
+                func applicationDidBecomeActive(_ application: UIKit.UIApplication) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationDidBecomeActive(application)
+                }
+                func applicationWillResignActive(_ application: UIKit.UIApplication) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationWillResignActive(application)
+                }
+                func applicationDidEnterBackground(_ application: UIKit.UIApplication) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationDidEnterBackground(application)
+                }
+                func applicationWillEnterForeground(_ application: UIKit.UIApplication) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationWillEnterForeground(application)
+                }
+                func applicationWillTerminate(_ application: UIKit.UIApplication) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationWillTerminate(application)
+                }
+                func applicationDidReceiveMemoryWarning(_ application: UIKit.UIApplication) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationDidReceiveMemoryWarning(application)
+                }
+                func applicationSignificantTimeChange(_ application: UIKit.UIApplication) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationSignificantTimeChange(application)
+                }
+                func applicationProtectedDataWillBecomeUnavailable(_ application: UIKit.UIApplication) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationProtectedDataWillBecomeUnavailable(application)
+                }
+                func applicationProtectedDataDidBecomeAvailable(_ application: UIKit.UIApplication) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationProtectedDataDidBecomeAvailable(application)
+                }
+                func application(_ application: UIKit.UIApplication, didDiscardSceneSessions sceneSessions: Set<UIKit.UISceneSession>) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.application(application, didDiscardSceneSessions: sceneSessions)
+                }
             }
             """
 
@@ -53,7 +83,7 @@ struct DistributeAppDelegatesExpansionTests {
         )
     }
 
-    @Test("An app delegate that declares neither launch method gains both, each answering true for the app")
+    @Test("An app delegate that declares no forwarded method gains every one, the launch methods answering true for the app")
     func declaresNeither() {
         let source = """
             @DistributeAppDelegates
@@ -74,6 +104,36 @@ struct DistributeAppDelegatesExpansionTests {
                     }
                     let __macro_local_9appAnswerfMu0_ = __macro_local_7appBodyfMu0_()
                     return LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.application(application, didFinishLaunchingWithOptions: launchOptions, appAnswer: __macro_local_9appAnswerfMu0_)
+                }
+                func applicationDidBecomeActive(_ application: UIKit.UIApplication) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationDidBecomeActive(application)
+                }
+                func applicationWillResignActive(_ application: UIKit.UIApplication) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationWillResignActive(application)
+                }
+                func applicationDidEnterBackground(_ application: UIKit.UIApplication) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationDidEnterBackground(application)
+                }
+                func applicationWillEnterForeground(_ application: UIKit.UIApplication) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationWillEnterForeground(application)
+                }
+                func applicationWillTerminate(_ application: UIKit.UIApplication) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationWillTerminate(application)
+                }
+                func applicationDidReceiveMemoryWarning(_ application: UIKit.UIApplication) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationDidReceiveMemoryWarning(application)
+                }
+                func applicationSignificantTimeChange(_ application: UIKit.UIApplication) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationSignificantTimeChange(application)
+                }
+                func applicationProtectedDataWillBecomeUnavailable(_ application: UIKit.UIApplication) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationProtectedDataWillBecomeUnavailable(application)
+                }
+                func applicationProtectedDataDidBecomeAvailable(_ application: UIKit.UIApplication) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationProtectedDataDidBecomeAvailable(application)
+                }
+                func application(_ application: UIKit.UIApplication, didDiscardSceneSessions sceneSessions: Set<UIKit.UISceneSession>) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.application(application, didDiscardSceneSessions: sceneSessions)
                 }
             }
             """
@@ -118,6 +178,36 @@ struct DistributeAppDelegatesExpansionTests {
                     let __macro_local_9appAnswerfMu0_ = __macro_local_7appBodyfMu0_()
                     return LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.application(application, didFinishLaunchingWithOptions: launchOptions, appAnswer: __macro_local_9appAnswerfMu0_)
                 }
+                func applicationDidBecomeActive(_ application: UIKit.UIApplication) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationDidBecomeActive(application)
+                }
+                func applicationWillResignActive(_ application: UIKit.UIApplication) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationWillResignActive(application)
+                }
+                func applicationDidEnterBackground(_ application: UIKit.UIApplication) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationDidEnterBackground(application)
+                }
+                func applicationWillEnterForeground(_ application: UIKit.UIApplication) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationWillEnterForeground(application)
+                }
+                func applicationWillTerminate(_ application: UIKit.UIApplication) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationWillTerminate(application)
+                }
+                func applicationDidReceiveMemoryWarning(_ application: UIKit.UIApplication) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationDidReceiveMemoryWarning(application)
+                }
+                func applicationSignificantTimeChange(_ application: UIKit.UIApplication) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationSignificantTimeChange(application)
+                }
+                func applicationProtectedDataWillBecomeUnavailable(_ application: UIKit.UIApplication) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationProtectedDataWillBecomeUnavailable(application)
+                }
+                func applicationProtectedDataDidBecomeAvailable(_ application: UIKit.UIApplication) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationProtectedDataDidBecomeAvailable(application)
+                }
+                func application(_ application: UIKit.UIApplication, didDiscardSceneSessions sceneSessions: Set<UIKit.UISceneSession>) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.application(application, didDiscardSceneSessions: sceneSessions)
+                }
             }
             """
 
@@ -158,6 +248,36 @@ struct DistributeAppDelegatesExpansionTests {
                     let __macro_local_9appAnswerfMu0_ = __macro_local_7appBodyfMu0_()
                     return LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.application(application, didFinishLaunchingWithOptions: launchOptions, appAnswer: __macro_local_9appAnswerfMu0_)
                 }
+                public func applicationDidBecomeActive(_ application: UIKit.UIApplication) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationDidBecomeActive(application)
+                }
+                public func applicationWillResignActive(_ application: UIKit.UIApplication) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationWillResignActive(application)
+                }
+                public func applicationDidEnterBackground(_ application: UIKit.UIApplication) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationDidEnterBackground(application)
+                }
+                public func applicationWillEnterForeground(_ application: UIKit.UIApplication) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationWillEnterForeground(application)
+                }
+                public func applicationWillTerminate(_ application: UIKit.UIApplication) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationWillTerminate(application)
+                }
+                public func applicationDidReceiveMemoryWarning(_ application: UIKit.UIApplication) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationDidReceiveMemoryWarning(application)
+                }
+                public func applicationSignificantTimeChange(_ application: UIKit.UIApplication) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationSignificantTimeChange(application)
+                }
+                public func applicationProtectedDataWillBecomeUnavailable(_ application: UIKit.UIApplication) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationProtectedDataWillBecomeUnavailable(application)
+                }
+                public func applicationProtectedDataDidBecomeAvailable(_ application: UIKit.UIApplication) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationProtectedDataDidBecomeAvailable(application)
+                }
+                public func application(_ application: UIKit.UIApplication, didDiscardSceneSessions sceneSessions: Set<UIKit.UISceneSession>) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.application(application, didDiscardSceneSessions: sceneSessions)
+                }
             }
             """
 
@@ -197,6 +317,36 @@ struct DistributeAppDelegatesExpansionTests {
                     }
                     let __macro_local_9appAnswerfMu0_ = __macro_local_7appBodyfMu0_()
                     return LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.application(application, didFinishLaunchingWithOptions: launchOptions, appAnswer: __macro_local_9appAnswerfMu0_)
+                }
+                public func applicationDidBecomeActive(_ application: UIKit.UIApplication) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationDidBecomeActive(application)
+                }
+                public func applicationWillResignActive(_ application: UIKit.UIApplication) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationWillResignActive(application)
+                }
+                public func applicationDidEnterBackground(_ application: UIKit.UIApplication) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationDidEnterBackground(application)
+                }
+                public func applicationWillEnterForeground(_ application: UIKit.UIApplication) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationWillEnterForeground(application)
+                }
+                public func applicationWillTerminate(_ application: UIKit.UIApplication) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationWillTerminate(application)
+                }
+                public func applicationDidReceiveMemoryWarning(_ application: UIKit.UIApplication) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationDidReceiveMemoryWarning(application)
+                }
+                public func applicationSignificantTimeChange(_ application: UIKit.UIApplication) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationSignificantTimeChange(application)
+                }
+                public func applicationProtectedDataWillBecomeUnavailable(_ application: UIKit.UIApplication) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationProtectedDataWillBecomeUnavailable(application)
+                }
+                public func applicationProtectedDataDidBecomeAvailable(_ application: UIKit.UIApplication) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationProtectedDataDidBecomeAvailable(application)
+                }
+                public func application(_ application: UIKit.UIApplication, didDiscardSceneSessions sceneSessions: Set<UIKit.UISceneSession>) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.application(application, didDiscardSceneSessions: sceneSessions)
                 }
             }
             """
@@ -273,6 +423,36 @@ struct DistributeAppDelegatesExpansionTests {
                     let __macro_local_9appAnswerfMu0_ = __macro_local_7appBodyfMu0_()
                     return LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.application(application, didFinishLaunchingWithOptions: launchOptions, appAnswer: __macro_local_9appAnswerfMu0_)
                 }
+                func applicationDidBecomeActive(_ application: UIKit.UIApplication) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationDidBecomeActive(application)
+                }
+                func applicationWillResignActive(_ application: UIKit.UIApplication) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationWillResignActive(application)
+                }
+                func applicationDidEnterBackground(_ application: UIKit.UIApplication) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationDidEnterBackground(application)
+                }
+                func applicationWillEnterForeground(_ application: UIKit.UIApplication) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationWillEnterForeground(application)
+                }
+                func applicationWillTerminate(_ application: UIKit.UIApplication) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationWillTerminate(application)
+                }
+                func applicationDidReceiveMemoryWarning(_ application: UIKit.UIApplication) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationDidReceiveMemoryWarning(application)
+                }
+                func applicationSignificantTimeChange(_ application: UIKit.UIApplication) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationSignificantTimeChange(application)
+                }
+                func applicationProtectedDataWillBecomeUnavailable(_ application: UIKit.UIApplication) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationProtectedDataWillBecomeUnavailable(application)
+                }
+                func applicationProtectedDataDidBecomeAvailable(_ application: UIKit.UIApplication) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationProtectedDataDidBecomeAvailable(application)
+                }
+                func application(_ application: UIKit.UIApplication, didDiscardSceneSessions sceneSessions: Set<UIKit.UISceneSession>) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.application(application, didDiscardSceneSessions: sceneSessions)
+                }
             }
             """
 
@@ -317,6 +497,36 @@ struct DistributeAppDelegatesExpansionTests {
                     let __macro_local_9appAnswerfMu0_ = __macro_local_7appBodyfMu0_()
                     return LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.application(application, didFinishLaunchingWithOptions: launchOptions, appAnswer: __macro_local_9appAnswerfMu0_)
                 }
+                func applicationDidBecomeActive(_ application: UIKit.UIApplication) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationDidBecomeActive(application)
+                }
+                func applicationWillResignActive(_ application: UIKit.UIApplication) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationWillResignActive(application)
+                }
+                func applicationDidEnterBackground(_ application: UIKit.UIApplication) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationDidEnterBackground(application)
+                }
+                func applicationWillEnterForeground(_ application: UIKit.UIApplication) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationWillEnterForeground(application)
+                }
+                func applicationWillTerminate(_ application: UIKit.UIApplication) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationWillTerminate(application)
+                }
+                func applicationDidReceiveMemoryWarning(_ application: UIKit.UIApplication) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationDidReceiveMemoryWarning(application)
+                }
+                func applicationSignificantTimeChange(_ application: UIKit.UIApplication) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationSignificantTimeChange(application)
+                }
+                func applicationProtectedDataWillBecomeUnavailable(_ application: UIKit.UIApplication) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationProtectedDataWillBecomeUnavailable(application)
+                }
+                func applicationProtectedDataDidBecomeAvailable(_ application: UIKit.UIApplication) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationProtectedDataDidBecomeAvailable(application)
+                }
+                func application(_ application: UIKit.UIApplication, didDiscardSceneSessions sceneSessions: Set<UIKit.UISceneSession>) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.application(application, didDiscardSceneSessions: sceneSessions)
+                }
             }
             """
 
@@ -359,6 +569,36 @@ struct DistributeAppDelegatesExpansionTests {
                     }
                     let __macro_local_9appAnswerfMu_ = __macro_local_7appBodyfMu_()
                     return LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.application(application, didFinishLaunchingWithOptions: launchOptions, appAnswer: __macro_local_9appAnswerfMu_)
+                }
+                func applicationDidBecomeActive(_ application: UIKit.UIApplication) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationDidBecomeActive(application)
+                }
+                func applicationWillResignActive(_ application: UIKit.UIApplication) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationWillResignActive(application)
+                }
+                func applicationDidEnterBackground(_ application: UIKit.UIApplication) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationDidEnterBackground(application)
+                }
+                func applicationWillEnterForeground(_ application: UIKit.UIApplication) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationWillEnterForeground(application)
+                }
+                func applicationWillTerminate(_ application: UIKit.UIApplication) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationWillTerminate(application)
+                }
+                func applicationDidReceiveMemoryWarning(_ application: UIKit.UIApplication) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationDidReceiveMemoryWarning(application)
+                }
+                func applicationSignificantTimeChange(_ application: UIKit.UIApplication) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationSignificantTimeChange(application)
+                }
+                func applicationProtectedDataWillBecomeUnavailable(_ application: UIKit.UIApplication) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationProtectedDataWillBecomeUnavailable(application)
+                }
+                func applicationProtectedDataDidBecomeAvailable(_ application: UIKit.UIApplication) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationProtectedDataDidBecomeAvailable(application)
+                }
+                func application(_ application: UIKit.UIApplication, didDiscardSceneSessions sceneSessions: Set<UIKit.UISceneSession>) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.application(application, didDiscardSceneSessions: sceneSessions)
                 }
             }
             """

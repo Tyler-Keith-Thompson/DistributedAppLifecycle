@@ -1,29 +1,69 @@
 // App delegates marked @DistributeAppDelegates, and a listener marked @DistributedAppDelegate that
 // they reach. Both macros use the production kind, LifecycleKind.appDelegate, as they take none, so
-// these fixtures can't have one of their own: the listener writes what it sees to `LaunchLog`, and
+// these fixtures can't have one of their own: the listener writes what it sees to `LifecycleLog`, and
 // tests read the log rather than the whole family.
 
 #if canImport(UIKit)
 import LifecycleListeners
 import UIKit
 
-/// What the launch fixtures saw, in the order they saw it.
+/// What the forwarding fixtures saw, in the order they saw it.
 @MainActor
-enum LaunchLog {
+enum LifecycleLog {
     static var events: [String] = []
 }
 
 @MainActor
 @DistributedAppDelegate
-final class LoggingLaunchListener: NSObject, UIApplicationDelegate {
+final class LoggingLifecycleListener: NSObject, UIApplicationDelegate {
     func application(_ application: UIApplication, willFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
-        LaunchLog.events.append("listener: will finish")
+        LifecycleLog.events.append("listener: will finish")
         return true
     }
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
-        LaunchLog.events.append("listener: did finish")
+        LifecycleLog.events.append("listener: did finish")
         return true
+    }
+
+    func applicationDidBecomeActive(_ application: UIApplication) {
+        LifecycleLog.events.append("listener: didBecomeActive")
+    }
+
+    func applicationWillResignActive(_ application: UIApplication) {
+        LifecycleLog.events.append("listener: willResignActive")
+    }
+
+    func applicationDidEnterBackground(_ application: UIApplication) {
+        LifecycleLog.events.append("listener: didEnterBackground")
+    }
+
+    func applicationWillEnterForeground(_ application: UIApplication) {
+        LifecycleLog.events.append("listener: willEnterForeground")
+    }
+
+    func applicationWillTerminate(_ application: UIApplication) {
+        LifecycleLog.events.append("listener: willTerminate")
+    }
+
+    func applicationDidReceiveMemoryWarning(_ application: UIApplication) {
+        LifecycleLog.events.append("listener: didReceiveMemoryWarning")
+    }
+
+    func applicationSignificantTimeChange(_ application: UIApplication) {
+        LifecycleLog.events.append("listener: significantTimeChange")
+    }
+
+    func applicationProtectedDataWillBecomeUnavailable(_ application: UIApplication) {
+        LifecycleLog.events.append("listener: protectedDataWillBecomeUnavailable")
+    }
+
+    func applicationProtectedDataDidBecomeAvailable(_ application: UIApplication) {
+        LifecycleLog.events.append("listener: protectedDataDidBecomeAvailable")
+    }
+
+    func application(_ application: UIApplication, didDiscardSceneSessions sceneSessions: Set<UISceneSession>) {
+        LifecycleLog.events.append("listener: didDiscardSceneSessions")
     }
 }
 
@@ -33,17 +73,61 @@ final class LaunchingFixtureAppDelegate: NSObject, UIApplicationDelegate {
     var answer = true
 
     func application(_ application: UIApplication, willFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
-        LaunchLog.events.append("app: will finish")
+        LifecycleLog.events.append("app: will finish")
         return answer
     }
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
-        LaunchLog.events.append("app: did finish")
+        LifecycleLog.events.append("app: did finish")
         return answer
     }
 }
 
-/// An app delegate that declares neither launch method.
+/// An app delegate that declares every notice, each logging its name.
+@DistributeAppDelegates
+final class NoticingFixtureAppDelegate: NSObject, UIApplicationDelegate {
+    func applicationDidBecomeActive(_ application: UIApplication) {
+        LifecycleLog.events.append("app: didBecomeActive")
+    }
+
+    func applicationWillResignActive(_ application: UIApplication) {
+        LifecycleLog.events.append("app: willResignActive")
+    }
+
+    func applicationDidEnterBackground(_ application: UIApplication) {
+        LifecycleLog.events.append("app: didEnterBackground")
+    }
+
+    func applicationWillEnterForeground(_ application: UIApplication) {
+        LifecycleLog.events.append("app: willEnterForeground")
+    }
+
+    func applicationWillTerminate(_ application: UIApplication) {
+        LifecycleLog.events.append("app: willTerminate")
+    }
+
+    func applicationDidReceiveMemoryWarning(_ application: UIApplication) {
+        LifecycleLog.events.append("app: didReceiveMemoryWarning")
+    }
+
+    func applicationSignificantTimeChange(_ application: UIApplication) {
+        LifecycleLog.events.append("app: significantTimeChange")
+    }
+
+    func applicationProtectedDataWillBecomeUnavailable(_ application: UIApplication) {
+        LifecycleLog.events.append("app: protectedDataWillBecomeUnavailable")
+    }
+
+    func applicationProtectedDataDidBecomeAvailable(_ application: UIApplication) {
+        LifecycleLog.events.append("app: protectedDataDidBecomeAvailable")
+    }
+
+    func application(_ application: UIApplication, didDiscardSceneSessions sceneSessions: Set<UISceneSession>) {
+        LifecycleLog.events.append("app: didDiscardSceneSessions")
+    }
+}
+
+/// An app delegate that declares no forwarded method.
 @DistributeAppDelegates
 final class EmptyFixtureAppDelegate: NSObject, UIApplicationDelegate {}
 #endif

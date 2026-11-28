@@ -90,30 +90,46 @@ MUTANTS = [
     # A method that carries the attribute already gets a second, or a declared method gets none.
     Mutant("secondattribute", A, "!function.hasAttribute(named: forwardingAttribute)", "true"),
     Mutant("noattribute", A, "ForwardedApplicationDelegateMethod(function) != nil", "false"),
-    # Methods of other shapes are taken for launch methods.
-    Mutant("anyname", FM, 'function.name.text == "application"', "true"),
-    Mutant("anycount", FM, "labels.count == 2", "labels.count >= 2"),
-    Mutant("anyfirstlabel", FM, 'labels[0] == "_"', "true"),
-    # The two launch methods share a label, so one forwards as the other.
-    Mutant("willfinishlabel", FM, '"willFinishLaunchingWithOptions"', '"didFinishLaunchingWithOptions"'),
+    # Methods of another name or other labels are taken for forwarded ones.
+    Mutant("anyname", FM, "$0.baseName == function.name.text", "true"),
+    Mutant("anylabels", FM, r"$0.parameters.map(\.label) == labels", "true"),
+    # A method dropped from the table, or one of its labels or names misspelled.
+    Mutant("dropsnotice", FM, '.notice("applicationWillTerminate")', '.notice("applicationWillTerminateSoon")'),
+    Mutant("didfinishlabel", FM, '.launch("didFinishLaunchingWithOptions")', '.launch("willFinishLaunchingWithOptions")'),
+    Mutant("discardlabel", FM, '"didDiscardSceneSessions"', '"didDiscardSceneSession"'),
+    # The launch methods don't answer, or the notices do.
+    Mutant("launchanswers", FM, "Self(baseName: \"application\", parameters: [.application, launchOptions], answers: true)", "Self(baseName: \"application\", parameters: [.application, launchOptions], answers: false)"),
+    Mutant("noticeanswers", FM, "Self(baseName: baseName, parameters: [.application], answers: false)", "Self(baseName: baseName, parameters: [.application], answers: true)"),
+    # The added method loses its return type, or the call loses the app's answer or its labels.
+    Mutant("synthesizedreturn", FM, 'answers ? " -> Bool" : ""', '""'),
+    Mutant("forwardingappanswer", FM, r'answers ? ["appAnswer: \(appAnswer.text)"] : []', "[]"),
+    Mutant("forwardinglabels", FM, 'parameter.label == "_"', "true"),
     # The body drops the app's own body, answers false for a method with none, or ignores the
-    # app's answer. `[]` and `names.first!` keep each mutant's text apart from the others'.
+    # app's answer. `[]` and `Array(names)` keep each mutant's text apart from the others'.
     Mutant("dropsappbody", B, r'function.body?.statements.map(\.trimmed) ?? ["true"]', "[]"),
     Mutant("missingbodyfalse", B, '["true"]', '["false"]'),
     Mutant(
         "appanswernotused", B,
-        "method.forwarding(application: names[0], launchOptions: names[1], appAnswer: appAnswer)",
-        'method.forwarding(application: names.first!, launchOptions: names.last!, appAnswer: .identifier("true"))',
+        "method.forwarding(arguments: names, appAnswer: appAnswer)",
+        'method.forwarding(arguments: Array(names), appAnswer: .identifier("true"))',
     ),
-    # The body passes the launch options' name for the application, or the label for the name.
-    Mutant("parameterorder", B, "names[0]", "names[1]"),
+    # The body passes the parameters in the wrong order, or the label for the name.
+    Mutant("parameterorder", FM, "zip(parameters, arguments)", "zip(parameters, arguments.reversed())"),
     Mutant("labelforname", B, "parameter.secondName ?? parameter.firstName", "parameter.firstName"),
+    # A notice runs its body as if it answered, or a launch method as if it didn't.
+    Mutant("noticeasanswer", B, "method.answers", "true"),
+    Mutant("answerasnotice", B, "method.answers", "false"),
+    # A notice drops the app's body, doesn't call it, or doesn't call the listeners.
+    Mutant("noticedropsbody", B, "!body.statements.isEmpty", "false"),
+    Mutant("noticebodynotcalled", B, r'"\(appBody)()"', '"()"'),
+    Mutant("emptynoticenoforwarding", B, r'"\(forwarding)"', '"()"', nth=0),
+    Mutant("noticenoforwarding", B, r'"\(forwarding)"', '"()"', nth=1),
     # An unnamed parameter is accepted, or the attribute applies to any method.
     Mutant("unnamedaccepted", B, "name.tokenKind != .wildcard", "true"),
-    Mutant("anymethod", B, "ForwardedApplicationDelegateMethod(function)", "Optional(ForwardedApplicationDelegateMethod(function) ?? .willFinishLaunching)"),
+    Mutant("anymethod", B, "ForwardedApplicationDelegateMethod(function)", "ForwardedApplicationDelegateMethod(function) ?? ForwardedApplicationDelegateMethod.all.first"),
     # Refusals say less than they should, or are warnings.
     Mutant("forwardingnotaclassmessage", AD, "\"'\\(macroName)' applies to a class: the app's delegate is an NSObject\"", "\"'\\(macroName)' applies to a class\""),
     Mutant("unnamedmessage", AD, "\"'\\(macroName)' needs the parameter named: the listeners get it too\"", "\"'\\(macroName)' needs the parameter named\""),
-    Mutant("notforwardedmessage", AD, '" or "', '", "'),
+    Mutant("notforwardedmessage", AD, "\"'\\(macroName)' applies to an application delegate method that '@DistributeAppDelegates' forwards\"", "\"'\\(macroName)' applies to a method\""),
     Mutant("forwardingseverity", AD, ".error", ".warning"),
 ]

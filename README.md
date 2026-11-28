@@ -28,10 +28,11 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
 }
 ```
 
-So far `@DistributeAppDelegates` forwards the two launch methods of `UIApplicationDelegate`,
-`application(_:willFinishLaunchingWithOptions:)` and `application(_:didFinishLaunchingWithOptions:)`.
-The app's own method runs first, then every listener's, and the app keeps launching only if all of
-them answer `true`. It doesn't forward the other app delegate methods yet.
+So far `@DistributeAppDelegates` forwards the `UIApplicationDelegate` launch methods, state
+changes (active, background, foreground, terminate) and system notices (memory warnings,
+significant time changes, protected data, discarded scene sessions). The app's own method runs
+first, then every listener's, and the app keeps launching only if all of them answer `true`. URLs,
+user activities, notifications, background work and the scene delegate aren't forwarded yet.
 
 [Documentation](https://tyler-keith-thompson.github.io/DistributedAppLifecycle/documentation/)
 

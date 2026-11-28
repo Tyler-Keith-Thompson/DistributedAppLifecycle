@@ -92,6 +92,36 @@ struct DistributeAppDelegatesDiagnosticTests {
                     let __macro_local_9appAnswerfMu_ = __macro_local_7appBodyfMu_()
                     return LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.application(application, didFinishLaunchingWithOptions: launchOptions, appAnswer: __macro_local_9appAnswerfMu_)
                 }
+                func applicationDidBecomeActive(_ application: UIKit.UIApplication) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationDidBecomeActive(application)
+                }
+                func applicationWillResignActive(_ application: UIKit.UIApplication) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationWillResignActive(application)
+                }
+                func applicationDidEnterBackground(_ application: UIKit.UIApplication) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationDidEnterBackground(application)
+                }
+                func applicationWillEnterForeground(_ application: UIKit.UIApplication) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationWillEnterForeground(application)
+                }
+                func applicationWillTerminate(_ application: UIKit.UIApplication) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationWillTerminate(application)
+                }
+                func applicationDidReceiveMemoryWarning(_ application: UIKit.UIApplication) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationDidReceiveMemoryWarning(application)
+                }
+                func applicationSignificantTimeChange(_ application: UIKit.UIApplication) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationSignificantTimeChange(application)
+                }
+                func applicationProtectedDataWillBecomeUnavailable(_ application: UIKit.UIApplication) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationProtectedDataWillBecomeUnavailable(application)
+                }
+                func applicationProtectedDataDidBecomeAvailable(_ application: UIKit.UIApplication) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationProtectedDataDidBecomeAvailable(application)
+                }
+                func application(_ application: UIKit.UIApplication, didDiscardSceneSessions sceneSessions: Set<UIKit.UISceneSession>) {
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.application(application, didDiscardSceneSessions: sceneSessions)
+                }
             }
             """
         let expectedMessage: String = "'@ForwardedToApplicationDelegates' needs the parameter named: the listeners get it too"
@@ -139,7 +169,7 @@ struct DistributeAppDelegatesDiagnosticTests {
         )
     }
 
-    @Test("The forwarding attribute on a method it doesn't forward is refused, naming the ones it does")
+    @Test("The forwarding attribute on a method it doesn't forward is refused")
     func otherMethodRefused() {
         let source = """
             @ForwardedToApplicationDelegates
@@ -152,7 +182,7 @@ struct DistributeAppDelegatesDiagnosticTests {
                 true
             }
             """
-        let expectedMessage: String = "'@ForwardedToApplicationDelegates' applies to a method it forwards: 'application(_:willFinishLaunchingWithOptions:)' or 'application(_:didFinishLaunchingWithOptions:)'"
+        let expectedMessage: String = "'@ForwardedToApplicationDelegates' applies to an application delegate method that '@DistributeAppDelegates' forwards"
         let expectedLine: Int = 1
         let expectedColumn: Int = 1
 
@@ -174,7 +204,7 @@ struct DistributeAppDelegatesDiagnosticTests {
         let expected = """
             init(application: UIApplication) {}
             """
-        let expectedMessage: String = "'@ForwardedToApplicationDelegates' applies to a method it forwards: 'application(_:willFinishLaunchingWithOptions:)' or 'application(_:didFinishLaunchingWithOptions:)'"
+        let expectedMessage: String = "'@ForwardedToApplicationDelegates' applies to an application delegate method that '@DistributeAppDelegates' forwards"
         let expectedLine: Int = 1
         let expectedColumn: Int = 1
 
