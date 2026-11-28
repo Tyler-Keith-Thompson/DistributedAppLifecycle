@@ -1,0 +1,91 @@
+# DistributedAppLifecycle: triage charter
+
+## What it is
+A Swift library that spreads an app's lifecycle events across its modules. A feature module marks
+its own delegate with a macro (`@DistributedAppDelegate`), the main app marks its real delegate
+with another (`@DistributeAppDelegates`), and every event the system sends the app's delegate is
+forwarded to every marked module delegate, found at run time through LinkerSets with no central
+list. It optimizes for one thing: a module adds lifecycle behaviour by writing it, and nobody
+else has to register it.
+
+## In scope
+- The macros: the listener macro a module puts on its delegate, and the forwarding macro the
+  main app puts on its own, plus their compiler plugin and expansion and compile-failure tests.
+- Forwarding every event of the Apple lifecycle delegates Swift apps use: `UIApplicationDelegate`
+  (iOS, iPadOS, tvOS, visionOS, Mac Catalyst), `NSApplicationDelegate` (macOS),
+  `UIWindowSceneDelegate` / `UISceneDelegate`, `WKApplicationDelegate` (watchOS), and the
+  equivalents a SwiftUI `App` reaches through its delegate adaptors.
+- How several listeners' answers combine into the one answer the system wants (a `Bool`, a
+  completion handler, a scene configuration), documented per method.
+- Discovery of listeners through LinkerSets: the kinds, the record shapes, reading them once.
+- Example apps (Examples/) showing modules receiving events on each Apple platform, and the DocC
+  docs and README for all of the above.
+
+## Not in scope
+- N1. A hand-written registration API (`register(listener:)`) as the main way in. The point is
+  discovery with no central list; a manual escape hatch is fine only beside the macros.
+- N2. Its own discovery mechanism (sections, `objc_copyClassList`, `_typeByName`). Discovery is
+  LinkerSets'; a missing discovery feature is a LinkerSets item, not one here.
+- N3. Dependency injection, service location or module startup ordering frameworks. Listeners get
+  lifecycle events; wiring services between modules belongs to the owner's DependencyInjection.
+- N4. App features that happen to hook the lifecycle (analytics, crash reporting, push
+  registration helpers, deep-link routing). Those are listeners users write, not library code.
+- N5. Delegates that aren't app or scene lifecycle (`UNUserNotificationCenterDelegate`,
+  `UITableViewDelegate`, …) unless the system delivers them through the app or scene delegate.
+- N6. Backports below the template's minimums (macOS 15, iOS 18, tvOS 18, watchOS 11, visionOS 2)
+  or Swift before 6.4.
+
+## Rules a request must fit
+- A listener only listens: it cannot stop another listener or the app's own delegate from getting
+  an event.
+- Every forwarded method has a documented combine rule and a test showing it with two listeners.
+- No public API traps; errors are typed throws (AGENTS.md, API conventions).
+- Tests never depend on listener order (the linker's order is unspecified) and give their
+  fixtures kinds of their own, never the production kinds.
+- Writer modules (those marking listeners) depend on this library only, not on LinkerSets
+  directly; the library re-exports what the expansion needs.
+- Each Apple delegate protocol's forwarding lives behind `#if canImport(...)` so the package
+  still builds on platforms without it.
+
+## Belongs elsewhere
+- Discovery bugs, missing platforms for records, link-time dropping of records →
+  LinkerSets (github.com/Tyler-Keith-Thompson/LinkerSets).
+- Build, CI, Bazel/SwiftPM generation and template machinery → ProjectTemplate
+  (github.com/Tyler-Keith-Thompson/ProjectTemplate), unless the fix is this project's own table.
+- Service wiring between modules → DependencyInjection.
+
+## Kinds, labels and Ready
+- feature: a new forwarded delegate, method family, combine rule, macro capability or example.
+- bug: forwarding drops, duplicates or mis-combines an event, or a macro expands wrongly.
+- docs: README, DocC, examples' explanations.
+- friction: something in the build, tests or macros that slowed an agent down.
+- Ready when the item names the delegate methods it covers, the combine rule for any return value
+  or completion handler, and criteria a test or `just` command can show.
+
+## Decisions
+- D1. Listeners are discovered as types (the macro records the metatype, with a required
+  conformance) and created once with `init()`, lazily on the first forwarded event, then kept
+  for the process's life.
+- D2. The app's own delegate body runs first, then each listener; the app's answer is combined
+  with the listeners' by the same rule as theirs.
+- D3. Combine rules: "handled" `Bool`s (open URL, continue user activity, …) are true if any
+  answer is true; "should continue" `Bool`s (did/will finish launching) are true only if every
+  answer is; completion handlers are called once, after every listener has called its own, with
+  the strongest result (for background fetch: newData over failed over noData).
+- D4. Listener order is unspecified and not configurable; a request for priorities waits on Open
+  question Q2.
+- D5. Kinds are four ASCII letters per delegate family (`"dapd"` app delegate, `"dscn"` scene
+  delegate, `"dwkd"` watch app delegate), written once in a dependency-free module the plugin and
+  library both import.
+
+## Open questions
+- Q1. Non-Apple platforms: what "lifecycle" means on Linux, Windows, Android and WASI (process
+  start and exit, signals such as SIGTERM, Android's Activity lifecycle), and whether the library
+  should cover any of them.
+- Q2. Whether listeners need an order or priority (a crash reporter that must see launch first).
+- Q3. Modules loaded later with `dlopen`: should they get events already sent (launch), or only
+  events after they load?
+- Q4. Whether SwiftUI apps that have no delegate should get a delegate-free entry point (a scene
+  modifier or `App` macro), or only the documented `@UIApplicationDelegateAdaptor` route.
+- Q5. Whether `@MainActor` isolation is required of listeners, or nonisolated listeners for
+  background-delivered events (background URL sessions) are wanted.

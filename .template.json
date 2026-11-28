@@ -1,0 +1,20 @@
+{
+  "commit": "7cac2db7aa549a6b1bad48d8efc2ddf67c716cf6",
+  "name": "DistributedAppLifecycle",
+  "type": "library",
+  "benchmarks": false,
+  "mutation": true,
+  "fuzz": false,
+  "differential": false,
+  "wasm": false,
+  "explore": false,
+  "views": false,
+  "examples": true,
+  "ios": false,
+  "simulator": true,
+  "performance": false,
+  "fly": false,
+  "database": false,
+  "ci": true,
+  "trunk": false
+}
