@@ -1,9 +1,9 @@
 # Sources that must not compile, each with the errors it must report, and controls that must.
 # Hand-written: no Package.swift target holds them (see tools/compile_failure_test.bzl).
 #
-# @DistributedAppDelegate and the protocol it requires exist under `#if canImport(UIKit)` alone, so
-# every fixture type-checks for the iOS simulator, against modules built for it, and runs on macOS
-# alone. Each refusal of a type at file scope or in a type reports one error: the macro's, with no
+# Every refusal fixture type-checks for the iOS simulator, against modules built for it, and runs on
+# macOS alone; AcceptedAppKitDelegates type-checks the AppKit spelling of the macros for the macOS
+# host. Each refusal of a type at file scope or in a type reports one error: the macro's, with no
 # second from the conformance its extension would otherwise add. A local type reports two, as the
 # compiler refuses any extension macro on it before the macro runs.
 
@@ -73,6 +73,19 @@ swift_compile_failure_test(
     size = "small",
     src = "AcceptedThroughUmbrella.swift",
     ios_simulator_minimum_os = IOS_MINIMUM_OS,
+    plugin = PLUGIN,
+    plugin_module_name = "DistributedAppLifecycleMacros",
+    tags = ["debug-only"],
+    target_compatible_with = ["@platforms//os:macos"],
+    deps = ["//Sources/DistributedAppLifecycle"],
+)
+
+# What the macros accept on macOS, type-checked for the host against modules built for it, where
+# the code under `#elseif canImport(AppKit)` compiles.
+swift_compile_failure_test(
+    name = "AcceptedAppKitDelegates",
+    size = "small",
+    src = "AcceptedAppKitDelegates.swift",
     plugin = PLUGIN,
     plugin_module_name = "DistributedAppLifecycleMacros",
     tags = ["debug-only"],

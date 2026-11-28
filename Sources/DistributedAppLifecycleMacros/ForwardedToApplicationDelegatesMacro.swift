@@ -4,18 +4,35 @@ import SwiftSyntaxMacros
 
 /// `@ForwardedToApplicationDelegates`: the body of a forwarded method of the app's delegate, which
 /// runs the method's own body first and then hands the event, with the app's answer if it has one,
-/// to every application delegate listener.
+/// to every application delegate listener, for the methods of one platform's application delegate.
 ///
 /// `@DistributeAppDelegates` puts it on each method it forwards. It refuses a declaration that
 /// isn't one, and a method whose parameter has no name (`_`), as the listeners are passed it.
-public enum ForwardedToApplicationDelegatesMacro: BodyMacro {
+public protocol ApplicationDelegateForwardingMacro: BodyMacro {
+    /// The methods the macro forwards.
+    static var forwardedMethods: [ForwardedApplicationDelegateMethod] { get }
+}
+
+/// `@ForwardedToApplicationDelegates` on iOS, iPadOS, tvOS, visionOS and Mac Catalyst: the body of
+/// a forwarded `UIApplicationDelegate` method.
+public enum ForwardedToApplicationDelegatesMacro: ApplicationDelegateForwardingMacro {
+    public static var forwardedMethods: [ForwardedApplicationDelegateMethod] { ForwardedApplicationDelegateMethod.uiKit }
+}
+
+/// `@ForwardedToApplicationDelegates` on macOS: the body of a forwarded `NSApplicationDelegate`
+/// method.
+public enum ForwardedToAppKitDelegatesMacro: ApplicationDelegateForwardingMacro {
+    public static var forwardedMethods: [ForwardedApplicationDelegateMethod] { ForwardedApplicationDelegateMethod.appKit }
+}
+
+extension ApplicationDelegateForwardingMacro {
     public static func expansion(
         of node: AttributeSyntax,
         providingBodyFor declaration: some DeclSyntaxProtocol & WithOptionalCodeBlockSyntax,
         in context: some MacroExpansionContext
     ) throws -> [CodeBlockItemSyntax] {
         let macroName = "@" + node.attributeName.trimmedDescription
-        guard let function = declaration.as(FunctionDeclSyntax.self), let method = ForwardedApplicationDelegateMethod(function) else {
+        guard let function = declaration.as(FunctionDeclSyntax.self), let method = ForwardedApplicationDelegateMethod(function, among: forwardedMethods) else {
             throw DistributeAppDelegatesDiagnostic(.notAForwardedMethod, macroName: macroName, at: declaration).error
         }
         let parameters = function.signature.parameterClause.parameters
@@ -53,7 +70,7 @@ public enum ForwardedToApplicationDelegatesMacro: BodyMacro {
             let statements = CodeBlockItemListSyntax(function.body?.statements.map(\.trimmed) ?? ["\(raw: answer.withoutMethod)"]).formatted()
             return [
                 """
-                func \(appBody)() -> Bool {
+                func \(appBody)() -> \(raw: answer.type) {
                     \(statements)
                 }
                 """,

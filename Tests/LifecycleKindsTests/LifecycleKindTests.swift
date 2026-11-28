@@ -11,6 +11,7 @@ struct LifecycleKindTests {
 
     static let cases: [Case] = [
         Case(letters: "dapd", kind: LifecycleKind.appDelegate),
+        Case(letters: "dmad", kind: LifecycleKind.macAppDelegate),
         Case(letters: "dscn", kind: LifecycleKind.sceneDelegate),
         Case(letters: "dwkd", kind: LifecycleKind.watchAppDelegate),
     ]
@@ -37,9 +38,9 @@ struct LifecycleKindTests {
 
     @Test("No two kinds are equal")
     func kindsAreDistinct() {
-        let expected = 3
+        let expected = 4
 
-        let actual = Set([LifecycleKind.appDelegate, LifecycleKind.sceneDelegate, LifecycleKind.watchAppDelegate]).count
+        let actual = Set([LifecycleKind.appDelegate, LifecycleKind.macAppDelegate, LifecycleKind.sceneDelegate, LifecycleKind.watchAppDelegate]).count
 
         #expect(actual == expected)
     }

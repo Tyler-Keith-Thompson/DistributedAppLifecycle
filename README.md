@@ -30,9 +30,11 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
 
 So far `@DistributeAppDelegates` forwards the `UIApplicationDelegate` launch methods, state
 changes, system notices, URLs, user activities, remote notifications, background URL sessions and
-quick actions. The app's own method runs first, then every listener's. The app keeps launching only
+quick actions. On macOS it forwards the `NSApplicationDelegate` launch, activation, hide,
+termination and open-URLs methods. The app's own method runs first, then every listener's. The app keeps launching only
 if all of them answer `true`, a URL or user activity counts as handled if any of them handled it,
-and the system's completion handler is called once, after all of them have called theirs. The user
+the system's completion handler is called once, after all of them have called theirs, and a Mac app
+quits only if none of them cancels. The user
 notification center and the scene delegate aren't forwarded yet. The [forwarded methods](https://tyler-keith-thompson.github.io/DistributedAppLifecycle/documentation/distributedapplifecycle/forwardedmethods)
 article lists each method and how its answers combine.
 

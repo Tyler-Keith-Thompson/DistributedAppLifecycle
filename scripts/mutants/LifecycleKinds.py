@@ -21,4 +21,6 @@ MUTANTS = [
     Mutant("scenedelegateisapp", K, "0x6473_636E", "0x6461_7064"),
     Mutant("watchdelegateletter", K, "0x6477_6B64", "0x6477_6B65"),
     Mutant("watchdelegateisapp", K, "0x6477_6B64", "0x6461_7064"),
+    Mutant("macdelegateletter", K, "0x646D_6164", "0x646D_6165"),
+    Mutant("macdelegateisapp", K, "0x646D_6164", "0x6461_7064"),
 ]

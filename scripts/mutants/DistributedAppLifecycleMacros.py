@@ -22,8 +22,23 @@ A = "DistributeAppDelegatesMacro.swift"
 B = "ForwardedToApplicationDelegatesMacro.swift"
 FM = "ForwardedApplicationDelegateMethod.swift"
 AD = "DistributeAppDelegatesDiagnostic.swift"
+K = "ForwardedApplicationDelegateMethod+AppKit.swift"
 
 MUTANTS = [
+    # AppKit: the listener records another kind, or the tables swap.
+    Mutant("appkitkind", M, "LifecycleKind.macAppDelegate", "LifecycleKind.appDelegate", nth=1),
+    Mutant("appkitdistributetable", A, "ForwardedApplicationDelegateMethod.appKit", "ForwardedApplicationDelegateMethod.uiKit"),
+    Mutant("appkitforwardtable", B, "ForwardedApplicationDelegateMethod.appKit", "ForwardedApplicationDelegateMethod.uiKit"),
+    # AppKit: a notice or termination is missing from the table.
+    Mutant("appkitdropsdidfinish", K, '"applicationDidFinishLaunching"', '"applicationDidFinishLaunchingX"'),
+    Mutant("appkitdropswillterminate", K, '"applicationWillTerminate"', '"applicationWillTerminateX"'),
+    Mutant("appkitdropsshouldterminate", K, '"applicationShouldTerminate"', '"applicationShouldTerminateX"'),
+    Mutant("appkitdropsopen", K, '"open"', '"opening"'),
+    # AppKit: open URLs is added to a delegate that doesn't declare it.
+    Mutant("appkitaddsopen", K, "false", "true"),
+    # AppKit: the notice parameter's type changes, or termination answers like a handled event.
+    Mutant("appkitnoticetype", K, '"Foundation.Notification"', '"Notification"'),
+    Mutant("appkitterminateanswer", K, ".shouldTerminate", ".handled"),
     # Records under another family's kind.
     Mutant("kind", M, "LifecycleKind.appDelegate", "LifecycleKind.sceneDelegate", nth=1),  # the first is in the doc comment
     # Records the type as another protocol's existential, or one a same-named type could shadow.
@@ -89,7 +104,7 @@ MUTANTS = [
     Mutant("openisnotpublic", A, "[TokenKind.keyword(.public), .keyword(.open)]", "[TokenKind.keyword(.public)]"),
     # A method that carries the attribute already gets a second, or a declared method gets none.
     Mutant("secondattribute", A, "!function.hasAttribute(named: forwardingAttribute)", "true"),
-    Mutant("noattribute", A, "ForwardedApplicationDelegateMethod(function) != nil", "false"),
+    Mutant("noattribute", A, "ForwardedApplicationDelegateMethod(function, among: forwardedMethods) != nil", "false"),
     # Methods of another name or other labels are taken for forwarded ones.
     Mutant("anyname", FM, "$0.baseName == function.name.text", "true"),
     Mutant("anylabels", FM, r"$0.parameters.map(\.label) == labels", "true"),
@@ -117,12 +132,12 @@ MUTANTS = [
     Mutant("completionasnotice", FM, ".completionHandler", "ForwardedApplicationDelegateMethod.Reply.nothing", nth=1),
     # A handled event combined as "should continue", or either rule assuming the other's answer
     # for a delegate without the method. nth 1 is open URL's row (0 is the switch's pattern).
-    Mutant("openurlrule", FM, ".handled", "ForwardedApplicationDelegateMethod.Answer.shouldContinue", nth=1),
+    Mutant("openurlrule", FM, ".handled", "ForwardedApplicationDelegateMethod.Answer.shouldContinue", nth=2),
     # `String(true)` and `String(false)` keep each mutant's new text apart from the other's old.
     Mutant("handledwithoutmethod", FM, '"false"', "String(true)"),
     Mutant("continuewithoutmethod", FM, '"true"', "String(false)"),
     # The added method loses its return type, or the call loses the app's answer or its labels.
-    Mutant("synthesizedreturn", FM, 'reply == .nothing ? "" : " -> Bool"', '""'),
+    Mutant("synthesizedreturn", FM, '" -> \\(answer.type)"', '""'),
     Mutant("forwardingappanswer", FM, r'["appAnswer: \(appAnswer.text)"]', "[]"),
     Mutant("forwardingappbody", FM, r'["appBody: \(appBody.text)"]', "[]"),
     Mutant("forwardinglabels", FM, 'parameter.label == "_"', "true"),
@@ -156,7 +171,7 @@ MUTANTS = [
     Mutant("noticenoforwarding", B, r'"\(forwarding)"', '"()"', nth=1),
     # An unnamed parameter is accepted, or the attribute applies to any method.
     Mutant("unnamedaccepted", B, "name.tokenKind != .wildcard", "true"),
-    Mutant("anymethod", B, "ForwardedApplicationDelegateMethod(function)", "ForwardedApplicationDelegateMethod(function) ?? ForwardedApplicationDelegateMethod.all.first"),
+    Mutant("anymethod", B, "ForwardedApplicationDelegateMethod(function, among: forwardedMethods)", "ForwardedApplicationDelegateMethod(function, among: forwardedMethods) ?? forwardedMethods.first"),
     # Refusals say less than they should, or are warnings.
     Mutant("forwardingnotaclassmessage", AD, "\"'\\(macroName)' applies to a class: the app's delegate is an NSObject\"", "\"'\\(macroName)' applies to a class\""),
     Mutant("unnamedmessage", AD, "\"'\\(macroName)' needs the parameter named: the listeners get it too\"", "\"'\\(macroName)' needs the parameter named\""),

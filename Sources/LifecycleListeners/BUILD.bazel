@@ -3,7 +3,7 @@
 load("//tools:docc.bzl", "docc_archive")
 load("//tools:swift_rules.bzl", "swift_library")
 
-# ListenerFamily: the listeners of one kind, read through LinkerSets and each created once for the process's life; DistributedApplicationDelegate, the app delegate listeners' protocol; @DistributedAppDelegate, the macro that records one; and @DistributeAppDelegates, the macro that makes the app's delegate forward its launch methods, state changes, system notices, URLs, user activities and completion-handler methods to every listener.
+# ListenerFamily: the listeners of one kind, read through LinkerSets and each created once for the process's life; DistributedApplicationDelegate, the app delegate listeners' protocol; @DistributedAppDelegate, the macro that records one; and @DistributeAppDelegates, the macro that makes the app's delegate forward its launch methods, state changes, system notices, URLs, user activities and completion-handler methods to every listener, on UIKit and on AppKit.
 swift_library(
     name = "LifecycleListeners",
     srcs = glob(["**/*.swift"]),

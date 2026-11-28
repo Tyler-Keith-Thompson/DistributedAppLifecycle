@@ -61,3 +61,34 @@ handler, the system's isn't called either.
 
 In an app that uses scenes, UIKit sends the state changes, URLs and user activities to the scene
 delegate rather than the app's, so the app delegate's methods for them aren't called.
+
+## macOS
+
+On macOS, `@DistributeAppDelegates` forwards these `NSApplicationDelegate` methods the same way.
+
+`applicationShouldTerminate(_:)` combines by strongest reply: `.terminateCancel` over
+`.terminateLater` over `.terminateNow`. Every listener is asked, even after one has cancelled, and a
+delegate or listener without the method counts as `.terminateNow`. A listener that answers
+`.terminateLater` must call `NSApplication.reply(toApplicationShouldTerminate:)` itself. AppKit
+waits for only one reply, so when several of them answer `.terminateLater`, the first to reply
+decides for all of them. When another one cancels, the app doesn't wait for any reply.
+
+`application(_:open:)` is forwarded only when the delegate declares it. A delegate that implements
+it receives the files and URLs the app is asked to open instead of `NSDocumentController`, so adding
+it would change how the app opens them.
+
+| Method | Answer |
+|---|---|
+| `applicationWillFinishLaunching(_:)` | None |
+| `applicationDidFinishLaunching(_:)` | None |
+| `applicationWillBecomeActive(_:)` | None |
+| `applicationDidBecomeActive(_:)` | None |
+| `applicationWillResignActive(_:)` | None |
+| `applicationDidResignActive(_:)` | None |
+| `applicationWillHide(_:)` | None |
+| `applicationDidHide(_:)` | None |
+| `applicationWillUnhide(_:)` | None |
+| `applicationDidUnhide(_:)` | None |
+| `applicationWillTerminate(_:)` | None |
+| `applicationShouldTerminate(_:)` | Strongest reply |
+| `application(_:open:)` | None, when declared |

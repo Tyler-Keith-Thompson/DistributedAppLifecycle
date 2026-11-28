@@ -90,4 +90,70 @@ public macro DistributeAppDelegates() = #externalMacro(module: "DistributedAppLi
 /// parameter.
 @attached(body)
 public macro ForwardedToApplicationDelegates() = #externalMacro(module: "DistributedAppLifecycleMacros", type: "ForwardedToApplicationDelegatesMacro")
+#elseif canImport(AppKit)
+// Macro types of their own on macOS: the plugin runs on the host, so it can't tell which
+// platform the code it expands is built for, and the forwarded methods differ.
+
+/// Makes the app's delegate forward its lifecycle events to every application delegate listener.
+///
+/// Mark the app's real delegate with it and keep its code as it is:
+///
+/// ```swift
+/// @main
+/// @DistributeAppDelegates
+/// final class AppDelegate: NSObject, NSApplicationDelegate {
+///     func applicationDidFinishLaunching(_ notification: Notification) {
+///         window.makeKeyAndOrderFront(nil)
+///     }
+/// }
+/// ```
+///
+/// When the system calls a forwarded method, the delegate's own body runs first, then the method
+/// of every listener in ``ListenerFamily/applicationDelegates`` that implements it, in no
+/// particular order. The macro adds each forwarded method the delegate doesn't declare, so the
+/// listeners get it either way. It forwards:
+///
+/// - The notices `applicationWillFinishLaunching(_:)`, `applicationDidFinishLaunching(_:)`,
+///   `applicationWillBecomeActive(_:)`, `applicationDidBecomeActive(_:)`,
+///   `applicationWillResignActive(_:)`, `applicationDidResignActive(_:)`,
+///   `applicationWillHide(_:)`, `applicationDidHide(_:)`, `applicationWillUnhide(_:)`,
+///   `applicationDidUnhide(_:)` and `applicationWillTerminate(_:)`.
+/// - `applicationShouldTerminate(_:)`. The answer is `.terminateCancel` if the delegate or any
+///   listener cancels, else `.terminateLater` if any of them answers it, else `.terminateNow`; a
+///   listener that doesn't implement the method counts as `.terminateNow`, and so does the
+///   delegate when it doesn't. Every listener is asked, even after one has cancelled.
+/// - `application(_:open:)`, but only when the delegate declares it, since declaring it changes
+///   how AppKit opens files and URLs.
+///
+/// Declare the forwarded methods in the class's body, not in an extension: the macro sees only
+/// the body, and adds each method it doesn't find there, so one in an extension is declared twice.
+/// Each forwarded method's parameters need names, as the listeners get them too.
+///
+/// It is a compile-time error to apply it to anything but a class.
+@attached(
+    member,
+    names: named(applicationWillFinishLaunching(_:)),
+    named(applicationDidFinishLaunching(_:)),
+    named(applicationWillBecomeActive(_:)),
+    named(applicationDidBecomeActive(_:)),
+    named(applicationWillResignActive(_:)),
+    named(applicationDidResignActive(_:)),
+    named(applicationWillHide(_:)),
+    named(applicationDidHide(_:)),
+    named(applicationWillUnhide(_:)),
+    named(applicationDidUnhide(_:)),
+    named(applicationWillTerminate(_:)),
+    named(applicationShouldTerminate(_:))
+)
+@attached(memberAttribute)
+public macro DistributeAppDelegates() = #externalMacro(module: "DistributedAppLifecycleMacros", type: "DistributeAppKitDelegatesMacro")
+
+/// The body of a forwarded method of the app's delegate: the method's own body, then every
+/// application delegate listener.
+///
+/// ``DistributeAppDelegates()`` puts it on each method it forwards; code doesn't write it. It is a
+/// compile-time error on any other declaration, and on a forwarded method with an unnamed
+/// parameter.
+@attached(body)
+public macro ForwardedToApplicationDelegates() = #externalMacro(module: "DistributedAppLifecycleMacros", type: "ForwardedToAppKitDelegatesMacro")
 #endif

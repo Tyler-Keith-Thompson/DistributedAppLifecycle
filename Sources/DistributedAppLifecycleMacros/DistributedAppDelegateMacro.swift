@@ -6,17 +6,34 @@ import SwiftSyntaxBuilder
 import SwiftSyntaxMacros
 
 /// `@DistributedAppDelegate`: records a final class as an application delegate listener, a record
-/// of kind `LifecycleKind.appDelegate` holding `any DistributedApplicationDelegate.Type`, and
-/// conforms the class to `DistributedApplicationDelegate` when it doesn't declare it.
+/// of kind ``listenerKind`` holding `any DistributedApplicationDelegate.Type`, and conforms the
+/// class to `DistributedApplicationDelegate` when it doesn't declare it.
 ///
 /// It refuses, each with an error of its own, a declaration that isn't a class, a class that
 /// isn't final, one with no superclass, one that declares initializers but no `init()`, and
 /// whatever LinkerSets refuses (a generic class, a class inside a function or declared in a generic
 /// type's body). A class in an extension of a generic type isn't seen as generic, so it fails
 /// inside the expansion instead.
-public enum DistributedAppDelegateMacro: LinkerSetMacro, ExtensionMacro {
+public protocol ApplicationDelegateListenerMacro: LinkerSetMacro, ExtensionMacro {
+    /// The kind of the listener records the macro writes, one per platform's application delegate.
+    static var listenerKind: UInt32 { get }
+}
+
+/// `@DistributedAppDelegate` on iOS, iPadOS, tvOS, visionOS and Mac Catalyst: a record of kind
+/// `LifecycleKind.appDelegate`.
+public enum DistributedAppDelegateMacro: ApplicationDelegateListenerMacro {
+    public static var listenerKind: UInt32 { LifecycleKind.appDelegate }
+}
+
+/// `@DistributedAppDelegate` on macOS: a record of kind `LifecycleKind.macAppDelegate`, so a
+/// listener of `NSApplicationDelegate` never shares a set with one of `UIApplicationDelegate`.
+public enum DistributedAppKitDelegateMacro: ApplicationDelegateListenerMacro {
+    public static var listenerKind: UInt32 { LifecycleKind.macAppDelegate }
+}
+
+extension ApplicationDelegateListenerMacro {
     public static func kind(of attribute: AttributeSyntax) -> UInt32 {
-        LifecycleKind.appDelegate
+        listenerKind
     }
 
     // Qualified with its module, so a type of the same name where the macro is used can't stand in.

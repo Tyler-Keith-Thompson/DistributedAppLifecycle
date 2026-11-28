@@ -3,17 +3,33 @@ import SwiftSyntaxBuilder
 import SwiftSyntaxMacros
 
 /// `@DistributeAppDelegates`: makes the app's delegate forward its lifecycle methods to every
-/// application delegate listener.
+/// application delegate listener, the methods of one platform's application delegate.
 ///
 /// Each forwarded method the class declares in its body gets `@ForwardedToApplicationDelegates`,
 /// which keeps the method's own body and runs it first; each it doesn't declare is added with that
 /// attribute and no body, which the attribute fills (an app answer of `true` for a launch method),
-/// except a method that takes a completion handler, which is forwarded only when declared.
-/// A method inside an `#if` clause counts as declared. It refuses a declaration that isn't a
-/// class.
-public enum DistributeAppDelegatesMacro: MemberMacro, MemberAttributeMacro {
+/// except a method whose presence changes what the system does, which is forwarded only when
+/// declared. A method inside an `#if` clause counts as declared. It refuses a declaration that
+/// isn't a class.
+public protocol ApplicationDelegateDistributingMacro: MemberMacro, MemberAttributeMacro {
+    /// The methods the macro forwards.
+    static var forwardedMethods: [ForwardedApplicationDelegateMethod] { get }
+}
+
+/// `@DistributeAppDelegates` on iOS, iPadOS, tvOS, visionOS and Mac Catalyst: forwards
+/// `UIApplicationDelegate`'s methods.
+public enum DistributeAppDelegatesMacro: ApplicationDelegateDistributingMacro {
+    public static var forwardedMethods: [ForwardedApplicationDelegateMethod] { ForwardedApplicationDelegateMethod.uiKit }
+}
+
+/// `@DistributeAppDelegates` on macOS: forwards `NSApplicationDelegate`'s methods.
+public enum DistributeAppKitDelegatesMacro: ApplicationDelegateDistributingMacro {
+    public static var forwardedMethods: [ForwardedApplicationDelegateMethod] { ForwardedApplicationDelegateMethod.appKit }
+}
+
+extension ApplicationDelegateDistributingMacro {
     /// The attribute each forwarded method gets, as the macro's name.
-    static let forwardingAttribute = "ForwardedToApplicationDelegates"
+    static var forwardingAttribute: String { "ForwardedToApplicationDelegates" }
 
     /// The forwarded methods the class doesn't declare, with the class's access.
     public static func expansion(
@@ -25,10 +41,11 @@ public enum DistributeAppDelegatesMacro: MemberMacro, MemberAttributeMacro {
         guard let delegate = declaration.as(ClassDeclSyntax.self) else {
             throw DistributeAppDelegatesDiagnostic(.notAClass, macroName: "@" + node.attributeName.trimmedDescription, at: declaration).error
         }
-        let declared = Set(delegate.memberBlock.members.functions.compactMap(ForwardedApplicationDelegateMethod.init))
+        let methods = forwardedMethods
+        let declared = Set(delegate.memberBlock.members.functions.compactMap { ForwardedApplicationDelegateMethod($0, among: methods) })
         // A method that witnesses a protocol requirement of a public class must be public too.
         let modifiers = delegate.isPublic ? "public " : ""
-        return ForwardedApplicationDelegateMethod.all
+        return methods
             .filter { $0.isAddedWhenMissing && !declared.contains($0) }
             .map { $0.synthesized(modifiers: modifiers) }
     }
@@ -44,7 +61,7 @@ public enum DistributeAppDelegatesMacro: MemberMacro, MemberAttributeMacro {
     ) throws -> [AttributeSyntax] {
         guard declaration.is(ClassDeclSyntax.self),
               let function = member.as(FunctionDeclSyntax.self),
-              ForwardedApplicationDelegateMethod(function) != nil,
+              ForwardedApplicationDelegateMethod(function, among: forwardedMethods) != nil,
               !function.hasAttribute(named: forwardingAttribute)
         else { return [] }
         return [AttributeSyntax(attributeName: IdentifierTypeSyntax(name: .identifier(forwardingAttribute)))]

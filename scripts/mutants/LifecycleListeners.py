@@ -7,6 +7,8 @@
 #
 # The mutants in DistributedApplicationDelegate.swift and the forwarding files sit under `#if canImport(UIKit)`, so only the
 # simulator half of LifecycleListenersTests can catch them.
+# Those in AppKitApplicationForwarding.swift and the AppKit half of DistributedApplicationDelegate.swift
+# sit under `#if !canImport(UIKit) && canImport(AppKit)`, so only the Mac half can catch them.
 #
 # Known equivalent mutants (they survive by design): none.
 
@@ -19,8 +21,28 @@ N = "ApplicationStateForwarding.swift"
 H = "ApplicationHandledEventForwarding.swift"
 C = "ApplicationCompletionForwarding.swift"
 G = "CompletionGroup.swift"
+K = "AppKitApplicationForwarding.swift"
 
 MUTANTS = [
+    # macOS: a notice reaches no listener.
+    Mutant("appkitdropswillfinishlaunching", K, "for listener in listeners { listener.applicationWillFinishLaunching?(notification) }", "_ = notification", mode="stmt"),
+    Mutant("appkitdropsdidfinishlaunching", K, "for listener in listeners { listener.applicationDidFinishLaunching?(notification) }", "_ = notification", mode="stmt"),
+    Mutant("appkitdropswillbecomeactive", K, "for listener in listeners { listener.applicationWillBecomeActive?(notification) }", "_ = notification", mode="stmt"),
+    Mutant("appkitdropsdidbecomeactive", K, "for listener in listeners { listener.applicationDidBecomeActive?(notification) }", "_ = notification", mode="stmt"),
+    Mutant("appkitdropswillresignactive", K, "for listener in listeners { listener.applicationWillResignActive?(notification) }", "_ = notification", mode="stmt"),
+    Mutant("appkitdropsdidresignactive", K, "for listener in listeners { listener.applicationDidResignActive?(notification) }", "_ = notification", mode="stmt"),
+    Mutant("appkitdropswillhide", K, "for listener in listeners { listener.applicationWillHide?(notification) }", "_ = notification", mode="stmt"),
+    Mutant("appkitdropsdidhide", K, "for listener in listeners { listener.applicationDidHide?(notification) }", "_ = notification", mode="stmt"),
+    Mutant("appkitdropswillunhide", K, "for listener in listeners { listener.applicationWillUnhide?(notification) }", "_ = notification", mode="stmt"),
+    Mutant("appkitdropsdidunhide", K, "for listener in listeners { listener.applicationDidUnhide?(notification) }", "_ = notification", mode="stmt"),
+    Mutant("appkitdropswillterminate", K, "for listener in listeners { listener.applicationWillTerminate?(notification) }", "_ = notification", mode="stmt"),
+    Mutant("appkitdropsopen", K, "for listener in listeners { listener.application?(application, open: urls) }", "_ = urls", mode="stmt"),
+    # macOS: termination ignores the app's reply or the listeners', or ranks the replies wrongly.
+    Mutant("appkitignoresappanswer", K, "[appAnswer]", "[NSApplication.TerminateReply.terminateNow]"),
+    Mutant("appkitignoreslisteners", K, "listenerAnswers", "[NSApplication.TerminateReply]()", nth=1),
+    Mutant("appkitmissingcountsascancel", K, "$0.applicationShouldTerminate?(sender) ?? .terminateNow", "$0.applicationShouldTerminate?(sender) ?? .terminateCancel"),
+    Mutant("appkitcancelnotfirst", K, "Self.terminateCancel", "Self.terminateNow"),
+    Mutant("appkitlaternotsecond", K, ".terminateLater", "Self.terminateNow", nth=1),
     # Every read creates the listeners again.
     Mutant("nocachelookup", F, "if let created = createdListeners[key] as? [Listener] { return created }", "_ = key", mode="stmt"),
     Mutant("nocachestore", F, "createdListeners[key] = created", "_ = created", mode="stmt"),
@@ -39,12 +61,20 @@ MUTANTS = [
     Mutant("storesanotherkind", F, "self.kind = kind", "self.kind = LinkerSetKind(rawValue: kind.rawValue ^ 1)", mode="stmt"),
     # The program's application delegates read from another family's kind.
     Mutant("applicationdelegateskind", D, "LinkerSetKind(rawValue: LifecycleKind.appDelegate)", "LinkerSetKind(rawValue: LifecycleKind.sceneDelegate)"),
+    Mutant("appkitdelegateskind", D, "LinkerSetKind(rawValue: LifecycleKind.macAppDelegate)", "LinkerSetKind(rawValue: LifecycleKind.appDelegate)"),
     # A family of application delegates ignores the kind it was given.
     Mutant(
         "applicationdelegatesofkind", D,
         "self.init(kind: kind, reading: (any DistributedApplicationDelegate.Type).self) { $0.init() }",
         "self.init(kind: LinkerSetKind(rawValue: LifecycleKind.appDelegate), reading: (any DistributedApplicationDelegate.Type).self) { $0.init() }",
-        mode="stmt",
+        mode="stmt", nth=0,
+    ),
+    # On macOS: the same, and the program's family reads the iOS kind.
+    Mutant(
+        "appkitdelegatesofkind", D,
+        "self.init(kind: kind, reading: (any DistributedApplicationDelegate.Type).self) { $0.init() }",
+        "self.init(kind: LinkerSetKind(rawValue: LifecycleKind.macAppDelegate), reading: (any DistributedApplicationDelegate.Type).self) { $0.init() }",
+        mode="stmt", nth=1,
     ),
     # The remaining listeners skipped once one answers false. `!= false` keeps the call's text apart
     # from the unimplemented mutant's, which would otherwise find it twice.

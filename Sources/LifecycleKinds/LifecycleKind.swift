@@ -10,6 +10,8 @@
 public enum LifecycleKind {
     /// The kind of application delegate listeners, `"dapd"`.
     public static let appDelegate: UInt32 = 0x6461_7064
+    /// The kind of macOS application delegate listeners, `"dmad"`.
+    public static let macAppDelegate: UInt32 = 0x646D_6164
     /// The kind of scene delegate listeners, `"dscn"`.
     public static let sceneDelegate: UInt32 = 0x6473_636E
     /// The kind of watchOS application delegate listeners, `"dwkd"`.
