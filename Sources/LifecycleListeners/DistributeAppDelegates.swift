@@ -1,4 +1,4 @@
-#if canImport(UIKit)
+#if canImport(UIKit) && !os(watchOS)
 /// Makes the app's delegate forward its lifecycle events to every application delegate listener.
 ///
 /// Mark the app's real delegate with it and keep its code as it is:
@@ -91,6 +91,82 @@ public macro DistributeAppDelegates() = #externalMacro(module: "DistributedAppLi
 /// parameter.
 @attached(body)
 public macro ForwardedToApplicationDelegates() = #externalMacro(module: "DistributedAppLifecycleMacros", type: "ForwardedToApplicationDelegatesMacro")
+#elseif os(watchOS)
+// Macro types of their own on watchOS: the plugin runs on the host, so it can't tell which
+// platform the code it expands is built for, and the forwarded methods differ.
+
+/// Makes the app's delegate forward its lifecycle events to every application delegate listener.
+///
+/// Mark the app's real delegate with it. Its code stays as it is, except in `handle(_:)` for
+/// background tasks: the forwarding completes each task there once every listener has handled it,
+/// so the delegate's existing `setTaskCompletedWithSnapshot(_:)` and
+/// `setTaskCompleted(restoredDefaultState:estimatedSnapshotExpiration:userInfo:)` calls for those
+/// tasks must come out, or WatchKit is told twice. Its URL-session and Watch Connectivity tasks
+/// keep the completion it already gives them.
+///
+/// ```swift
+/// @DistributeAppDelegates
+/// final class AppDelegate: NSObject, WKApplicationDelegate {
+///     func applicationDidFinishLaunching() {
+///         store.load()
+///     }
+///
+///     func handle(_ backgroundTasks: Set<WKRefreshBackgroundTask>) {
+///         if backgroundTasks.contains(where: { $0 is WKApplicationRefreshBackgroundTask }) {
+///             store.refresh()  // No setTaskCompletedWithSnapshot(_:): the forwarding calls it.
+///         }
+///     }
+/// }
+/// ```
+///
+/// When the system calls a forwarded method, the delegate's own body runs first, then the method
+/// of every listener in ``ListenerFamily/applicationDelegates`` that implements it, in no
+/// particular order. The macro adds each forwarded method the delegate doesn't declare, so the
+/// listeners get it either way. It forwards:
+///
+/// - The notices `applicationDidFinishLaunching()`, `applicationDidBecomeActive()`,
+///   `applicationWillResignActive()`, `applicationDidEnterBackground()` and
+///   `applicationWillEnterForeground()`.
+/// - `handle(_:)` with a set of background tasks. The delegate's body and every listener get the
+///   same set, and then the forwarding completes each task once: a snapshot task as restored to
+///   its default state, with a snapshot that never expires, and any other without asking for a
+///   snapshot. Neither the delegate's body nor a listener completes those tasks itself, and each
+///   finishes its work for a task before `handle(_:)` returns. A
+///   `WKURLSessionRefreshBackgroundTask` and a `WKWatchConnectivityRefreshBackgroundTask` are
+///   left open, as their session's events arrive later: whoever owns the session keeps the task
+///   and completes it once they have. The other `handle(_:)` methods, for a workout
+///   configuration, a user activity or an extended runtime session, aren't forwarded.
+///
+/// The parameter's type is recognised as WatchKit's spelling of it, with or without its modules
+/// (`Set<WKRefreshBackgroundTask>`, `Swift.Set<WatchKit.WKRefreshBackgroundTask>`). A typealias
+/// for it isn't: the macro takes such a `handle(_:)` for one of the others and adds its own beside
+/// it, so the class declares `handle(_:)` twice and fails to compile.
+///
+/// Declare the forwarded methods in the class's body, not in an extension: the macro sees only
+/// the body, and adds each method it doesn't find there, so one in an extension is declared twice.
+/// Each forwarded method's parameters need names, as the listeners get them too.
+///
+/// It is a compile-time error to apply it to anything but a class.
+@attached(
+    member,
+    names: named(applicationDidFinishLaunching()),
+    named(applicationDidBecomeActive()),
+    named(applicationWillResignActive()),
+    named(applicationDidEnterBackground()),
+    named(applicationWillEnterForeground()),
+    named(handle(_:))
+)
+@attached(memberAttribute)
+public macro DistributeAppDelegates() = #externalMacro(module: "DistributedAppLifecycleMacros", type: "DistributeWatchKitDelegatesMacro")
+
+/// The body of a forwarded method of the app's delegate: the method's own body, then every
+/// application delegate listener.
+///
+/// ``DistributeAppDelegates()`` puts it on each method it forwards; code doesn't write it. It is a
+/// compile-time error on any other declaration, and on a forwarded method with an unnamed
+/// parameter.
+@attached(body)
+public macro ForwardedToApplicationDelegates() = #externalMacro(module: "DistributedAppLifecycleMacros", type: "ForwardedToWatchKitDelegatesMacro")
 #elseif canImport(AppKit)
 // Macro types of their own on macOS: the plugin runs on the host, so it can't tell which
 // platform the code it expands is built for, and the forwarded methods differ.

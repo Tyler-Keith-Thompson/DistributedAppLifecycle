@@ -80,6 +80,10 @@ public struct ForwardedDelegateMethod: Hashable, Sendable {
     let availability: String?
     /// What the method does to the listeners the delegate holds of its own.
     let listenerLifetime: ListenerLifetime
+    /// Whether the delegate protocol has other methods of the same base name and argument labels,
+    /// told apart by their parameters' types alone, so a declaration is this method only when its
+    /// parameter types match too.
+    let isOverloaded: Bool
 
     /// The forwarded method among `methods` that `function` declares, or `nil` when it declares
     /// another.
@@ -88,8 +92,13 @@ public struct ForwardedDelegateMethod: Hashable, Sendable {
     ///   - function: A method of the delegate.
     ///   - methods: The methods the macro forwards.
     init?(_ function: FunctionDeclSyntax, among methods: [Self]) {
-        let labels = function.signature.parameterClause.parameters.map(\.firstName.text)
-        guard let method = methods.first(where: { $0.baseName == function.name.text && $0.parameters.map(\.label) == labels }) else {
+        let parameters = function.signature.parameterClause.parameters
+        let labels = parameters.map(\.firstName.text)
+        let types = parameters.map { $0.type.unqualified }
+        guard let method = methods.first(where: { method in
+            method.baseName == function.name.text && method.parameters.map(\.label) == labels
+                && (!method.isOverloaded || method.parameters.map(\.unqualifiedType) == types)
+        }) else {
             return nil
         }
         self = method
@@ -106,13 +115,16 @@ public struct ForwardedDelegateMethod: Hashable, Sendable {
     ///   - availability: The `@available` attribute of the method the macro adds, or `nil` for one
     ///     every deployment target has.
     ///   - listenerLifetime: What the method does to the listeners the delegate holds of its own.
+    ///   - isOverloaded: Whether the delegate protocol has other methods of the same base name and
+    ///     argument labels, told apart by their parameters' types alone.
     init(
         baseName: String,
         parameters: [Parameter],
         reply: Reply,
         isAddedWhenMissing: Bool = true,
         availability: String? = nil,
-        listenerLifetime: ListenerLifetime = .unchanged
+        listenerLifetime: ListenerLifetime = .unchanged,
+        isOverloaded: Bool = false
     ) {
         self.baseName = baseName
         self.parameters = parameters
@@ -120,6 +132,7 @@ public struct ForwardedDelegateMethod: Hashable, Sendable {
         self.isAddedWhenMissing = isAddedWhenMissing
         self.availability = availability
         self.listenerLifetime = listenerLifetime
+        self.isOverloaded = isOverloaded
     }
 
     /// The method as the delegate gets it when it doesn't declare it: no body of its own, so the
@@ -282,6 +295,36 @@ extension ForwardedDelegateMethod.Parameter {
     /// The parameter as a declaration writes it, its name left out when it equals the label.
     fileprivate var declaration: String {
         label == name ? "\(label): \(type)" : "\(label) \(name): \(type)"
+    }
+
+    /// The parameter's type with every qualifier left out, as ``TypeSyntax/unqualified`` gives a
+    /// declaration's.
+    fileprivate var unqualifiedType: String {
+        TypeSyntax("\(raw: type)").unqualified
+    }
+}
+
+extension TypeSyntax {
+    /// The type's tokens without trivia and without each name that qualifies another
+    /// (`Swift.Set<WatchKit.WKRefreshBackgroundTask>` is `Set<WKRefreshBackgroundTask>`), so a
+    /// type matches however many of its modules a declaration spells.
+    fileprivate var unqualified: String {
+        let tokens = Array(tokens(viewMode: .sourceAccurate))
+        let kinds = tokens.map(\.tokenKind)
+        // A qualifier, and the period after it, which follows a qualifier.
+        return tokens.indices
+            .filter { !kinds.isQualifier(at: $0) && !kinds.isQualifier(at: $0 - 1) }
+            .map { tokens[$0].text }
+            .joined()
+    }
+}
+
+extension [TokenKind] {
+    /// Whether the token at `index` is a name the next token, a period, follows: a module or type
+    /// that qualifies the name after the period. An index outside the tokens is no qualifier.
+    fileprivate func isQualifier(at index: Int) -> Bool {
+        guard indices.contains(index), indices.contains(index + 1), case .identifier = self[index] else { return false }
+        return self[index + 1] == .period
     }
 }
 

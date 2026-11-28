@@ -2,7 +2,7 @@
 // kind "dtac" (0x6474_6163), never `LifecycleKind.appDelegate`. Each keeps the handlers it gets,
 // so a test calls them when it chooses.
 
-#if canImport(UIKit)
+#if canImport(UIKit) && !os(watchOS)
 import LifecycleListeners
 import LinkerSets
 import UIKit

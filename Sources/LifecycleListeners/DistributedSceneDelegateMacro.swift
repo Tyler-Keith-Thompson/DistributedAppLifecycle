@@ -1,4 +1,4 @@
-#if canImport(UIKit)
+#if canImport(UIKit) && !os(watchOS)
 /// Makes a final class one of the program's scene delegate listeners.
 ///
 /// The class gets every event a scene's delegate forwards, through the `UIWindowSceneDelegate`

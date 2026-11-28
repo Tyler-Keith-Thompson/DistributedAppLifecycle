@@ -9,3 +9,9 @@ public enum ForwardedToApplicationDelegatesMacro: DelegateForwardingMacro {
 public enum ForwardedToAppKitDelegatesMacro: DelegateForwardingMacro {
     public static var forwardedDelegate: ForwardedDelegate { .appKitApplication }
 }
+
+/// `@ForwardedToApplicationDelegates` on watchOS: the body of a forwarded `WKApplicationDelegate`
+/// method.
+public enum ForwardedToWatchKitDelegatesMacro: DelegateForwardingMacro {
+    public static var forwardedDelegate: ForwardedDelegate { .watchKitApplication }
+}

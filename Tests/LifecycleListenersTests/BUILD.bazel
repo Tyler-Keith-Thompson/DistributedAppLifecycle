@@ -2,7 +2,9 @@
 
 load("@rules_apple//apple:ios.bzl", "ios_unit_test")
 load("@rules_apple//apple:macos.bzl", "macos_unit_test")
+load("@rules_apple//apple:watchos.bzl", "watchos_unit_test")
 load("//tools:swift_rules.bzl", "swift_library", "swift_test")
+load("//tools/watchos:device_build_test.bzl", "watchos_device_build_test")
 
 # The tests, built once and linked into two runners.
 # Tagged `debug-only`: none of these relies on speed, so
@@ -85,4 +87,60 @@ ios_unit_test(
     test_host = "//tools/test_host",
     visibility = ["//visibility:public"],
     deps = [":LifecycleListenersTestsSimulatorLibrary"],
+)
+
+# The same tests on watchOS (WATCH_SIMULATOR_TESTS in scripts/modules.py), where the code under
+# `#if os(watchOS)` compiles. watchOS only, so `bazel build //...` builds it through the tests
+# below alone.
+swift_library(
+    name = "LifecycleListenersTestsWatchLibrary",
+    testonly = True,
+    alwayslink = True,
+    srcs = glob(["**/*.swift"]),
+    module_name = "LifecycleListenersTests",
+    tags = ["debug-only"],
+    target_compatible_with = ["@platforms//os:watchos"],
+    deps = [
+        "//Sources/LifecycleListeners",
+        "@swiftpkg_linkersets//:LinkerSets",
+        "@swiftpkg_swift_property_based//:PropertyBased",
+        "//Tests/DistributedAppLifecycleTestSupport",
+    ],
+)
+
+# A hostless bundle in the watchOS simulator, run by tools/watchos's runner: rules_apple's own
+# watchOS runner only fails. `resources:simulator:1` runs one simulator test at a time (.bazelrc).
+watchos_unit_test(
+    name = "LifecycleListenersTestsWatchSimulator",
+    size = "medium",
+    minimum_os_version = "11.0",
+    runner = "//tools/watchos:runner",
+    tags = [
+        "debug-only",
+        "resources:simulator:1",
+    ],
+    # The simulator and the device SDK are the Mac's alone, so elsewhere `bazel test //...` skips it.
+    target_compatible_with = select({
+        "@platforms//os:macos": [],
+        "//conditions:default": ["@platforms//:incompatible"],
+    }),
+    deps = [":LifecycleListenersTestsWatchLibrary"],
+)
+
+# The same tests, and so the modules they test, built for watchOS devices (arm64_32), which no
+# simulator runs: the library, and the bundle above, so the device's link is tested too.
+watchos_device_build_test(
+    name = "LifecycleListenersTestsWatchDevice",
+    size = "small",
+    minimum_os_version = "11.0",
+    tags = ["debug-only"],
+    # The simulator and the device SDK are the Mac's alone, so elsewhere `bazel test //...` skips it.
+    target_compatible_with = select({
+        "@platforms//os:macos": [],
+        "//conditions:default": ["@platforms//:incompatible"],
+    }),
+    targets = [
+        ":LifecycleListenersTestsWatchLibrary",
+        ":LifecycleListenersTestsWatchSimulator.__internal__.__test_bundle",
+    ],
 )

@@ -52,6 +52,18 @@ extension ForwardedDelegate {
         method: "an application delegate method"
     )
 
+    /// WatchKit's `WKApplicationDelegate`, whose events reach the process's application delegate
+    /// listeners.
+    static let watchKitApplication = Self(
+        methods: ForwardedDelegateMethod.watchKit,
+        distributingMacro: "DistributeAppDelegates",
+        forwardingAttribute: "ForwardedToApplicationDelegates",
+        listeners: "LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates",
+        storedMembers: [],
+        delegate: "the app's delegate",
+        method: "an application delegate method"
+    )
+
     /// UIKit's `UIWindowSceneDelegate`, whose events reach listeners of the delegate's own scene,
     /// which the delegate holds: UIKit makes one delegate per scene.
     static let uiKitScene = Self(

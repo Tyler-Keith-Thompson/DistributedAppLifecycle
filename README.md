@@ -31,11 +31,14 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
 So far `@DistributeAppDelegates` forwards the `UIApplicationDelegate` launch methods, state
 changes, system notices, URLs, user activities, remote notifications, background URL sessions and
 quick actions. On macOS it forwards the `NSApplicationDelegate` launch, activation, hide,
-termination and open-URLs methods. The app's own method runs first, then every listener's. The app keeps launching only
-if all of them answer `true`, a URL or user activity counts as handled if any of them handled it,
+termination and open-URLs methods. On watchOS it forwards the `WKApplicationDelegate` launch,
+state changes and background tasks, and completes each task once; the session's owner completes a
+URL-session or Watch Connectivity task. The app's own method runs first, then every listener's.
+The app keeps launching only if all of them answer `true`, a URL or user activity counts as handled if any of them handled it,
 the system's completion handler is called once, after all of them have called theirs, and a Mac app
-quits only if none of them cancels. The user
-notification center and the scene delegate aren't forwarded yet. The [forwarded methods](https://tyler-keith-thompson.github.io/DistributedAppLifecycle/documentation/distributedapplifecycle/forwardedmethods)
+quits only if none of them cancels. Scene delegates get the same treatment through
+`@DistributeSceneDelegates`, with listeners of their own for each scene. The user notification
+center isn't forwarded yet. The [forwarded methods](https://tyler-keith-thompson.github.io/DistributedAppLifecycle/documentation/distributedapplifecycle/forwardedmethods)
 article lists each method and how its answers combine.
 
 [Documentation](https://tyler-keith-thompson.github.io/DistributedAppLifecycle/documentation/)

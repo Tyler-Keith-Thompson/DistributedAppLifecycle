@@ -4,7 +4,7 @@
 // "dtat" (0x6474_6174): FirstAcceptingLaunchListener and SecondAcceptingLaunchListener.
 // "dtae" (0x6474_6165): no records.
 
-#if canImport(UIKit)
+#if canImport(UIKit) && !os(watchOS)
 import LifecycleListeners
 import LinkerSets
 import UIKit

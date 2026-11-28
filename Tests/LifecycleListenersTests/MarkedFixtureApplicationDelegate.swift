@@ -2,7 +2,7 @@
 // kind, LifecycleKind.appDelegate: the macro takes no kind, so this fixture can't have one of its
 // own. Tests check that the program's application delegates contain it, never what else they hold.
 
-#if canImport(UIKit)
+#if canImport(UIKit) && !os(watchOS)
 import LifecycleListeners
 import UIKit
 

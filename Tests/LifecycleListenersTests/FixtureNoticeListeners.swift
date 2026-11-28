@@ -1,7 +1,7 @@
 // Notice listeners recorded by hand under the tests' own kind, "dtan" (0x6474_616E), never
 // `LifecycleKind.appDelegate`, and the notices themselves as a value tests can take as arguments.
 
-#if canImport(UIKit)
+#if canImport(UIKit) && !os(watchOS)
 import LifecycleListeners
 import LinkerSets
 import UIKit

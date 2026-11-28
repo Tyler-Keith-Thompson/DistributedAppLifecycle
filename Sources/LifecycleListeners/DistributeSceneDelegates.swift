@@ -1,4 +1,4 @@
-#if canImport(UIKit)
+#if canImport(UIKit) && !os(watchOS)
 /// Makes a scene's delegate forward its lifecycle events to listeners of that scene, one of each
 /// scene delegate listener.
 ///

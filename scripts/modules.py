@@ -74,6 +74,17 @@ APPLE_ONLY_TESTS = []
 # tests stay on the Mac and Linux.
 SIMULATOR_TESTS = ["LifecycleListenersTests"]
 
+# Test targets that also run in the watchOS simulator, by name: tests of a module every platform
+# builds that holds code for watchOS alone (`#if os(watchOS)`). Each stays in Package.swift and keeps
+# its other runners, and gains `<name>WatchSimulator`, a hostless watchos_unit_test of the same tests
+# run by tools/watchos's runner, and `<name>WatchDevice`, a build of those tests, and so of the
+# modules they test, for watchOS devices (arm64_32). Bazel runs both on macOS alone. A target in
+# PERFORMANCE_TESTS too takes only its debug tests into the simulator. check() refuses one that tests
+# a compiler plugin or reaches an APPLE_ONLY_PACKAGES product, which watchOS may not build.
+WATCH_SIMULATOR_TESTS = ["LifecycleListenersTests"]
+# The watchOS tests' deployment target: PLATFORMS' .watchOS, which check() holds it to.
+WATCHOS_MINIMUM = "11.0"
+
 # Environment variables a test target's tests read, by test target name: Bazel runs a test with
 # almost none of the caller's environment, so each name listed is handed through to that target's
 # runners alone (`env_inherit` on its swift_test, its Performance/ one and its simulator
@@ -108,7 +119,7 @@ MOCKING = "mockable/Mockable"
 MODULES = [
     # Discovery
     ("LifecycleKinds", "Discovery", "LifecycleKind: the LinkerSets kind of each delegate family's listener records, with no dependencies so the macro plugin and the library both import it.", []),
-    ("LifecycleListeners", "Discovery", "ListenerFamily: the listeners of one kind, read through LinkerSets and each created once for the process's life; DistributedApplicationDelegate, the app delegate listeners' protocol; @DistributedAppDelegate, the macro that records one; @DistributeAppDelegates, the macro that makes the app's delegate forward its launch methods, state changes, system notices, URLs, user activities and completion-handler methods to every listener, on UIKit and on AppKit; and for scenes, DistributedSceneDelegate, @DistributedSceneDelegate and @DistributeSceneDelegates, whose SceneDelegateListeners gives each scene listeners of its own, created when it connects and released when it disconnects.", ["LifecycleKinds", "DistributedAppLifecycleMacros", "linkersets/LinkerSetsRuntime"]),
+    ("LifecycleListeners", "Discovery", "ListenerFamily: the listeners of one kind, read through LinkerSets and each created once for the process's life; DistributedApplicationDelegate, the app delegate listeners' protocol; @DistributedAppDelegate, the macro that records one; @DistributeAppDelegates, the macro that makes the app's delegate forward its launch methods, state changes, system notices, URLs, user activities and completion-handler methods to every listener, on UIKit and on AppKit, and on watchOS WatchKit's launch and state notices and background tasks, each completed once every listener has handled it, but for a URL session's or Watch Connectivity's, which the session's owner completes; and for scenes, DistributedSceneDelegate, @DistributedSceneDelegate and @DistributeSceneDelegates, whose SceneDelegateListeners gives each scene listeners of its own, created when it connects and released when it disconnects.", ["LifecycleKinds", "DistributedAppLifecycleMacros", "linkersets/LinkerSetsRuntime"]),
 ]
 
 # Modules only iOS builds: SwiftUI views and what they draw with. Bazel builds them for the
@@ -187,7 +198,7 @@ GENERATED_SOURCES = {}
 # test's plugin dependency for the host and loads it as a plugin, not as a module. (In the
 # plugin's own package that library's swiftmodule would collide with the plugin's.)
 MACROS = [
-    ("DistributedAppLifecycleMacros", "Macros", "The compiler plugin of @DistributedAppDelegate and @DistributedSceneDelegate (a LinkerSets record of kind \"dapd\", \"dmad\" on macOS, or \"dscn\", holding the listener's type, and the refusals of a type that can't be one) and of @DistributeAppDelegates and @DistributeSceneDelegates (the delegate's forwarded methods, each running the delegate's body and then every listener).", ["LifecycleKinds", "linkersets/LinkerSetsMacroSupport", "swift-syntax/SwiftCompilerPlugin", "swift-syntax/SwiftDiagnostics", "swift-syntax/SwiftSyntax", "swift-syntax/SwiftSyntaxBuilder", "swift-syntax/SwiftSyntaxMacros"]),
+    ("DistributedAppLifecycleMacros", "Macros", "The compiler plugin of @DistributedAppDelegate and @DistributedSceneDelegate (a LinkerSets record of kind \"dapd\", \"dmad\" on macOS, \"dwkd\" on watchOS, or \"dscn\", holding the listener's type, and the refusals of a type that can't be one) and of @DistributeAppDelegates and @DistributeSceneDelegates (the delegate's forwarded methods, each running the delegate's body and then every listener).", ["LifecycleKinds", "linkersets/LinkerSetsMacroSupport", "swift-syntax/SwiftCompilerPlugin", "swift-syntax/SwiftDiagnostics", "swift-syntax/SwiftSyntax", "swift-syntax/SwiftSyntaxBuilder", "swift-syntax/SwiftSyntaxMacros"]),
 ]
 
 # SwiftPM command plugins: (name, verb, description, reason), run with `swift package <verb>`.
@@ -530,6 +541,27 @@ def check():
         assert name in dict(TEST_TARGETS), f"SIMULATOR_TESTS names unknown test target {name}"
         assert not simulator_only(name), \
             f"{name} depends on an iOS module or a Bazel label, so it runs in the simulator alone already: leave it out of SIMULATOR_TESTS"
+    for name in WATCH_SIMULATOR_TESTS:
+        assert name in dict(TEST_TARGETS), f"WATCH_SIMULATOR_TESTS names unknown test target {name}"
+        assert not simulator_only(name), \
+            f"{name} depends on an iOS module or a Bazel label, which watchOS can't build: leave it out of WATCH_SIMULATOR_TESTS"
+        assert not any(is_macro(d) for d in dict(TEST_TARGETS)[name]), \
+            f"{name} tests a compiler plugin, which only tests on the Mac can link: leave it out of WATCH_SIMULATOR_TESTS"
+        # The watch library lists Apple-only products unconditionally, as the simulator half does,
+        # and nothing says such a package builds for watchOS: it would fail in the watch build, far
+        # from the row that caused it.
+        apple_only_products = sorted(d for d in reachable_dependencies(dict(TEST_TARGETS)[name]) if apple_only(d))
+        assert not apple_only_products, \
+            f"{name} reaches {', '.join(apple_only_products)}, from APPLE_ONLY_PACKAGES, which watchOS may not build: leave it out of WATCH_SIMULATOR_TESTS"
+    if WATCH_SIMULATOR_TESTS:
+        watch_platform = re.search(r"\.watchOS\(\.v(\d+)(?:_(\d+))?\)", PLATFORMS)
+        assert watch_platform, f"WATCH_SIMULATOR_TESTS run on watchOS, which PLATFORMS ({PLATFORMS}) leaves out"
+        platform_minimum = f"{watch_platform.group(1)}.{watch_platform.group(2) or 0}"
+        assert WATCHOS_MINIMUM == platform_minimum, \
+            f"WATCHOS_MINIMUM is {WATCHOS_MINIMUM}, but PLATFORMS' .watchOS is {platform_minimum}: keep them in step"
+        assert os.path.isfile(os.path.join(ROOT, "tools", "watchos", "BUILD.bazel")), (
+            f"{', '.join(WATCH_SIMULATOR_TESTS)} run in the watchOS simulator (WATCH_SIMULATOR_TESTS), which needs "
+            "tools/watchos: its runner and the device build test's rule")
     for name, variables in TEST_ENVIRONMENT.items():
         assert name in dict(TEST_TARGETS), f"TEST_ENVIRONMENT names unknown test target {name}"
         assert variables, f"TEST_ENVIRONMENT gives {name} no variables: list at least one, or leave {name} out"
@@ -671,6 +703,19 @@ def simulator_only(name):
     return any(d in IOS_MODULES or d.startswith("//") for d in deps)
 
 
+def reachable_dependencies(deps):
+    """Every dependency `deps` reaches, `deps` included: the modules (MODULES) through their own
+    dependencies, and the package products and labels on the way."""
+    rows = {m[0]: m[3] for m in MODULES}
+    reached, pending = set(), list(deps)
+    while pending:
+        d = pending.pop()
+        if d not in reached:
+            reached.add(d)
+            pending.extend(rows.get(d, []))
+    return reached
+
+
 def simulator_test(name):
     """Whether test target `name` runs in the iOS simulator: alone, or on the Mac too (SIMULATOR_TESTS)."""
     return name in SIMULATOR_TESTS or simulator_only(name)
@@ -680,6 +725,13 @@ def simulator_label(name):
     """The ios_unit_test that runs simulator test target `name`: the package's own target, or
     `<name>Simulator` beside the Mac tests for one in SIMULATOR_TESTS."""
     return f"//Tests/{name}" + (f":{name}Simulator" if name in SIMULATOR_TESTS else "")
+
+
+def simulator_labels(name):
+    """Every simulator test that runs test target `name`: its ios_unit_test (simulator_label) when it
+    runs in the iOS simulator, and `<name>WatchSimulator` when it is in WATCH_SIMULATOR_TESTS."""
+    return ([simulator_label(name)] if simulator_test(name) else []) \
+        + ([f"//Tests/{name}:{name}WatchSimulator"] if name in WATCH_SIMULATOR_TESTS else [])
 
 
 def spm_dep(d):
@@ -1179,9 +1231,10 @@ def env_inherit_attr(name):
     return "    env_inherit = [" + ", ".join(f'"{v}"' for v in variables) + "],\n"
 
 
-def test_targets_bazel(name, deps, size, srcs, tags, simulator=False, environment=None):
+def test_targets_bazel(name, deps, size, srcs, tags, simulator=False, environment=None, watch=False):
     """One test module: its library, the swift_test that `bazel test` runs, and the Xcode bundle; with
-    `simulator`, the ios_unit_test that runs the same library in the simulator too (SIMULATOR_TESTS).
+    `simulator`, the ios_unit_test that runs the same library in the simulator too (SIMULATOR_TESTS);
+    with `watch`, the watchos_unit_test and the device build of it (WATCH_SIMULATOR_TESTS).
     `environment` names the TEST_ENVIRONMENT entry its runners inherit, `name` by default."""
     env_attr = env_inherit_attr(environment or name)
     tags_attr = f"    tags = {tags},\n".replace("'", '"') if tags else ""
@@ -1237,22 +1290,19 @@ def test_targets_bazel(name, deps, size, srcs, tags, simulator=False, environmen
         '    visibility = ["//visibility:public"],\n'
         f'    deps = [":{name}Library"],\n'
         ")\n"
-    ) + (simulator_half_bazel(name, deps, srcs, tags, env_attr) if simulator else "")
+    ) + (simulator_half_bazel(name, deps, srcs, tags, env_attr) if simulator else "") \
+        + (watch_half_bazel(name, deps, srcs, tags, env_attr) if watch else "")
 
 
-def simulator_half_bazel(name, deps, srcs, tags, env_attr):
-    """The same tests as test target `name`'s library, built for iOS and run in the simulator as well
-    (SIMULATOR_TESTS): a library of their own, without the Mac's snapshot references, which
-    rules_apple would flatten into the bundle as resources, but with its fixtures' bundle (RESOURCES),
-    which it nests; and the ios_unit_test."""
+def platform_test_library_bazel(name, library, os_name, deps, srcs, tags):
+    """The swift_library `library` of test target `name`'s tests for one simulator's OS (`os_name`, a
+    `@platforms//os` constraint: `ios` for SIMULATOR_TESTS, `watchos` for WATCH_SIMULATOR_TESTS), with
+    its fixtures' bundle (RESOURCES), which rules_apple nests in the test bundle."""
     tags_attr = f"    tags = {tags},\n".replace("'", '"') if tags else ""
     data_attr = '    data = module_resources_data("Resources"),\n' if RESOURCES.get(name) else ""
     return (
-        "\n# The same tests in the iOS simulator (SIMULATOR_TESTS in scripts/modules.py), where the code\n"
-        "# under `#if canImport(UIKit)` compiles. iOS only, so `bazel build //...` builds it through the\n"
-        "# bundle below alone.\n"
         "swift_library(\n"
-        f'    name = "{name}SimulatorLibrary",\n'
+        f'    name = "{library}",\n'
         "    testonly = True,\n"
         "    alwayslink = True,\n"
         f"    srcs = {srcs},\n"
@@ -1260,9 +1310,70 @@ def simulator_half_bazel(name, deps, srcs, tags, env_attr):
         f'    module_name = "{name}",\n'
         f"{copts_attr(name)}"
         f"{tags_attr}"
-        '    target_compatible_with = ["@platforms//os:ios"],\n'
+        f'    target_compatible_with = ["@platforms//os:{os_name}"],\n'
         f"{bazel_deps(deps, testing=True, ios=True)}"
+        ")\n"
+    )
+
+
+def watch_half_bazel(name, deps, srcs, tags, env_attr):
+    """The same tests as test target `name`'s library, built for watchOS (WATCH_SIMULATOR_TESTS): a
+    library of their own, with its fixtures' bundle (RESOURCES) as the simulator half's; the
+    watchos_unit_test that runs it in the simulator; and the build of the library and that bundle
+    for watchOS devices, linked there too."""
+    tags_attr = f"    tags = {tags},\n".replace("'", '"') if tags else ""
+    mac_only = (
+        "    # The simulator and the device SDK are the Mac's alone, so elsewhere `bazel test //...` skips it.\n"
+        "    target_compatible_with = select({\n"
+        '        "@platforms//os:macos": [],\n'
+        '        "//conditions:default": ["@platforms//:incompatible"],\n'
+        "    }),\n"
+    )
+    return (
+        "\n# The same tests on watchOS (WATCH_SIMULATOR_TESTS in scripts/modules.py), where the code under\n"
+        "# `#if os(watchOS)` compiles. watchOS only, so `bazel build //...` builds it through the tests\n"
+        "# below alone.\n"
+        + platform_test_library_bazel(name, f"{name}WatchLibrary", "watchos", deps, srcs, tags)
+        + "\n"
+        "# A hostless bundle in the watchOS simulator, run by tools/watchos's runner: rules_apple's own\n"
+        f"# watchOS runner only fails. `{SIMULATOR_TEST_TAG}` runs one simulator test at a time (.bazelrc).\n"
+        "watchos_unit_test(\n"
+        f'    name = "{name}WatchSimulator",\n'
+        f"{env_attr}"
+        f'    size = "{TEST_SIZES.get(name, "medium")}",\n'
+        f'    minimum_os_version = "{WATCHOS_MINIMUM}",\n'
+        '    runner = "//tools/watchos:runner",\n'
+        "    tags = [\n" + "".join(f'        "{t}",\n' for t in tags + [SIMULATOR_TEST_TAG]) + "    ],\n"
+        f"{mac_only}"
+        f'    deps = [":{name}WatchLibrary"],\n'
         ")\n\n"
+        "# The same tests, and so the modules they test, built for watchOS devices (arm64_32), which no\n"
+        "# simulator runs: the library, and the bundle above, so the device's link is tested too.\n"
+        "watchos_device_build_test(\n"
+        f'    name = "{name}WatchDevice",\n'
+        '    size = "small",\n'
+        f'    minimum_os_version = "{WATCHOS_MINIMUM}",\n'
+        f"{tags_attr}"
+        f"{mac_only}"
+        "    targets = [\n"
+        f'        ":{name}WatchLibrary",\n'
+        f'        ":{name}WatchSimulator.__internal__.__test_bundle",\n'
+        "    ],\n"
+        ")\n"
+    )
+
+
+def simulator_half_bazel(name, deps, srcs, tags, env_attr):
+    """The same tests as test target `name`'s library, built for iOS and run in the simulator as well
+    (SIMULATOR_TESTS): a library of their own, without the Mac's snapshot references, which
+    rules_apple would flatten into the bundle as resources, but with its fixtures' bundle (RESOURCES),
+    which it nests; and the ios_unit_test."""
+    return (
+        "\n# The same tests in the iOS simulator (SIMULATOR_TESTS in scripts/modules.py), where the code\n"
+        "# under `#if canImport(UIKit)` compiles. iOS only, so `bazel build //...` builds it through the\n"
+        "# bundle below alone.\n"
+        + platform_test_library_bazel(name, f"{name}SimulatorLibrary", "ios", deps, srcs, tags)
+        + "\n"
         # rules_apple's default runner, with no pre-action to uninstall the host as the UI
         # tests' has (tools/ui_test). It reuses a booted simulator and installs over the earlier
         # install, keeping files whose size and time match, but the host never changes and the
@@ -1354,6 +1465,7 @@ def test_build_bazel(name, deps):
         # Booting a simulator takes much of a minute on its own.
         return simulator_test_build_bazel(name, deps, TEST_SIZES.get(name, "medium"))
     simulator = name in SIMULATOR_TESTS
+    watch = name in WATCH_SIMULATOR_TESTS
     resources_load, _, _, resources = resources_bazel(name)
     performance_load, _, _, performance_resources = resources_bazel(performance_target(name)) if name in PERFORMANCE_TESTS else ("", "", "", "")
     resources_load = resources_load or performance_load
@@ -1362,9 +1474,12 @@ def test_build_bazel(name, deps):
         "# GENERATED by scripts/modules.py — edit the table there, then run `just modules`.\n\n"
         + ('load("@rules_apple//apple:ios.bzl", "ios_unit_test")\n' if simulator else "")
         + 'load("@rules_apple//apple:macos.bzl", "macos_unit_test")\n'
+        + ('load("@rules_apple//apple:watchos.bzl", "watchos_unit_test")\n' if watch else "")
         + generated_load
         + resources_load
-        + 'load("//tools:swift_rules.bzl", "swift_library", "swift_test")\n\n'
+        + 'load("//tools:swift_rules.bzl", "swift_library", "swift_test")\n'
+        + ('load("//tools/watchos:device_build_test.bzl", "watchos_device_build_test")\n' if watch else "")
+        + "\n"
         + generated
     )
     excluded_note = (
@@ -1374,13 +1489,14 @@ def test_build_bazel(name, deps):
     header += "".join(macro_library_bazel(d) for d in deps if is_macro(d))
     if name not in PERFORMANCE_TESTS:
         return (header + "# The tests, built once and linked into two runners.\n# " + excluded_note
-                + test_targets_bazel(name, deps, size, swift_srcs(name), [RELEASE_EXCLUDED_TAG], simulator)
+                + test_targets_bazel(name, deps, size, swift_srcs(name), [RELEASE_EXCLUDED_TAG], simulator, watch=watch)
                 + resources)
     return (
         header
         + "# The tests, built once and linked into two runners; the speed-reliant ones, in Performance/, are\n"
         + f"# {performance_target(name)} below. " + excluded_note
-        + test_targets_bazel(name, deps, size, 'glob(["**/*.swift"], exclude = ["Performance/**"])', [RELEASE_EXCLUDED_TAG], simulator)
+        + test_targets_bazel(name, deps, size, 'glob(["**/*.swift"], exclude = ["Performance/**"])', [RELEASE_EXCLUDED_TAG], simulator,
+                             watch=watch)
         + "\n# The speed-reliant tests (PERFORMANCE_TESTS in scripts/modules.py): debug and `--config=release`\n"
         + "# both run them.\n"
         + test_targets_bazel(performance_target(name), deps, PERFORMANCE_TEST_SIZE, 'glob(["Performance/**/*.swift"])', [],

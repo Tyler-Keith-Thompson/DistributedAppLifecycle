@@ -2,7 +2,7 @@
 // "dtsd" (0x6474_7364), never `LifecycleKind.sceneDelegate`, and the scene delegate's events as a
 // value tests can take as arguments.
 
-#if canImport(UIKit)
+#if canImport(UIKit) && !os(watchOS)
 import LifecycleListeners
 import LinkerSets
 import UIKit

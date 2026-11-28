@@ -2,7 +2,7 @@
 
 load("//tools:swift_rules.bzl", "swift_compiler_plugin")
 
-# The compiler plugin of @DistributedAppDelegate and @DistributedSceneDelegate (a LinkerSets record of kind "dapd", "dmad" on macOS, or "dscn", holding the listener's type, and the refusals of a type that can't be one) and of @DistributeAppDelegates and @DistributeSceneDelegates (the delegate's forwarded methods, each running the delegate's body and then every listener).
+# The compiler plugin of @DistributedAppDelegate and @DistributedSceneDelegate (a LinkerSets record of kind "dapd", "dmad" on macOS, "dwkd" on watchOS, or "dscn", holding the listener's type, and the refusals of a type that can't be one) and of @DistributeAppDelegates and @DistributeSceneDelegates (the delegate's forwarded methods, each running the delegate's body and then every listener).
 swift_compiler_plugin(
     name = "DistributedAppLifecycleMacros",
     srcs = [":srcs"],

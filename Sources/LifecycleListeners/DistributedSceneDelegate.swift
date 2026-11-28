@@ -8,7 +8,7 @@
 // forwarded to each listener that conforms to it. Refine UIWindowSceneDelegate once a compiler
 // builds the tests that way.
 
-#if canImport(UIKit)
+#if canImport(UIKit) && !os(watchOS)
 import LifecycleKinds
 import LinkerSetsRuntime
 import UIKit

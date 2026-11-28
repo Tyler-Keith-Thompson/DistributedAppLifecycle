@@ -8,3 +8,8 @@ public enum DistributeAppDelegatesMacro: DelegateDistributingMacro {
 public enum DistributeAppKitDelegatesMacro: DelegateDistributingMacro {
     public static var forwardedDelegate: ForwardedDelegate { .appKitApplication }
 }
+
+/// `@DistributeAppDelegates` on watchOS: forwards `WKApplicationDelegate`'s methods.
+public enum DistributeWatchKitDelegatesMacro: DelegateDistributingMacro {
+    public static var forwardedDelegate: ForwardedDelegate { .watchKitApplication }
+}

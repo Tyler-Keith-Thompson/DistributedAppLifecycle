@@ -1,4 +1,4 @@
-#if canImport(UIKit)
+#if canImport(UIKit) && !os(watchOS)
 /// Makes a final class one of the program's application delegate listeners.
 ///
 /// The class gets every event the app's delegate forwards, through the
@@ -27,6 +27,41 @@
 @attached(peer)
 @attached(extension, conformances: DistributedApplicationDelegate)
 public macro DistributedAppDelegate() = #externalMacro(module: "DistributedAppLifecycleMacros", type: "DistributedAppDelegateMacro")
+#elseif os(watchOS)
+// A macro type of its own on watchOS: the plugin runs on the host, so it can't tell which platform
+// the code it expands is built for, and the record's kind differs.
+
+/// Makes a final class one of the program's application delegate listeners.
+///
+/// The class gets every event the app's delegate forwards, through the
+/// `WKApplicationDelegate` methods it implements. It is created once, with `init()`, and kept for
+/// the rest of the process's life:
+///
+/// ```swift
+/// @DistributedAppDelegate
+/// final class AnalyticsLifecycle: NSObject, WKApplicationDelegate {
+///     func applicationDidFinishLaunching() {
+///         analytics.start()
+///     }
+/// }
+/// ```
+///
+/// Its `handle(_:)` doesn't complete background tasks: the app's delegate does once every listener
+/// has handled them. A URL-session or Watch Connectivity task is the exception, which the listener
+/// that owns the session keeps and completes once the session's events have arrived.
+///
+/// The macro conforms the class to ``DistributedApplicationDelegate`` and writes a LinkerSets record
+/// of kind `LifecycleKind.watchAppDelegate` holding its type, which
+/// ``ListenerFamily/applicationDelegates`` reads. Nothing else registers it.
+///
+/// It is a compile-time error to apply it to anything but a final class that subclasses `NSObject`
+/// (directly or not) and has an `init()`, to a generic class, or to one declared inside a function
+/// or in a generic type's body. The macro reports each of these with its own error. A class
+/// declared in an extension of a generic type fails too, but inside the expansion, since the
+/// extension's syntax doesn't say its type is generic.
+@attached(peer)
+@attached(extension, conformances: DistributedApplicationDelegate)
+public macro DistributedAppDelegate() = #externalMacro(module: "DistributedAppLifecycleMacros", type: "DistributedWatchKitDelegateMacro")
 #elseif canImport(AppKit)
 // A macro type of its own on macOS: the plugin runs on the host, so it can't tell which platform
 // the code it expands is built for, and the record's kind differs.

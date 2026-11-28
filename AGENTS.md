@@ -24,6 +24,7 @@ Plugins/<Plugin>/                SwiftPM command plugins (PLUGINS in scripts/mod
 Tests/<Module>Tests/             One test target per module; Performance/ holds speed-reliant tests
 tools/test_host/                 The empty app every simulator test runs inside, so windows get a scene
 tools/ui_test/                   The runner every UI test (`ios_ui_test`) takes, or its pre-action for one's own: it uninstalls the app first
+tools/watchos/                   The watchOS simulator tests' runner and the device build test's rule (WATCH_SIMULATOR_TESTS)
 Tests/DistributedAppLifecycleTests/          The README examples, verbatim
 Tests/DistributedAppLifecycleTestSupport/    Shared test fixtures (data only)
 scripts/modules.py               The module graph
@@ -69,6 +70,19 @@ in beside the project's own: keep one definition, holding the project's rows, an
   too takes only its debug tests into the simulator; its `Performance/` tests stay on the Mac and
   Linux. A target that runs in the simulator alone can't be in `PERFORMANCE_TESTS`.
   `just mutate` runs a spec's simulator targets through Bazel (`scripts/mutate.py`).
+- Run a test target in the watchOS simulator as well (tests of code under `#if os(watchOS)`): its
+  name in `WATCH_SIMULATOR_TESTS`, then `just modules`. It gains
+  `//Tests/<Target>:<Target>WatchSimulator`, a hostless `watchos_unit_test` run by
+  `tools/watchos`'s runner (rules_apple's own watchOS runner only fails), and
+  `<Target>WatchDevice`, a build of the same tests for watchOS devices (arm64_32), linked into a
+  test bundle there. `just test` runs both on a Mac; Linux skips them. The simulator runs the
+  watchOS of the Xcode Bazel builds with, on the device type `tools/watchos/BUILD.bazel` sets, and
+  is left booted for the next run. That watchOS simulator runtime must be installed
+  (`xcodebuild -downloadPlatform watchOS`); the runner fails naming it when it isn't.
+  `--test_filter` takes `Module.Suite`, `Module.Suite/test()` or an XCTest `Class/test`, comma-separated;
+  the simulator can't skip, so a `-` entry is ignored. watchOS has no exit tests either: an exit
+  test in such a target goes under `#if !os(iOS) && !os(watchOS)`. `just mutate` runs the watch
+  target too, for the mutants the Mac tests let through.
 - Add an iOS app to this project: from the project template's checkout,
   `./template.py add <project> --ios` (after `just template-update`, if the stamp predates the
   option). It brings `Apps/DistributedAppLifecycle`, whose screens are iOS modules; the test host, the

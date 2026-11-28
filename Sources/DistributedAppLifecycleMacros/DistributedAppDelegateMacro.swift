@@ -15,3 +15,11 @@ public enum DistributedAppKitDelegateMacro: DelegateListenerMacro {
     public static var listenerProtocol: String { "LifecycleListeners.DistributedApplicationDelegate" }
     public static var delegateDescription: String { "an application delegate" }
 }
+
+/// `@DistributedAppDelegate` on watchOS: a record of kind `LifecycleKind.watchAppDelegate`, so a
+/// listener of `WKApplicationDelegate` never shares a set with one of another platform's delegate.
+public enum DistributedWatchKitDelegateMacro: DelegateListenerMacro {
+    public static var listenerKind: UInt32 { LifecycleKind.watchAppDelegate }
+    public static var listenerProtocol: String { "LifecycleListeners.DistributedApplicationDelegate" }
+    public static var delegateDescription: String { "an application delegate" }
+}

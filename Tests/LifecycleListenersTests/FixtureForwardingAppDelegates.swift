@@ -3,7 +3,7 @@
 // these fixtures can't have one of their own: the listener writes what it sees to `LifecycleLog`, and
 // tests read the log rather than the whole family.
 
-#if canImport(UIKit)
+#if canImport(UIKit) && !os(watchOS)
 import LifecycleListeners
 import UIKit
 

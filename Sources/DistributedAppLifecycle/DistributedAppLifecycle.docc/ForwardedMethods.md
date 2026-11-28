@@ -122,3 +122,36 @@ it would change how the app opens them.
 | `applicationWillTerminate(_:)` | None |
 | `applicationShouldTerminate(_:)` | Strongest reply |
 | `application(_:open:)` | None, when declared |
+
+## watchOS
+
+On watchOS, `@DistributeAppDelegates` forwards these `WKApplicationDelegate` methods the same way.
+None of them answers, so the macro adds each one the delegate doesn't declare.
+
+`handle(_:)` gives the delegate's body and then every listener the same set of background tasks.
+Once all of them have returned, the forwarding completes each task once: a
+`WKSnapshotRefreshBackgroundTask` as restored to its default state, with a snapshot that never
+expires, and any other task without asking for a snapshot. The delegate's body and the listeners
+don't complete those tasks themselves, and finish their work for a task before `handle(_:)`
+returns. A delegate that already completes its tasks in `handle(_:)` has to remove those calls when
+it adopts the macro, or each task is completed twice.
+
+A `WKURLSessionRefreshBackgroundTask` and a `WKWatchConnectivityRefreshBackgroundTask` stay open
+after `handle(_:)` returns, because their session's events arrive later. The forwarding never
+completes them: whoever owns the session, the delegate's body or a listener, keeps the task and
+completes it once the events are in, as WatchKit documents.
+
+WatchKit's other `handle(_:)` methods, for a workout configuration, a user activity or an extended
+runtime session, aren't forwarded, and a delegate that declares one keeps it as it is. The macro
+tells them apart by the parameter's type as written, so a `handle(_:)` whose parameter is a
+typealias for `Set<WKRefreshBackgroundTask>` isn't taken for the background-task one: the macro
+adds its own beside it, which fails to compile.
+
+| Method | Answer |
+|---|---|
+| `applicationDidFinishLaunching()` | None |
+| `applicationDidBecomeActive()` | None |
+| `applicationWillResignActive()` | None |
+| `applicationDidEnterBackground()` | None |
+| `applicationWillEnterForeground()` | None |
+| `handle(_:)`, for background tasks | None. Each task is completed once, after everyone has handled it, except URL-session and Watch Connectivity tasks, which the session's owner completes. |

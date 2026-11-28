@@ -11,6 +11,9 @@
 # scenes create listeners uncached.
 # Those in AppKitApplicationForwarding.swift and the AppKit half of DistributedApplicationDelegate.swift
 # sit under `#if !canImport(UIKit) && canImport(AppKit)`, so only the Mac half can catch them.
+# Those in WatchKitApplicationForwarding.swift and the watchOS half of
+# DistributedApplicationDelegate.swift sit under `#if os(watchOS)`, so only the watchOS simulator
+# half (LifecycleListenersTestsWatchSimulator, WATCH_SIMULATOR_TESTS) can catch them.
 #
 # Known equivalent mutants (they survive by design): none.
 
@@ -26,6 +29,7 @@ G = "CompletionGroup.swift"
 K = "AppKitApplicationForwarding.swift"
 SD = "DistributedSceneDelegate.swift"
 SL = "SceneDelegateListeners.swift"
+W = "WatchKitApplicationForwarding.swift"
 
 MUTANTS = [
     # macOS: a notice reaches no listener.
@@ -78,7 +82,7 @@ MUTANTS = [
         "appkitdelegatesofkind", D,
         "self.init(kind: kind, reading: (any DistributedApplicationDelegate.Type).self) { $0.init() }",
         "self.init(kind: LinkerSetKind(rawValue: LifecycleKind.macAppDelegate), reading: (any DistributedApplicationDelegate.Type).self) { $0.init() }",
-        mode="stmt", nth=1,
+        mode="stmt", nth=2,  # nth 1 is watchOS's
     ),
     # The remaining listeners skipped once one answers false. `!= false` keeps the call's text apart
     # from the unimplemented mutant's, which would otherwise find it twice.
@@ -189,4 +193,46 @@ MUTANTS = [
     Mutant("scenedropswillcontinue", SL, "for listener in listeners { listener.scene?(scene, willContinueUserActivityWithType: userActivityType) }", "_ = userActivityType", mode="stmt"),
     Mutant("scenedropscontinue", SL, "for listener in listeners { listener.scene?(scene, continue: userActivity) }", "_ = userActivity", mode="stmt"),
     Mutant("scenedropsgeometry", SL, "(listener as? any UIWindowSceneDelegate)?.windowScene?(windowScene, didUpdateEffectiveGeometry: previousEffectiveGeometry)", "_ = listener", mode="stmt"),
+    # watchOS: a notice reaches no listener, or reaches them as another.
+    Mutant("watchdropsdidfinishlaunching", W, "for listener in listeners { listener.applicationDidFinishLaunching?() }", "_ = kind", mode="stmt"),
+    Mutant("watchdropsdidbecomeactive", W, "for listener in listeners { listener.applicationDidBecomeActive?() }", "_ = kind", mode="stmt"),
+    Mutant("watchdropswillresignactive", W, "for listener in listeners { listener.applicationWillResignActive?() }", "_ = kind", mode="stmt"),
+    Mutant("watchdropsdidenterbackground", W, "for listener in listeners { listener.applicationDidEnterBackground?() }", "_ = kind", mode="stmt"),
+    Mutant("watchdropswillenterforeground", W, "for listener in listeners { listener.applicationWillEnterForeground?() }", "_ = kind", mode="stmt"),
+    Mutant("watchactiveasresign", W, "listener.applicationDidBecomeActive?()", "listener.applicationWillResignActive?()"),
+    Mutant("watchbackgroundasforeground", W, "listener.applicationDidEnterBackground?()", "listener.applicationWillEnterForeground?()"),
+    # watchOS: background tasks reach no listener, are never completed, completed twice, or completed
+    # before the listeners have seen them too.
+    Mutant("watchdropshandle", W, "for listener in listeners { listener.handle?(backgroundTasks) }", "_ = backgroundTasks", mode="stmt"),
+    Mutant("watchcompletesnothing", W, "for task in backgroundTasks where !task.outlivesHandling { task.complete() }", "_ = backgroundTasks", mode="stmt"),
+    Mutant("watchcompletestwice", W, "for task in backgroundTasks where !task.outlivesHandling { task.complete() }", "for task in backgroundTasks where !task.outlivesHandling { task.complete(); task.complete() }", mode="stmt"),
+    Mutant(
+        "watchcompletesfirst", W,
+        "for listener in listeners { listener.handle?(backgroundTasks) }",
+        "for task in backgroundTasks { task.complete() }; for listener in listeners { listener.handle?(backgroundTasks) }",
+        mode="stmt",
+    ),
+    # watchOS: the forwarding completes a URL-session or Watch Connectivity task, which stays open for
+    # its session's owner, or completes those alone.
+    Mutant("watchcompletesurlsession", W, "self is WKURLSessionRefreshBackgroundTask || self is WKWatchConnectivityRefreshBackgroundTask", "self is WKWatchConnectivityRefreshBackgroundTask"),
+    Mutant("watchcompletesconnectivity", W, "self is WKURLSessionRefreshBackgroundTask || self is WKWatchConnectivityRefreshBackgroundTask", "self is WKURLSessionRefreshBackgroundTask"),
+    Mutant("watchcompletessessions", W, "self is WKURLSessionRefreshBackgroundTask || self is WKWatchConnectivityRefreshBackgroundTask", "false"),
+    # Last of those on this text, as its replacement holds the text again. (The loop's
+    # `!task.outlivesHandling` isn't unique: the statement mutants above copy it.)
+    Mutant("watchcompletesonlysessions", W, "self is WKURLSessionRefreshBackgroundTask || self is WKWatchConnectivityRefreshBackgroundTask", "!(self is WKURLSessionRefreshBackgroundTask || self is WKWatchConnectivityRefreshBackgroundTask)"),
+    # watchOS: a snapshot task completed as any other, or with the wrong state, expiry or snapshot
+    # request.
+    Mutant("watchsnapshotasrefresh", W, "self as? WKSnapshotRefreshBackgroundTask", "Optional<WKSnapshotRefreshBackgroundTask>.none"),
+    Mutant("watchsnapshotnotrestored", W, "true", "false"),
+    Mutant("watchsnapshotexpires", W, ".distantFuture", "Date.distantPast"),
+    Mutant("watchrefreshasksforsnapshot", W, "setTaskCompletedWithSnapshot(false)", "setTaskCompletedWithSnapshot(true)", nth=1),  # the first is in the doc comment
+    # watchOS: the program's application delegates read another family's kind, or a family ignores
+    # the kind it was given.
+    Mutant("watchdelegateskind", D, "LinkerSetKind(rawValue: LifecycleKind.watchAppDelegate)", "LinkerSetKind(rawValue: LifecycleKind.appDelegate)"),
+    Mutant(
+        "watchdelegatesofkind", D,
+        "self.init(kind: kind, reading: (any DistributedApplicationDelegate.Type).self) { $0.init() }",
+        "self.init(kind: LinkerSetKind(rawValue: LifecycleKind.watchAppDelegate), reading: (any DistributedApplicationDelegate.Type).self) { $0.init() }",
+        mode="stmt", nth=1,
+    ),
 ]

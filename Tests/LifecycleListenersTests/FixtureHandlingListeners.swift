@@ -6,7 +6,7 @@
 // "dtau" (0x6474_6175): DecliningListener and OtherDecliningListener, neither handling any.
 // "dtaa" (0x6474_6161): HandlingListener and OtherHandlingListener, both handling every event.
 
-#if canImport(UIKit)
+#if canImport(UIKit) && !os(watchOS)
 import LifecycleListeners
 import LinkerSets
 import UIKit

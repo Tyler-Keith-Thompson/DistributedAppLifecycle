@@ -31,6 +31,7 @@ S = "ForwardedDelegateMethod+UIKitScene.swift"
 SM = "DistributedSceneDelegateMacro.swift"
 SA = "DistributeSceneDelegatesMacro.swift"
 SB = "ForwardedToSceneDelegatesMacro.swift"
+WK = "ForwardedDelegateMethod+WatchKit.swift"
 
 MUTANTS = [
     # AppKit: the listener records another kind, or the tables swap.
@@ -115,8 +116,8 @@ MUTANTS = [
     Mutant("secondattribute", A, "!function.hasAttribute(named: forwarded.forwardingAttribute)", "true"),
     Mutant("noattribute", A, "ForwardedDelegateMethod(function, among: forwarded.methods) != nil", "false"),
     # Methods of another name or other labels are taken for forwarded ones.
-    Mutant("anyname", FM, "$0.baseName == function.name.text", "true"),
-    Mutant("anylabels", FM, r"$0.parameters.map(\.label) == labels", "true"),
+    Mutant("anyname", FM, "method.baseName == function.name.text", "true"),
+    Mutant("anylabels", FM, r"method.parameters.map(\.label) == labels", "true"),
     # A method dropped from the table, or one of its labels or names misspelled.
     Mutant("dropsnotice", FM, '.notice("applicationWillTerminate")', '.notice("applicationWillTerminateSoon")'),
     Mutant("didfinishlabel", FM, '.launch("didFinishLaunchingWithOptions")', '.launch("willFinishLaunchingWithOptions")'),
@@ -224,4 +225,22 @@ MUTANTS = [
     Mutant("sceneparametertype", S, '"UIKit.UIScene"', '"UIScene"'),
     Mutant("scenenoticeanswers", S, "Self(baseName: baseName, parameters: [.scene], reply: .nothing, listenerLifetime: listenerLifetime)", "Self(baseName: baseName, parameters: [.scene], reply: .answer(.shouldContinue), listenerLifetime: listenerLifetime)"),
     Mutant("scenemethodanswers", S, 'Self(baseName: "scene", parameters: [.scene] + parameters, reply: .nothing, listenerLifetime: listenerLifetime)', 'Self(baseName: "scene", parameters: [.scene] + parameters, reply: .answer(.handled), listenerLifetime: listenerLifetime)'),
+    # watchOS: the listener records another kind, or the tables swap.
+    Mutant("watchkind", M, "LifecycleKind.watchAppDelegate", "LifecycleKind.macAppDelegate", nth=1),  # the first is in the doc comment
+    Mutant("watchdistributetable", AE, ".watchKitApplication", ".uiKitApplication"),
+    Mutant("watchforwardtable", BE, ".watchKitApplication", ".uiKitApplication"),
+    Mutant("watchtable", FD, "ForwardedDelegateMethod.watchKit", "ForwardedDelegateMethod.appKit"),
+    # watchOS: a method dropped from the table, given the wrong shape, or answering.
+    Mutant("watchdropsnotice", WK, '"applicationWillEnterForeground"', '"applicationWillEnterForegroundSoon"'),
+    Mutant("watchdropshandle", WK, '"handle"', '"handleBackgroundTasks"'),
+    Mutant("watchhandletype", WK, '"Set<WatchKit.WKRefreshBackgroundTask>"', '"Set<WKRefreshBackgroundTask>"'),
+    Mutant("watchhandleanswers", WK, ".nothing", "ForwardedDelegateMethod.Reply.answer(.handled)", nth=0),
+    Mutant("watchnoticeanswers", WK, ".nothing", "ForwardedDelegateMethod.Reply.answer(.shouldContinue)", nth=1),
+    Mutant("watchnoticetakesapplication", WK, "[]", '[Parameter(label: "_", name: "application", type: "WatchKit.WKApplication")]'),
+    # watchOS: the other handle(_:) methods taken for the background tasks' one, or a spelling of it
+    # with its modules not.
+    Mutant("watchhandlenotoverloaded", WK, "true", "false"),
+    Mutant("overloadignorestypes", FM, r"(!method.isOverloaded || method.parameters.map(\.unqualifiedType) == types)", "true"),
+    Mutant("unqualifiedkeepsqualifiers", FM, "!kinds.isQualifier(at: $0)", "true"),
+    Mutant("unqualifiedkeepsperiods", FM, "!kinds.isQualifier(at: $0 - 1)", "true"),
 ]
