@@ -19,7 +19,7 @@ FAILURES = [
     ("NotAClass", ["error: '@DistributedAppDelegate' applies to a final class: an application delegate is an NSObject"], 1),
     ("NonFinalClass", ["error: '@DistributedAppDelegate' applies to a final class: mark the class 'final'"], 1),
     ("NoSuperclass", ["error: '@DistributedAppDelegate' applies to a subclass of NSObject: an application delegate is an NSObject"], 1),
-    ("NoInitializer", ["error: '@DistributedAppDelegate' needs the class to have an 'init()': each listener is created with it, once"], 1),
+    ("NoInitializer", ["error: '@DistributedAppDelegate' needs the class to have an 'init()': each listener is created with it"], 1),
     ("GenericClass", ["error: '@DistributedAppDelegate' cannot apply to a generic type: a record holds one concrete type"], 1),
     # A local type takes no extension macro, so the compiler adds its own error to LinkerSets'.
     ("LocalClass", [
@@ -91,6 +91,19 @@ swift_compile_failure_test(
     tags = ["debug-only"],
     target_compatible_with = ["@platforms//os:macos"],
     deps = ["//Sources/DistributedAppLifecycle"],
+)
+
+# What @DistributedSceneDelegate and @DistributeSceneDelegates accept.
+swift_compile_failure_test(
+    name = "AcceptedSceneDelegates",
+    size = "small",
+    src = "AcceptedSceneDelegates.swift",
+    ios_simulator_minimum_os = IOS_MINIMUM_OS,
+    plugin = PLUGIN,
+    plugin_module_name = "DistributedAppLifecycleMacros",
+    tags = ["debug-only"],
+    target_compatible_with = ["@platforms//os:macos"],
+    deps = ["//Sources/LifecycleListeners"],
 )
 
 # What @DistributeAppDelegates accepts: delegates that declare both launch methods, one or neither.

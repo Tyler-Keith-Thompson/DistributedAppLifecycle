@@ -1,11 +1,11 @@
 import SwiftSyntax
 
-/// An application delegate method `@DistributeAppDelegates` forwards to the listeners: its base
-/// name, its parameters and how the app's and the listeners' replies combine.
+/// A delegate method a distributing macro such as `@DistributeAppDelegates` forwards to the
+/// listeners: its base name, its parameters, how the app's and the listeners' replies combine,
+/// and the OS releases it needs.
 ///
-/// Public only because the macros' protocols name it, so the public macro types can conform; its
-/// members stay internal to the plugin.
-public struct ForwardedApplicationDelegateMethod: Hashable, Sendable {
+/// Public only because ``ForwardedDelegate`` holds it; its members stay internal to the plugin.
+public struct ForwardedDelegateMethod: Hashable, Sendable {
     /// One parameter of a forwarded method, as the macro writes it when it adds the method.
     struct Parameter: Hashable {
         /// The argument label, `_` for none.
@@ -54,6 +54,16 @@ public struct ForwardedApplicationDelegateMethod: Hashable, Sendable {
         case completionHandler
     }
 
+    /// What a method does to the listeners a delegate holds of its own, besides forwarding to them.
+    enum ListenerLifetime: Hashable {
+        /// Nothing: the listeners are the same before and after.
+        case unchanged
+        /// It creates them, by calling `connect()` before forwarding.
+        case createdBefore
+        /// It releases them, by calling `disconnect()` after forwarding.
+        case releasedAfter
+    }
+
     /// The method's base name, such as `applicationDidBecomeActive`.
     let baseName: String
     /// The method's parameters, in order.
@@ -65,12 +75,17 @@ public struct ForwardedApplicationDelegateMethod: Hashable, Sendable {
     /// A method whose mere presence changes what the system does is forwarded only when the app's
     /// delegate declares it, since a listener mustn't impose that on an app.
     let isAddedWhenMissing: Bool
+    /// The `@available` attribute the method the macro adds carries, for a method newer than the
+    /// package's deployment targets, or `nil` for one every target has.
+    let availability: String?
+    /// What the method does to the listeners the delegate holds of its own.
+    let listenerLifetime: ListenerLifetime
 
     /// The forwarded method among `methods` that `function` declares, or `nil` when it declares
     /// another.
     ///
     /// - Parameters:
-    ///   - function: A method of the app's delegate.
+    ///   - function: A method of the delegate.
     ///   - methods: The methods the macro forwards.
     init?(_ function: FunctionDeclSyntax, among methods: [Self]) {
         let labels = function.signature.parameterClause.parameters.map(\.firstName.text)
@@ -88,22 +103,37 @@ public struct ForwardedApplicationDelegateMethod: Hashable, Sendable {
     ///   - reply: How the method replies to the system.
     ///   - isAddedWhenMissing: Whether the macro adds the method to a delegate that doesn't declare
     ///     it.
-    init(baseName: String, parameters: [Parameter], reply: Reply, isAddedWhenMissing: Bool = true) {
+    ///   - availability: The `@available` attribute of the method the macro adds, or `nil` for one
+    ///     every deployment target has.
+    ///   - listenerLifetime: What the method does to the listeners the delegate holds of its own.
+    init(
+        baseName: String,
+        parameters: [Parameter],
+        reply: Reply,
+        isAddedWhenMissing: Bool = true,
+        availability: String? = nil,
+        listenerLifetime: ListenerLifetime = .unchanged
+    ) {
         self.baseName = baseName
         self.parameters = parameters
         self.reply = reply
         self.isAddedWhenMissing = isAddedWhenMissing
+        self.availability = availability
+        self.listenerLifetime = listenerLifetime
     }
 
-    /// The method as the app's delegate gets it when it doesn't declare it: no body of its own, so
-    /// the attribute gives it one in which the app does nothing and, for a method that answers,
+    /// The method as the delegate gets it when it doesn't declare it: no body of its own, so the
+    /// attribute gives it one in which the app does nothing and, for a method that answers,
     /// answers as the system assumes for a delegate without it.
     ///
-    /// - Parameter modifiers: The access the method takes, matching its class's.
-    func synthesized(modifiers: String) -> DeclSyntax {
+    /// - Parameters:
+    ///   - attribute: The forwarding attribute's name, which gives the method its body.
+    ///   - modifiers: The access the method takes, matching its class's.
+    func synthesized(attribute: String, modifiers: String) -> DeclSyntax {
         let parameterList = parameters.map(\.declaration).joined(separator: ", ")
+        let attributes = ([availability].compactMap(\.self) + ["@\(attribute)"]).joined(separator: "\n")
         return """
-            @ForwardedToApplicationDelegates
+            \(raw: attributes)
             \(raw: modifiers)func \(raw: baseName)(\(raw: parameterList))\(raw: reply.returnClause)
             """
     }
@@ -112,23 +142,38 @@ public struct ForwardedApplicationDelegateMethod: Hashable, Sendable {
     /// answers, or the app's body for one that takes a completion handler.
     ///
     /// - Parameters:
+    ///   - listeners: The expression whose method of this method's name forwards the event.
     ///   - arguments: The names of the method's parameters, in order.
     ///   - appAnswer: The name of the constant holding the app's own answer, for a method that
     ///     answers.
     ///   - appBody: The name of the local function holding the app's own body, for a method that
     ///     takes a completion handler.
-    func forwarding(arguments: [TokenSyntax], appAnswer: TokenSyntax, appBody: TokenSyntax) -> ExprSyntax {
+    func forwarding(to listeners: String, arguments: [TokenSyntax], appAnswer: TokenSyntax, appBody: TokenSyntax) -> ExprSyntax {
         let labeled = zip(parameters, arguments).map { parameter, argument in
             parameter.label == "_" ? argument.text : "\(parameter.label): \(argument.text)"
         }
         let argumentList = (labeled + reply.appArgument(appAnswer: appAnswer, appBody: appBody)).joined(separator: ", ")
         return """
-            LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.\(raw: baseName)(\(raw: argumentList))
+            \(raw: listeners).\(raw: baseName)(\(raw: argumentList))
             """
+    }
+
+    /// The forwarding of a method that returns nothing, with the creation or release of the
+    /// listeners around it.
+    ///
+    /// - Parameters:
+    ///   - forwarding: The call that hands the event to every listener.
+    ///   - listeners: The expression that forwarding calls.
+    func statements(forwarding: ExprSyntax, to listeners: String) -> [CodeBlockItemSyntax] {
+        switch listenerLifetime {
+        case .unchanged: ["\(forwarding)"]
+        case .createdBefore: ["\(raw: listeners).connect()", "\(forwarding)"]
+        case .releasedAfter: ["\(forwarding)", "\(raw: listeners).disconnect()"]
+        }
     }
 }
 
-extension ForwardedApplicationDelegateMethod {
+extension ForwardedDelegateMethod {
     /// Every method the macro forwards for UIKit's `UIApplicationDelegate`.
     static let uiKit: [Self] = [
         .launch("willFinishLaunchingWithOptions"),
@@ -211,7 +256,7 @@ extension ForwardedApplicationDelegateMethod {
     }
 }
 
-extension ForwardedApplicationDelegateMethod.Reply {
+extension ForwardedDelegateMethod.Reply {
     /// The return clause of the method the macro adds, empty for one that returns nothing.
     fileprivate var returnClause: String {
         switch self {
@@ -230,7 +275,7 @@ extension ForwardedApplicationDelegateMethod.Reply {
     }
 }
 
-extension ForwardedApplicationDelegateMethod.Parameter {
+extension ForwardedDelegateMethod.Parameter {
     /// The `UIApplication` every forwarded UIKit method takes first.
     fileprivate static let application = Self(label: "_", name: "application", type: "UIKit.UIApplication")
 

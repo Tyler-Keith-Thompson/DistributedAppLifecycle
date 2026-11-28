@@ -1,6 +1,6 @@
 # Forwarded methods
 
-The application delegate methods `@DistributeAppDelegates` forwards, and how the answers and completion handlers combine.
+The delegate methods `@DistributeAppDelegates` and `@DistributeSceneDelegates` forward, and how the answers and completion handlers combine.
 
 ## Overview
 
@@ -60,7 +60,37 @@ handler, the system's isn't called either.
 | `application(_:performActionFor:completionHandler:)` | Any true, when declared |
 
 In an app that uses scenes, UIKit sends the state changes, URLs and user activities to the scene
-delegate rather than the app's, so the app delegate's methods for them aren't called.
+delegate rather than the app's, so the app delegate's methods for them aren't called. Mark the
+scene delegate with `@DistributeSceneDelegates` to forward them.
+
+## Scenes
+
+`@DistributeSceneDelegates` forwards these `UIWindowSceneDelegate` methods the same way, to the
+listeners marked `@DistributedSceneDelegate`. None of them answers or takes a completion handler,
+so the macro adds each one the scene delegate doesn't declare.
+
+UIKit makes a scene delegate for each scene, and each scene gets listeners of its own. When a
+scene connects, one listener of each marked type is created, before any of them gets
+`scene(_:willConnectTo:options:)`. Once every listener has had `sceneDidDisconnect(_:)`, the
+scene's listeners are released. An event that arrives before the scene connects or after it
+disconnects reaches no listener.
+
+`windowScene(_:didUpdateEffectiveGeometry:)` exists from iOS, tvOS and visionOS 26. The macro adds
+it marked `@available(iOS 26.0, tvOS 26.0, visionOS 26.0, *)`, and a scene delegate that declares
+it needs the same mark. It reaches only the listeners that conform to `UIWindowSceneDelegate`.
+
+| Method | Listeners |
+|---|---|
+| `scene(_:willConnectTo:options:)` | Created, then called |
+| `sceneDidDisconnect(_:)` | Called, then released |
+| `sceneDidBecomeActive(_:)` | Called |
+| `sceneWillResignActive(_:)` | Called |
+| `sceneWillEnterForeground(_:)` | Called |
+| `sceneDidEnterBackground(_:)` | Called |
+| `scene(_:openURLContexts:)` | Called |
+| `scene(_:willContinueUserActivityWithType:)` | Called |
+| `scene(_:continue:)` | Called |
+| `windowScene(_:didUpdateEffectiveGeometry:)` | Called, from iOS, tvOS and visionOS 26 |
 
 ## macOS
 

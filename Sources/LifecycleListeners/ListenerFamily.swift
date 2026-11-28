@@ -48,6 +48,17 @@ public struct ListenerFamily<Listener>: Sendable {
         createdListeners[key] = created
         return created
     }
+
+    /// One new listener of each type recorded under ``kind``, created on every call and kept by
+    /// nothing but the caller, for listeners that live shorter than the process (one scene's).
+    ///
+    /// Each call reads the records again rather than keeping the types: a family is read this way
+    /// once per scene that connects, which happens rarely, and a read is linear in the records.
+    ///
+    /// - Complexity: O(*n*) in the records of every kind.
+    @MainActor package func makeListeners() -> [Listener] {
+        createAll()
+    }
 }
 
 /// What tells one family's listeners from another's: the kind, the type its records store and the

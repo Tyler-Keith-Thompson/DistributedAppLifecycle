@@ -16,19 +16,28 @@
 TESTS = ["DistributedAppLifecycleMacrosTests"]
 
 M = "DistributedAppDelegateMacro.swift"
-D = "DistributedAppDelegateDiagnostic.swift"
+L = "DelegateListenerMacro.swift"
+D = "DelegateListenerDiagnostic.swift"
 R = "LifecycleListenerRecordMacro.swift"
-A = "DistributeAppDelegatesMacro.swift"
-B = "ForwardedToApplicationDelegatesMacro.swift"
-FM = "ForwardedApplicationDelegateMethod.swift"
-AD = "DistributeAppDelegatesDiagnostic.swift"
-K = "ForwardedApplicationDelegateMethod+AppKit.swift"
+A = "DelegateDistributingMacro.swift"
+AE = "DistributeAppDelegatesMacro.swift"
+B = "DelegateForwardingMacro.swift"
+BE = "ForwardedToApplicationDelegatesMacro.swift"
+FD = "ForwardedDelegate.swift"
+FM = "ForwardedDelegateMethod.swift"
+AD = "DelegateForwardingDiagnostic.swift"
+K = "ForwardedDelegateMethod+AppKit.swift"
+S = "ForwardedDelegateMethod+UIKitScene.swift"
+SM = "DistributedSceneDelegateMacro.swift"
+SA = "DistributeSceneDelegatesMacro.swift"
+SB = "ForwardedToSceneDelegatesMacro.swift"
 
 MUTANTS = [
     # AppKit: the listener records another kind, or the tables swap.
     Mutant("appkitkind", M, "LifecycleKind.macAppDelegate", "LifecycleKind.appDelegate", nth=1),
-    Mutant("appkitdistributetable", A, "ForwardedApplicationDelegateMethod.appKit", "ForwardedApplicationDelegateMethod.uiKit"),
-    Mutant("appkitforwardtable", B, "ForwardedApplicationDelegateMethod.appKit", "ForwardedApplicationDelegateMethod.uiKit"),
+    Mutant("appkitdistributetable", AE, ".appKitApplication", ".uiKitApplication"),
+    Mutant("appkitforwardtable", BE, ".appKitApplication", ".uiKitApplication"),
+    Mutant("appkittable", FD, "ForwardedDelegateMethod.appKit", "ForwardedDelegateMethod.uiKit"),
     # AppKit: a notice or termination is missing from the table.
     Mutant("appkitdropsdidfinish", K, '"applicationDidFinishLaunching"', '"applicationDidFinishLaunchingX"'),
     Mutant("appkitdropswillterminate", K, '"applicationWillTerminate"', '"applicationWillTerminateX"'),
@@ -42,50 +51,50 @@ MUTANTS = [
     # Records under another family's kind.
     Mutant("kind", M, "LifecycleKind.appDelegate", "LifecycleKind.sceneDelegate", nth=1),  # the first is in the doc comment
     # Records the type as another protocol's existential, or one a same-named type could shadow.
-    Mutant("conformance", M, '"LifecycleListeners.DistributedApplicationDelegate"', '"DistributedApplicationDelegate"'),
+    Mutant("conformance", M, '"LifecycleListeners.DistributedApplicationDelegate"', '"DistributedApplicationDelegate"', nth=0),
     # Calls LinkerSets' own record macro, which writer modules can't see.
-    Mutant("recordmacro", M, '"lifecycleListenerRecord"', '"linkerSetRecord"'),
+    Mutant("recordmacro", L, '"lifecycleListenerRecord"', '"linkerSetRecord"'),
     # The peer skips the listener checks, so LinkerSets records a struct or a non-final class.
-    Mutant("peerchecks", M, "if let refusal = refusal(ofListener: declaration, attribute: node) { throw refusal.error }", "_ = node", mode="stmt"),
+    Mutant("peerchecks", L, "if let refusal = refusal(ofListener: declaration, attribute: node) { throw refusal.error }", "_ = node", mode="stmt"),
     # The extension is added to a class that declares the conformance already.
-    Mutant("extensionprotocols", M, "!protocols.isEmpty", "true"),
+    Mutant("extensionprotocols", L, "!protocols.isEmpty", "true"),
     # A refused declaration gets an extension, and a second error.
-    Mutant("extensionlistenerchecks", M, "refusal(ofListener: declaration, attribute: node) == nil", "true"),
-    Mutant("extensionlinkersetschecks", M, "refusal(of: node, providingPeersOf: declaration, in: context) == nil", "true"),
+    Mutant("extensionlistenerchecks", L, "refusal(ofListener: declaration, attribute: node) == nil", "true"),
+    Mutant("extensionlinkersetschecks", L, "refusal(of: node, providingPeersOf: declaration, in: context) == nil", "true"),
     # The extension names the protocol without its module.
-    Mutant(
-        "extensiontext", M,
-        '"extension \\(type.trimmed): LifecycleListeners.DistributedApplicationDelegate {}"',
-        '"extension \\(type.trimmed): DistributedApplicationDelegate {}"',
-    ),
+    Mutant("extensiontext", L, '"extension \\(type.trimmed): \\(raw: listenerProtocol) {}"', '"extension \\(type.trimmed): DistributedApplicationDelegate {}"'),
+    # The record holds every listener as an application delegate.
+    Mutant("requiredconformance", L, '"\\(raw: listenerProtocol)"', '"LifecycleListeners.DistributedApplicationDelegate"'),
     # Each refusal dropped.
-    Mutant("notaclass", M, "declaration.as(ClassDeclSyntax.self)", 'declaration.as(ClassDeclSyntax.self) ?? ClassDeclSyntax(DeclSyntax("final class Stand: NSObject {}"))'),
-    Mutant("notfinal", M, "listener.isFinal", "true"),
-    Mutant("nosuperclass", M, "listener.inheritanceClause != nil", "true"),
-    Mutant("noinitializer", M, "listener.hasInitializerWithoutArguments", "true"),
+    Mutant("notaclass", L, "declaration.as(ClassDeclSyntax.self)", 'declaration.as(ClassDeclSyntax.self) ?? ClassDeclSyntax(DeclSyntax("final class Stand: NSObject {}"))'),
+    Mutant("notfinal", L, "listener.isFinal", "true"),
+    Mutant("nosuperclass", L, "listener.inheritanceClause != nil", "true"),
+    Mutant("noinitializer", L, "listener.hasInitializerWithoutArguments", "true"),
     # Refusals reported at the wrong node.
-    Mutant("notfinalnode", M, "listener.classKeyword", "listener.name"),
-    Mutant("notaclassnode", M, "DistributedAppDelegateDiagnostic(.notAClass, macroName: macroName, at: declaration)", "DistributedAppDelegateDiagnostic(.notAClass, macroName: macroName, at: attribute.attributeName)"),
-    Mutant("noinitializernode", M, "DistributedAppDelegateDiagnostic(.noInitializer, macroName: macroName, at: listener.name)", "DistributedAppDelegateDiagnostic(.noInitializer, macroName: macroName, at: listener.classKeyword)"),
-    Mutant("nosuperclassnode", M, "DistributedAppDelegateDiagnostic(.noSuperclass, macroName: macroName, at: listener.name)", "DistributedAppDelegateDiagnostic(.noSuperclass, macroName: macroName, at: listener.classKeyword)"),
+    Mutant("notfinalnode", L, "listener.classKeyword", "listener.name"),
+    Mutant("notaclassnode", L, "DelegateListenerDiagnostic(.notAClass, macroName: macroName, delegate: delegate, at: declaration)", "DelegateListenerDiagnostic(.notAClass, macroName: macroName, delegate: delegate, at: attribute.attributeName)"),
+    Mutant("noinitializernode", L, "DelegateListenerDiagnostic(.noInitializer, macroName: macroName, delegate: delegate, at: listener.name)", "DelegateListenerDiagnostic(.noInitializer, macroName: macroName, delegate: delegate, at: listener.classKeyword)"),
+    Mutant("nosuperclassnode", L, "DelegateListenerDiagnostic(.noSuperclass, macroName: macroName, delegate: delegate, at: listener.name)", "DelegateListenerDiagnostic(.noSuperclass, macroName: macroName, delegate: delegate, at: listener.classKeyword)"),
     # `final` read as another modifier.
-    Mutant("finalkeyword", M, "$0.name.tokenKind == .keyword(.final)", "$0.name.tokenKind == .keyword(.public)"),
+    Mutant("finalkeyword", L, "$0.name.tokenKind == .keyword(.final)", "$0.name.tokenKind == .keyword(.public)"),
     # A class with no initializers of its own is refused, or one with designated ones all accepted.
-    Mutant("inheritsinit", M, "!initializers.contains(where: \\.isDesignated) || initializers.contains(where: \\.takesNoArguments)", "initializers.contains(where: \\.takesNoArguments)"),
-    Mutant("declaresinit", M, "!initializers.contains(where: \\.isDesignated) || initializers.contains(where: \\.takesNoArguments)", "!initializers.contains(where: \\.isDesignated)"),
+    Mutant("inheritsinit", L, "!initializers.contains(where: \\.isDesignated) || initializers.contains(where: \\.takesNoArguments)", "initializers.contains(where: \\.takesNoArguments)"),
+    Mutant("declaresinit", L, "!initializers.contains(where: \\.isDesignated) || initializers.contains(where: \\.takesNoArguments)", "!initializers.contains(where: \\.isDesignated)"),
     # Initializers inside `#if` go unseen.
-    Mutant("ifconfig", M, "return members.initializers", "return []", mode="stmt"),
+    Mutant("ifconfig", L, "return members.initializers", "return []", mode="stmt"),
     # A convenience initializer counts as designated.
-    Mutant("convenience", M, "$0.name.tokenKind == .keyword(.convenience)", "false"),
+    Mutant("convenience", L, "$0.name.tokenKind == .keyword(.convenience)", "false"),
     # init?(), init() throws and init(name:) count as init().
-    Mutant("failable", M, "optionalMark == nil", "true"),
-    Mutant("effects", M, "signature.effectSpecifiers == nil", "true"),
-    Mutant("parameters", M, "signature.parameterClause.parameters.isEmpty", "true"),
+    Mutant("failable", L, "optionalMark == nil", "true"),
+    Mutant("effects", L, "signature.effectSpecifiers == nil", "true"),
+    Mutant("parameters", L, "signature.parameterClause.parameters.isEmpty", "true"),
     # A refusal's message names the macro other than as written, or says another refusal's words.
-    Mutant("macroname", M, '"@" + attribute.attributeName.trimmedDescription', '"@" + attribute.attributeName.trimmedDescription + "()"'),
-    Mutant("notfinalmessage", D, '"\'\\(macroName)\' applies to a final class: mark the class \'final\'"', '"\'\\(macroName)\' applies to a final class: an application delegate is an NSObject"'),
-    Mutant("nosuperclassmessage", D, '"\'\\(macroName)\' applies to a subclass of NSObject: an application delegate is an NSObject"', '"\'\\(macroName)\' applies to a final class: an application delegate is an NSObject"'),
-    Mutant("noinitializermessage", D, '"\'\\(macroName)\' needs the class to have an \'init()\': each listener is created with it, once"', '"\'\\(macroName)\' needs the class to have an \'init()\'"'),
+    Mutant("macroname", L, '"@" + attribute.attributeName.trimmedDescription', '"@" + attribute.attributeName.trimmedDescription + "()"'),
+    Mutant("notfinalmessage", D, '"\'\\(macroName)\' applies to a final class: mark the class \'final\'"', '"\'\\(macroName)\' applies to a final class"'),
+    Mutant("nosuperclassmessage", D, '"\'\\(macroName)\' applies to a subclass of NSObject: \\(delegate) is an NSObject"', '"\'\\(macroName)\' applies to a subclass of NSObject: an NSObject"'),
+    # The refusals name an application delegate whatever the listener's delegate.
+    Mutant("notaclassdelegate", D, '"\'\\(macroName)\' applies to a final class: \\(delegate) is an NSObject"', '"\'\\(macroName)\' applies to a final class: an application delegate is an NSObject"'),
+    Mutant("noinitializermessage", D, '"\'\\(macroName)\' needs the class to have an \'init()\': each listener is created with it"', '"\'\\(macroName)\' needs the class to have an \'init()\'"'),
     # A refusal reported as a warning, which lets the build go on without the record.
     Mutant("severity", D, ".error", ".warning"),
     # The record macro writes nothing.
@@ -103,8 +112,8 @@ MUTANTS = [
     Mutant("internalmodifier", A, 'delegate.isPublic ? "public " : ""', '"public "'),
     Mutant("openisnotpublic", A, "[TokenKind.keyword(.public), .keyword(.open)]", "[TokenKind.keyword(.public)]"),
     # A method that carries the attribute already gets a second, or a declared method gets none.
-    Mutant("secondattribute", A, "!function.hasAttribute(named: forwardingAttribute)", "true"),
-    Mutant("noattribute", A, "ForwardedApplicationDelegateMethod(function, among: forwardedMethods) != nil", "false"),
+    Mutant("secondattribute", A, "!function.hasAttribute(named: forwarded.forwardingAttribute)", "true"),
+    Mutant("noattribute", A, "ForwardedDelegateMethod(function, among: forwarded.methods) != nil", "false"),
     # Methods of another name or other labels are taken for forwarded ones.
     Mutant("anyname", FM, "$0.baseName == function.name.text", "true"),
     Mutant("anylabels", FM, r"$0.parameters.map(\.label) == labels", "true"),
@@ -129,10 +138,10 @@ MUTANTS = [
     Mutant("dropsfetch", FM, '"fetchCompletionHandler"', '"fetchHandler"'),
     Mutant("addscompletionmethods", FM, "reply != .completionHandler", "true"),
     # nth 1 is the background session row's reply.
-    Mutant("completionasnotice", FM, ".completionHandler", "ForwardedApplicationDelegateMethod.Reply.nothing", nth=1),
+    Mutant("completionasnotice", FM, ".completionHandler", "ForwardedDelegateMethod.Reply.nothing", nth=1),
     # A handled event combined as "should continue", or either rule assuming the other's answer
     # for a delegate without the method. nth 1 is open URL's row (0 is the switch's pattern).
-    Mutant("openurlrule", FM, ".handled", "ForwardedApplicationDelegateMethod.Answer.shouldContinue", nth=2),
+    Mutant("openurlrule", FM, ".handled", "ForwardedDelegateMethod.Answer.shouldContinue", nth=2),
     # `String(true)` and `String(false)` keep each mutant's new text apart from the other's old.
     Mutant("handledwithoutmethod", FM, '"false"', "String(true)"),
     Mutant("continuewithoutmethod", FM, '"true"', "String(false)"),
@@ -147,15 +156,15 @@ MUTANTS = [
     Mutant("missingbodyanswer", B, r'["\(raw: answer.withoutMethod)"]', '["true"]'),
     Mutant(
         "appanswernotused", B,
-        "method.forwarding(arguments: names, appAnswer: appAnswer, appBody: appBody)",
-        'method.forwarding(arguments: Array(names), appAnswer: .identifier("true"), appBody: appBody)',
+        "method.forwarding(to: forwarded.listeners, arguments: names, appAnswer: appAnswer, appBody: appBody)",
+        'method.forwarding(to: forwarded.listeners, arguments: Array(names), appAnswer: .identifier("true"), appBody: appBody)',
     ),
     # The body passes the parameters in the wrong order, or the label for the name.
     Mutant("parameterorder", FM, "zip(parameters, arguments)", "zip(parameters, arguments.reversed())"),
     Mutant("labelforname", B, "parameter.secondName ?? parameter.firstName", "parameter.firstName"),
     # A launch method or a completion method runs its body as if it were a notice. (FM's
     # noticeanswers plants the reverse.)
-    Mutant("answerasnotice", B, "method.reply", "ForwardedApplicationDelegateMethod.Reply.nothing"),
+    Mutant("answerasnotice", B, "method.reply", "ForwardedDelegateMethod.Reply.nothing"),
     # A completion method's body dropped, or given its first parameter rather than the handler.
     # (labelforname gives the handler another name than the app's.)
     Mutant("completiondropsbody", B, r"function.body?.statements.map(\.trimmed) ?? []", "[]"),
@@ -167,14 +176,52 @@ MUTANTS = [
     # A notice drops the app's body, doesn't call it, or doesn't call the listeners.
     Mutant("noticedropsbody", B, "!body.statements.isEmpty", "false"),
     Mutant("noticebodynotcalled", B, r'"\(appBody)()"', '"()"'),
-    Mutant("emptynoticenoforwarding", B, r'"\(forwarding)"', '"()"', nth=0),
-    Mutant("noticenoforwarding", B, r'"\(forwarding)"', '"()"', nth=1),
+    Mutant("emptynoticenoforwarding", B, "listenerStatements", "[CodeBlockItemSyntax]()", nth=1),
+    Mutant("noticenoforwarding", B, "listenerStatements", "[CodeBlockItemSyntax]()", nth=2),
+    Mutant("unchangednoforwarding", FM, r'["\(forwarding)"]', "[CodeBlockItemSyntax]()"),
     # An unnamed parameter is accepted, or the attribute applies to any method.
     Mutant("unnamedaccepted", B, "name.tokenKind != .wildcard", "true"),
-    Mutant("anymethod", B, "ForwardedApplicationDelegateMethod(function, among: forwardedMethods)", "ForwardedApplicationDelegateMethod(function, among: forwardedMethods) ?? forwardedMethods.first"),
+    Mutant("anymethod", B, "ForwardedDelegateMethod(function, among: forwarded.methods)", "ForwardedDelegateMethod(function, among: forwarded.methods) ?? forwarded.methods.first"),
     # Refusals say less than they should, or are warnings.
-    Mutant("forwardingnotaclassmessage", AD, "\"'\\(macroName)' applies to a class: the app's delegate is an NSObject\"", "\"'\\(macroName)' applies to a class\""),
+    Mutant("forwardingnotaclassmessage", AD, "\"'\\(macroName)' applies to a class: \\(forwarded.delegate) is an NSObject\"", "\"'\\(macroName)' applies to a class\""),
     Mutant("unnamedmessage", AD, "\"'\\(macroName)' needs the parameter named: the listeners get it too\"", "\"'\\(macroName)' needs the parameter named\""),
-    Mutant("notforwardedmessage", AD, "\"'\\(macroName)' applies to an application delegate method that '@DistributeAppDelegates' forwards\"", "\"'\\(macroName)' applies to a method\""),
+    Mutant("notforwardedmessage", AD, "\"'\\(macroName)' applies to \\(forwarded.method) that '@\\(forwarded.distributingMacro)' forwards\"", "\"'\\(macroName)' applies to a method\""),
     Mutant("forwardingseverity", AD, ".error", ".warning"),
+    # The distributing macro adds no stored members, or the added methods lose their availability
+    # or carry another attribute.
+    Mutant("nostoredmembers", A, "return storedMembers + addedMethods", "return addedMethods", mode="stmt"),
+    Mutant("noavailability", FM, r'[availability].compactMap(\.self)', "[String]()"),
+    Mutant("fixedattribute", FM, r'"@\(attribute)"', '"@ForwardedToApplicationDelegates"'),
+    # Scenes: the listener records another kind or protocol, or names an application delegate.
+    Mutant("scenekind", SM, "LifecycleKind.sceneDelegate", "LifecycleKind.appDelegate", nth=1),
+    Mutant("sceneconformance", SM, '"LifecycleListeners.DistributedSceneDelegate"', '"LifecycleListeners.DistributedApplicationDelegate"'),
+    Mutant("scenedelegatedescription", SM, '"a scene delegate"', '"an application delegate"'),
+    # Scenes: the macros read the application delegate's table.
+    Mutant("scenedistributetable", SA, ".uiKitScene", ".uiKitApplication"),
+    Mutant("sceneforwardtable", SB, ".uiKitScene", ".uiKitApplication"),
+    Mutant("scenetable", FD, "ForwardedDelegateMethod.uiKitScene", "ForwardedDelegateMethod.uiKit"),
+    # Scenes: the forwarding reaches another receiver, the storage is missing, or the attribute
+    # and refusals say the application delegate's words.
+    Mutant("scenelisteners", FD, '"self._sceneDelegateListeners"', '"self"'),
+    Mutant("scenenostorage", FD, '["private var _sceneDelegateListeners: LifecycleListeners.SceneDelegateListeners = LifecycleListeners.SceneDelegateListeners()"]', "[String]()"),
+    Mutant("sceneattribute", FD, '"ForwardedToSceneDelegates"', '"ForwardedToApplicationDelegates"'),
+    Mutant("scenedistributingname", FD, '"DistributeSceneDelegates"', '"DistributeAppDelegates"'),
+    Mutant("scenedelegateword", FD, '"a scene\'s delegate"', '"the app\'s delegate"'),
+    Mutant("scenemethodword", FD, '"a scene delegate method"', '"an application delegate method"'),
+    # Scenes: a method dropped from the table, misspelled, answering, or added on every OS release.
+    Mutant("scenedropsconnect", S, '"willConnectTo"', '"willConnectAt"'),
+    Mutant("scenedropsdisconnect", S, '"sceneDidDisconnect"', '"sceneDidDisconnectX"'),
+    # Scenes: connecting creates no listeners, or disconnecting releases none, or either happens on
+    # the wrong side of the forwarding.
+    Mutant("sceneconnectcreatesnone", S, ".createdBefore", "ForwardedDelegateMethod.ListenerLifetime.unchanged"),
+    Mutant("scenedisconnectreleasesnone", S, ".releasedAfter", "ForwardedDelegateMethod.ListenerLifetime.unchanged"),
+    Mutant("sceneconnectafter", FM, r'["\(raw: listeners).connect()", "\(forwarding)"]', r'["\(forwarding)", "\(raw: listeners).connect()"]'),
+    Mutant("scenereleasebefore", FM, r'["\(forwarding)", "\(raw: listeners).disconnect()"]', r'["\(raw: listeners).disconnect()", "\(forwarding)"]'),
+    Mutant("scenedropsopenurl", S, '"openURLContexts"', '"openURLContext"'),
+    Mutant("scenedropscontinue", S, '"continue"', '"continuing"'),
+    Mutant("scenedropsgeometry", S, '"didUpdateEffectiveGeometry"', '"didUpdateGeometry"'),
+    Mutant("scenegeometryavailability", S, '"@available(iOS 26.0, tvOS 26.0, visionOS 26.0, *)"', "nil"),
+    Mutant("sceneparametertype", S, '"UIKit.UIScene"', '"UIScene"'),
+    Mutant("scenenoticeanswers", S, "Self(baseName: baseName, parameters: [.scene], reply: .nothing, listenerLifetime: listenerLifetime)", "Self(baseName: baseName, parameters: [.scene], reply: .answer(.shouldContinue), listenerLifetime: listenerLifetime)"),
+    Mutant("scenemethodanswers", S, 'Self(baseName: "scene", parameters: [.scene] + parameters, reply: .nothing, listenerLifetime: listenerLifetime)', 'Self(baseName: "scene", parameters: [.scene] + parameters, reply: .answer(.handled), listenerLifetime: listenerLifetime)'),
 ]

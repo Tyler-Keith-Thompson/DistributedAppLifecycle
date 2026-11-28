@@ -136,7 +136,7 @@ struct DistributedAppDelegateDiagnosticTests {
                 init(name: String) {}
             }
             """
-        let expectedMessage: String = "'@DistributedAppDelegate' needs the class to have an 'init()': each listener is created with it, once"
+        let expectedMessage: String = "'@DistributedAppDelegate' needs the class to have an 'init()': each listener is created with it"
         let expectedLine: Int = 2
         let expectedColumn: Int = 13
 
@@ -162,7 +162,7 @@ struct DistributedAppDelegateDiagnosticTests {
                 override init?() {}
             }
             """
-        let expectedMessage: String = "'@DistributedAppDelegate' needs the class to have an 'init()': each listener is created with it, once"
+        let expectedMessage: String = "'@DistributedAppDelegate' needs the class to have an 'init()': each listener is created with it"
         let expectedLine: Int = 2
         let expectedColumn: Int = 13
 
@@ -188,7 +188,7 @@ struct DistributedAppDelegateDiagnosticTests {
                 init() throws {}
             }
             """
-        let expectedMessage: String = "'@DistributedAppDelegate' needs the class to have an 'init()': each listener is created with it, once"
+        let expectedMessage: String = "'@DistributedAppDelegate' needs the class to have an 'init()': each listener is created with it"
         let expectedLine: Int = 2
         let expectedColumn: Int = 13
 
@@ -214,7 +214,7 @@ struct DistributedAppDelegateDiagnosticTests {
                 init(name: String = "analytics") {}
             }
             """
-        let expectedMessage: String = "'@DistributedAppDelegate' needs the class to have an 'init()': each listener is created with it, once"
+        let expectedMessage: String = "'@DistributedAppDelegate' needs the class to have an 'init()': each listener is created with it"
         let expectedLine: Int = 2
         let expectedColumn: Int = 13
 

@@ -5,8 +5,10 @@
 # rather than an expression. Every mutant must be caught; one that survives needs a test, or a note
 # here saying why it is equivalent to the original.
 #
-# The mutants in DistributedApplicationDelegate.swift and the forwarding files sit under `#if canImport(UIKit)`, so only the
-# simulator half of LifecycleListenersTests can catch them.
+# The mutants in DistributedApplicationDelegate.swift, DistributedSceneDelegate.swift,
+# SceneDelegateListeners.swift and the forwarding files sit under `#if canImport(UIKit)`, so only the
+# simulator half of LifecycleListenersTests can catch them, and so does scenesharescached, as only
+# scenes create listeners uncached.
 # Those in AppKitApplicationForwarding.swift and the AppKit half of DistributedApplicationDelegate.swift
 # sit under `#if !canImport(UIKit) && canImport(AppKit)`, so only the Mac half can catch them.
 #
@@ -22,6 +24,8 @@ H = "ApplicationHandledEventForwarding.swift"
 C = "ApplicationCompletionForwarding.swift"
 G = "CompletionGroup.swift"
 K = "AppKitApplicationForwarding.swift"
+SD = "DistributedSceneDelegate.swift"
+SL = "SceneDelegateListeners.swift"
 
 MUTANTS = [
     # macOS: a notice reaches no listener.
@@ -166,4 +170,23 @@ MUTANTS = [
     Mutant("shortcutapphandler", C, "appBody(handlers[0])", "appBody(handlers[handlers.count - 1])", nth=1),
     Mutant("shortcutunimplemented", C, "handler(false)", "handler(true)"),
     Mutant("shortcutimplemented", C, "listener.application?(application, performActionFor: shortcutItem, completionHandler: handler) != nil", "listener.application?(application, performActionFor: shortcutItem, completionHandler: handler) == nil"),
+    # Scenes: every scene shares the cached listeners, which disconnect never releases.
+    Mutant("scenesharescached", F, "createAll()", "listeners", nth=1),
+    # Scenes: the production family reads another kind's records.
+    Mutant("scenekind", SD, "LifecycleKind.sceneDelegate", "LifecycleKind.appDelegate", nth=1),
+    # Scenes: connecting keeps no listeners, or tells none of them.
+    Mutant("sceneconnectkeepsnone", SL, ".connected(family.makeListeners())", ".connected([])"),
+    Mutant("sceneconnectforwardsnone", SL, "for listener in listeners { listener.scene?(scene, willConnectTo: session, options: connectionOptions) }", "_ = connectionOptions", mode="stmt"),
+    # Scenes: disconnecting keeps the listeners, or tells none of them.
+    Mutant("scenedisconnectkeeps", SL, "connection = .disconnected", "_ = connection", mode="stmt"),
+    Mutant("scenedisconnectforwardsnone", SL, "for listener in listeners { listener.sceneDidDisconnect?(scene) }", "_ = scene", mode="stmt"),
+    # Scenes: an event reaches no listener.
+    Mutant("scenedropsdidbecomeactive", SL, "for listener in listeners { listener.sceneDidBecomeActive?(scene) }", "_ = scene", mode="stmt"),
+    Mutant("scenedropswillresignactive", SL, "for listener in listeners { listener.sceneWillResignActive?(scene) }", "_ = scene", mode="stmt"),
+    Mutant("scenedropswillenterforeground", SL, "for listener in listeners { listener.sceneWillEnterForeground?(scene) }", "_ = scene", mode="stmt"),
+    Mutant("scenedropsdidenterbackground", SL, "for listener in listeners { listener.sceneDidEnterBackground?(scene) }", "_ = scene", mode="stmt"),
+    Mutant("scenedropsopenurl", SL, "for listener in listeners { listener.scene?(scene, openURLContexts: urlContexts) }", "_ = urlContexts", mode="stmt"),
+    Mutant("scenedropswillcontinue", SL, "for listener in listeners { listener.scene?(scene, willContinueUserActivityWithType: userActivityType) }", "_ = userActivityType", mode="stmt"),
+    Mutant("scenedropscontinue", SL, "for listener in listeners { listener.scene?(scene, continue: userActivity) }", "_ = userActivity", mode="stmt"),
+    Mutant("scenedropsgeometry", SL, "(listener as? any UIWindowSceneDelegate)?.windowScene?(windowScene, didUpdateEffectiveGeometry: previousEffectiveGeometry)", "_ = listener", mode="stmt"),
 ]

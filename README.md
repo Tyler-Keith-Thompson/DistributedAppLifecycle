@@ -77,7 +77,7 @@ print(LifecycleKind.appDelegate == 0x6461_7064)  // true
 | Module | Holds |
 |---|---|
 | `LifecycleKinds` | `LifecycleKind`: the LinkerSets kind of each delegate family's listener records |
-| `LifecycleListeners` | `ListenerFamily`: the listeners recorded under one kind, each created once for the life of the process; `DistributedApplicationDelegate`, the protocol app delegate listeners conform to; `@DistributedAppDelegate`, the macro that makes a class one; `@DistributeAppDelegates`, the macro that makes the app's delegate forward its events to them |
+| `LifecycleListeners` | `ListenerFamily`: the listeners recorded under one kind, each created once for the life of the process; `DistributedApplicationDelegate`, the protocol app delegate listeners conform to; `@DistributedAppDelegate`, the macro that makes a class one; `@DistributeAppDelegates`, the macro that makes the app's delegate forward its events to them; `DistributedSceneDelegate`, `@DistributedSceneDelegate` and `@DistributeSceneDelegates`, the same for scene delegates, with `SceneDelegateListeners` holding each scene's own listeners from connect to disconnect |
 
 ## Development
 

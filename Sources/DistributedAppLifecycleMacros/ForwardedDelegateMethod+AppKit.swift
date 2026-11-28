@@ -1,4 +1,4 @@
-extension ForwardedApplicationDelegateMethod {
+extension ForwardedDelegateMethod {
     /// Every method the macro forwards for AppKit's `NSApplicationDelegate`.
     static let appKit: [Self] = [
         .appKitNotice("applicationWillFinishLaunching"),

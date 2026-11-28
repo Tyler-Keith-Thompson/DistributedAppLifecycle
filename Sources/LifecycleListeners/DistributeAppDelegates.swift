@@ -51,6 +51,7 @@
 ///
 /// In an app that uses scenes, UIKit sends the state changes, URLs and user activities to the
 /// scene delegate rather than the app's, so the app delegate's methods for them aren't called.
+/// Mark the scene delegate with ``DistributeSceneDelegates()`` to forward them.
 ///
 /// Declare the forwarded methods in the class's body, not in an extension: the macro sees only
 /// the body, and adds each method it doesn't find there, so one in an extension is declared twice.
