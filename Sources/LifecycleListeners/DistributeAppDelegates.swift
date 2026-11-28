@@ -27,13 +27,19 @@
 /// - The state changes `applicationDidBecomeActive(_:)`, `applicationWillResignActive(_:)`,
 ///   `applicationDidEnterBackground(_:)`, `applicationWillEnterForeground(_:)` and
 ///   `applicationWillTerminate(_:)`.
+/// - `application(_:open:options:)`, `application(_:willContinueUserActivityWithType:)` and
+///   `application(_:continue:restorationHandler:)`, whose answer says the event was handled. The
+///   answer is `true` if the delegate's or any listener's answer is; a listener that doesn't
+///   implement the method counts as `false`, and so does the delegate when it doesn't. A listener
+///   that handles the event never keeps another from getting it, and each listener gets the same
+///   restoration handler.
 /// - The system notices `applicationDidReceiveMemoryWarning(_:)`,
 ///   `applicationSignificantTimeChange(_:)`, `applicationProtectedDataWillBecomeUnavailable(_:)`,
 ///   `applicationProtectedDataDidBecomeAvailable(_:)` and
 ///   `application(_:didDiscardSceneSessions:)`.
 ///
-/// In an app that uses scenes, UIKit sends the state changes to the scene delegate rather than
-/// the app's, so the app delegate's state change methods aren't called.
+/// In an app that uses scenes, UIKit sends the state changes, URLs and user activities to the
+/// scene delegate rather than the app's, so the app delegate's methods for them aren't called.
 ///
 /// Declare the forwarded methods in the class's body, not in an extension: the macro sees only
 /// the body, and adds each method it doesn't find there, so one in an extension is declared twice.
@@ -53,7 +59,10 @@
     named(applicationSignificantTimeChange(_:)),
     named(applicationProtectedDataWillBecomeUnavailable(_:)),
     named(applicationProtectedDataDidBecomeAvailable(_:)),
-    named(application(_:didDiscardSceneSessions:))
+    named(application(_:didDiscardSceneSessions:)),
+    named(application(_:open:options:)),
+    named(application(_:willContinueUserActivityWithType:)),
+    named(application(_:continue:restorationHandler:))
 )
 @attached(memberAttribute)
 public macro DistributeAppDelegates() = #externalMacro(module: "DistributedAppLifecycleMacros", type: "DistributeAppDelegatesMacro")

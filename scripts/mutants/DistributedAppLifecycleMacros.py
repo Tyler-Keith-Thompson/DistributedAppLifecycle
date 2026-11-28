@@ -98,16 +98,26 @@ MUTANTS = [
     Mutant("didfinishlabel", FM, '.launch("didFinishLaunchingWithOptions")', '.launch("willFinishLaunchingWithOptions")'),
     Mutant("discardlabel", FM, '"didDiscardSceneSessions"', '"didDiscardSceneSession"'),
     # The launch methods don't answer, or the notices do.
-    Mutant("launchanswers", FM, "Self(baseName: \"application\", parameters: [.application, launchOptions], answers: true)", "Self(baseName: \"application\", parameters: [.application, launchOptions], answers: false)"),
-    Mutant("noticeanswers", FM, "Self(baseName: baseName, parameters: [.application], answers: false)", "Self(baseName: baseName, parameters: [.application], answers: true)"),
+    Mutant(
+        "launchanswers", FM,
+        '.application([Parameter(label: label, name: "launchOptions", type: "[UIKit.UIApplication.LaunchOptionsKey: Any]?")], answer: .shouldContinue)',
+        '.application([Parameter(label: label, name: "launchOptions", type: "[UIKit.UIApplication.LaunchOptionsKey: Any]?")], answer: nil)',
+    ),
+    Mutant("noticeanswers", FM, "Self(baseName: baseName, parameters: [.application], answer: nil)", "Self(baseName: baseName, parameters: [.application], answer: .shouldContinue)"),
+    # A handled event combined as "should continue", or either rule assuming the other's answer
+    # for a delegate without the method. nth 1 is open URL's row (0 is the switch's pattern).
+    Mutant("openurlrule", FM, ".handled", "ForwardedApplicationDelegateMethod.Answer.shouldContinue", nth=1),
+    # `String(true)` and `String(false)` keep each mutant's new text apart from the other's old.
+    Mutant("handledwithoutmethod", FM, '"false"', "String(true)"),
+    Mutant("continuewithoutmethod", FM, '"true"', "String(false)"),
     # The added method loses its return type, or the call loses the app's answer or its labels.
-    Mutant("synthesizedreturn", FM, 'answers ? " -> Bool" : ""', '""'),
-    Mutant("forwardingappanswer", FM, r'answers ? ["appAnswer: \(appAnswer.text)"] : []', "[]"),
+    Mutant("synthesizedreturn", FM, 'answer == nil ? "" : " -> Bool"', '""'),
+    Mutant("forwardingappanswer", FM, r'answer == nil ? [] : ["appAnswer: \(appAnswer.text)"]', "[]"),
     Mutant("forwardinglabels", FM, 'parameter.label == "_"', "true"),
     # The body drops the app's own body, answers false for a method with none, or ignores the
     # app's answer. `[]` and `Array(names)` keep each mutant's text apart from the others'.
-    Mutant("dropsappbody", B, r'function.body?.statements.map(\.trimmed) ?? ["true"]', "[]"),
-    Mutant("missingbodyfalse", B, '["true"]', '["false"]'),
+    Mutant("dropsappbody", B, r'function.body?.statements.map(\.trimmed) ?? ["\(raw: answer.withoutMethod)"]', "[]"),
+    Mutant("missingbodyanswer", B, r'["\(raw: answer.withoutMethod)"]', '["true"]'),
     Mutant(
         "appanswernotused", B,
         "method.forwarding(arguments: names, appAnswer: appAnswer)",
@@ -117,8 +127,8 @@ MUTANTS = [
     Mutant("parameterorder", FM, "zip(parameters, arguments)", "zip(parameters, arguments.reversed())"),
     Mutant("labelforname", B, "parameter.secondName ?? parameter.firstName", "parameter.firstName"),
     # A notice runs its body as if it answered, or a launch method as if it didn't.
-    Mutant("noticeasanswer", B, "method.answers", "true"),
-    Mutant("answerasnotice", B, "method.answers", "false"),
+    Mutant("answerasnotice", B, "method.answer", "nil"),
+    Mutant("noticeasanswer", B, "method.answer", "Optional(method.answer ?? .shouldContinue)"),
     # A notice drops the app's body, doesn't call it, or doesn't call the listeners.
     Mutant("noticedropsbody", B, "!body.statements.isEmpty", "false"),
     Mutant("noticebodynotcalled", B, r'"\(appBody)()"', '"()"'),

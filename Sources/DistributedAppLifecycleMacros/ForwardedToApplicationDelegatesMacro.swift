@@ -30,7 +30,7 @@ public enum ForwardedToApplicationDelegatesMacro: BodyMacro {
         let appBody = context.makeUniqueName("appBody")
         let appAnswer = context.makeUniqueName("appAnswer")
         let forwarding = method.forwarding(arguments: names, appAnswer: appAnswer)
-        guard method.answers else {
+        guard let answer = method.answer else {
             // A method with no body, as `@DistributeAppDelegates` adds them, or an empty one, does
             // nothing of its own, so only the listeners are called.
             guard let body = function.body, !body.statements.isEmpty else { return ["\(forwarding)"] }
@@ -47,8 +47,8 @@ public enum ForwardedToApplicationDelegatesMacro: BodyMacro {
                 "\(forwarding)",
             ]
         }
-        // A method with no body that answers answers `true`.
-        let statements = CodeBlockItemListSyntax(function.body?.statements.map(\.trimmed) ?? ["true"]).formatted()
+        // A method with no body answers as the system assumes for a delegate without it.
+        let statements = CodeBlockItemListSyntax(function.body?.statements.map(\.trimmed) ?? ["\(raw: answer.withoutMethod)"]).formatted()
         return [
             """
             func \(appBody)() -> Bool {

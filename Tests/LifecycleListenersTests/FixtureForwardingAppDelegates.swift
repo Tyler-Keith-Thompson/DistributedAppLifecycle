@@ -13,6 +13,7 @@ enum LifecycleLog {
     static var events: [String] = []
 }
 
+// Handles none of the handled events, so a delegate's answer for them is its own.
 @MainActor
 @DistributedAppDelegate
 final class LoggingLifecycleListener: NSObject, UIApplicationDelegate {
@@ -64,6 +65,21 @@ final class LoggingLifecycleListener: NSObject, UIApplicationDelegate {
 
     func application(_ application: UIApplication, didDiscardSceneSessions sceneSessions: Set<UISceneSession>) {
         LifecycleLog.events.append("listener: didDiscardSceneSessions")
+    }
+
+    func application(_ app: UIApplication, open url: URL, options: [UIApplication.OpenURLOptionsKey: Any] = [:]) -> Bool {
+        LifecycleLog.events.append("listener: openURL")
+        return false
+    }
+
+    func application(_ application: UIApplication, willContinueUserActivityWithType userActivityType: String) -> Bool {
+        LifecycleLog.events.append("listener: willContinueUserActivity")
+        return false
+    }
+
+    func application(_ application: UIApplication, continue userActivity: NSUserActivity, restorationHandler: @escaping ([any UIUserActivityRestoring]?) -> Void) -> Bool {
+        LifecycleLog.events.append("listener: continueUserActivity")
+        return false
     }
 }
 
@@ -124,6 +140,27 @@ final class NoticingFixtureAppDelegate: NSObject, UIApplicationDelegate {
 
     func application(_ application: UIApplication, didDiscardSceneSessions sceneSessions: Set<UISceneSession>) {
         LifecycleLog.events.append("app: didDiscardSceneSessions")
+    }
+}
+
+/// An app delegate that declares every handled event, each logging its name and answering `answer`.
+@DistributeAppDelegates
+final class HandlingFixtureAppDelegate: NSObject, UIApplicationDelegate {
+    var answer = true
+
+    func application(_ app: UIApplication, open url: URL, options: [UIApplication.OpenURLOptionsKey: Any] = [:]) -> Bool {
+        LifecycleLog.events.append("app: openURL")
+        return answer
+    }
+
+    func application(_ application: UIApplication, willContinueUserActivityWithType userActivityType: String) -> Bool {
+        LifecycleLog.events.append("app: willContinueUserActivity")
+        return answer
+    }
+
+    func application(_ application: UIApplication, continue userActivity: NSUserActivity, restorationHandler: @escaping ([any UIUserActivityRestoring]?) -> Void) -> Bool {
+        LifecycleLog.events.append("app: continueUserActivity")
+        return answer
     }
 }
 

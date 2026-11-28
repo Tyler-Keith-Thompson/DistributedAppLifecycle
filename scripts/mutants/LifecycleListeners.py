@@ -16,6 +16,7 @@ F = "ListenerFamily.swift"
 D = "DistributedApplicationDelegate.swift"
 L = "ApplicationLaunchForwarding.swift"
 N = "ApplicationStateForwarding.swift"
+H = "ApplicationHandledEventForwarding.swift"
 
 MUTANTS = [
     # Every read creates the listeners again.
@@ -80,4 +81,28 @@ MUTANTS = [
     # A notice sent to the listeners as another.
     Mutant("activeasresign", N, "listener.applicationDidBecomeActive?(application)", "listener.applicationWillResignActive?(application)"),
     Mutant("backgroundasforeground", N, "listener.applicationDidEnterBackground?(application)", "listener.applicationWillEnterForeground?(application)"),
+    # openurl: the remaining listeners skipped once one handles it (`== true` keeps the call's text
+    # apart from the unimplemented mutant's), an unimplemented one counted as handling it, the
+    # listeners' or the app's answer ignored, or "should continue" instead of "handled".
+    Mutant("openurlshortcircuits", H, "listeners.map { $0.application?(application, open: url, options: options) ?? false }", "[listeners.contains { $0.application?(application, open: url, options: options) == true }]"),
+    Mutant("openurlunimplemented", H, "$0.application?(application, open: url, options: options) ?? false", "$0.application?(application, open: url, options: options) ?? true"),
+    Mutant("openurlignoreslisteners", H, "listenerAnswers.contains(true) || appAnswer", "appAnswer", nth=0),
+    Mutant("openurlignoresapp", H, "listenerAnswers.contains(true) || appAnswer", "listenerAnswers.contains(true)", nth=0),
+    Mutant("openurlall", H, "listenerAnswers.contains(true) || appAnswer", "listenerAnswers.allSatisfy { $0 } && appAnswer", nth=0),
+    # willcontinue: the remaining listeners skipped once one handles it (`== true` keeps the call's text
+    # apart from the unimplemented mutant's), an unimplemented one counted as handling it, the
+    # listeners' or the app's answer ignored, or "should continue" instead of "handled".
+    Mutant("willcontinueshortcircuits", H, "listeners.map { $0.application?(application, willContinueUserActivityWithType: userActivityType) ?? false }", "[listeners.contains { $0.application?(application, willContinueUserActivityWithType: userActivityType) == true }]"),
+    Mutant("willcontinueunimplemented", H, "$0.application?(application, willContinueUserActivityWithType: userActivityType) ?? false", "$0.application?(application, willContinueUserActivityWithType: userActivityType) ?? true"),
+    Mutant("willcontinueignoreslisteners", H, "listenerAnswers.contains(true) || appAnswer", "appAnswer", nth=1),
+    Mutant("willcontinueignoresapp", H, "listenerAnswers.contains(true) || appAnswer", "listenerAnswers.contains(true)", nth=1),
+    Mutant("willcontinueall", H, "listenerAnswers.contains(true) || appAnswer", "listenerAnswers.allSatisfy { $0 } && appAnswer", nth=1),
+    # continue: the remaining listeners skipped once one handles it (`== true` keeps the call's text
+    # apart from the unimplemented mutant's), an unimplemented one counted as handling it, the
+    # listeners' or the app's answer ignored, or "should continue" instead of "handled".
+    Mutant("continueshortcircuits", H, "listeners.map { $0.application?(application, continue: userActivity, restorationHandler: restorationHandler) ?? false }", "[listeners.contains { $0.application?(application, continue: userActivity, restorationHandler: restorationHandler) == true }]"),
+    Mutant("continueunimplemented", H, "$0.application?(application, continue: userActivity, restorationHandler: restorationHandler) ?? false", "$0.application?(application, continue: userActivity, restorationHandler: restorationHandler) ?? true"),
+    Mutant("continueignoreslisteners", H, "listenerAnswers.contains(true) || appAnswer", "appAnswer", nth=2),
+    Mutant("continueignoresapp", H, "listenerAnswers.contains(true) || appAnswer", "listenerAnswers.contains(true)", nth=2),
+    Mutant("continueall", H, "listenerAnswers.contains(true) || appAnswer", "listenerAnswers.allSatisfy { $0 } && appAnswer", nth=2),
 ]

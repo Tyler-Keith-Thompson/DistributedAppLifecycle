@@ -20,6 +20,10 @@ print(LifecycleKind.appDelegate == 0x6461_7064)  // true
 
 ## Topics
 
+### Forwarding
+
+- <doc:ForwardedMethods>
+
 ### Modules
 
 - ``/LifecycleKinds``

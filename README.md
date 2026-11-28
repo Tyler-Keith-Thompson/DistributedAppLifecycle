@@ -29,10 +29,11 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
 ```
 
 So far `@DistributeAppDelegates` forwards the `UIApplicationDelegate` launch methods, state
-changes (active, background, foreground, terminate) and system notices (memory warnings,
-significant time changes, protected data, discarded scene sessions). The app's own method runs
-first, then every listener's, and the app keeps launching only if all of them answer `true`. URLs,
-user activities, notifications, background work and the scene delegate aren't forwarded yet.
+changes, system notices, URLs and user activities. The app's own method runs first, then every
+listener's. The app keeps launching only if all of them answer `true`, and a URL or user activity
+counts as handled if any of them handled it. Notifications, background work and the scene delegate
+aren't forwarded yet. The [forwarded methods](https://tyler-keith-thompson.github.io/DistributedAppLifecycle/documentation/distributedapplifecycle/forwardedmethods)
+article lists each method and how its answers combine.
 
 [Documentation](https://tyler-keith-thompson.github.io/DistributedAppLifecycle/documentation/)
 

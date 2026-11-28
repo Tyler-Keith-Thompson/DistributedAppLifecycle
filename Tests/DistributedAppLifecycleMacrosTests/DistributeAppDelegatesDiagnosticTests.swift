@@ -122,6 +122,27 @@ struct DistributeAppDelegatesDiagnosticTests {
                 func application(_ application: UIKit.UIApplication, didDiscardSceneSessions sceneSessions: Set<UIKit.UISceneSession>) {
                     LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.application(application, didDiscardSceneSessions: sceneSessions)
                 }
+                func application(_ application: UIKit.UIApplication, open url: Foundation.URL, options: [UIKit.UIApplication.OpenURLOptionsKey: Any]) -> Bool {
+                    func __macro_local_7appBodyfMu10_() -> Bool {
+                        false
+                    }
+                    let __macro_local_9appAnswerfMu10_ = __macro_local_7appBodyfMu10_()
+                    return LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.application(application, open: url, options: options, appAnswer: __macro_local_9appAnswerfMu10_)
+                }
+                func application(_ application: UIKit.UIApplication, willContinueUserActivityWithType userActivityType: String) -> Bool {
+                    func __macro_local_7appBodyfMu11_() -> Bool {
+                        false
+                    }
+                    let __macro_local_9appAnswerfMu11_ = __macro_local_7appBodyfMu11_()
+                    return LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.application(application, willContinueUserActivityWithType: userActivityType, appAnswer: __macro_local_9appAnswerfMu11_)
+                }
+                func application(_ application: UIKit.UIApplication, continue userActivity: Foundation.NSUserActivity, restorationHandler: @escaping ([any UIKit.UIUserActivityRestoring]?) -> Void) -> Bool {
+                    func __macro_local_7appBodyfMu12_() -> Bool {
+                        false
+                    }
+                    let __macro_local_9appAnswerfMu12_ = __macro_local_7appBodyfMu12_()
+                    return LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.application(application, continue: userActivity, restorationHandler: restorationHandler, appAnswer: __macro_local_9appAnswerfMu12_)
+                }
             }
             """
         let expectedMessage: String = "'@ForwardedToApplicationDelegates' needs the parameter named: the listeners get it too"
@@ -173,12 +194,12 @@ struct DistributeAppDelegatesDiagnosticTests {
     func otherMethodRefused() {
         let source = """
             @ForwardedToApplicationDelegates
-            func application(_ application: UIApplication, open url: URL, options: [UIApplication.OpenURLOptionsKey: Any]) -> Bool {
+            func application(_ application: UIApplication, shouldAllowExtensionPointIdentifier extensionPointIdentifier: UIApplication.ExtensionPointIdentifier) -> Bool {
                 true
             }
             """
         let expected = """
-            func application(_ application: UIApplication, open url: URL, options: [UIApplication.OpenURLOptionsKey: Any]) -> Bool {
+            func application(_ application: UIApplication, shouldAllowExtensionPointIdentifier extensionPointIdentifier: UIApplication.ExtensionPointIdentifier) -> Bool {
                 true
             }
             """
