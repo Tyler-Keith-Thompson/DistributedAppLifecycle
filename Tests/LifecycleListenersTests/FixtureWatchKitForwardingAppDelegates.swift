@@ -1,7 +1,9 @@
 // App delegates marked @DistributeAppDelegates, and listeners marked @DistributedAppDelegate that
 // they reach, on watchOS. Both macros use the production kind, LifecycleKind.watchAppDelegate, as
 // they take none, so these fixtures can't have one of their own: the logging listener writes what
-// it sees to `LifecycleLog`, and tests read the log rather than the whole family.
+// it sees to `LifecycleLog`, and tests read the log rather than the whole family. None of these
+// listeners conforms to DistributedBackgroundTaskHandler: one under the production kind would hold
+// every watch test's tasks open, and a test awaiting their completion would wait out its time limit.
 
 #if os(watchOS)
 import LifecycleListeners
@@ -101,6 +103,19 @@ final class DeclaringWatchKitAppDelegate: NSObject, WKApplicationDelegate {
 /// An app delegate that declares no forwarded method.
 @DistributeAppDelegates
 final class EmptyWatchKitAppDelegate: NSObject, WKApplicationDelegate {}
+
+/// An app delegate that declares `handle(_:)` and holds each task open until the test opens its
+/// gate on it.
+@DistributeAppDelegates
+final class HoldingWatchKitAppDelegate: NSObject, WKApplicationDelegate, DistributedBackgroundTaskHandler {
+    func handle(_ backgroundTasks: Set<WKRefreshBackgroundTask>) {
+        backgroundTasks.record(handledBy: "app")
+    }
+
+    func handleBackgroundTasks(_ backgroundTasks: Set<WKRefreshBackgroundTask>) async {
+        await backgroundTasks.hold(as: "app holding")
+    }
+}
 
 /// An app delegate that declares `handle(_:)` for a user activity alone, which isn't forwarded.
 @DistributeAppDelegates

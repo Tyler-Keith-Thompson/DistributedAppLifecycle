@@ -124,6 +124,8 @@ listeners as the scene connects and releases them once it has disconnected.
 - On watchOS, take out the delegate's own calls that complete background tasks in `handle(_:)`.
   The forwarding completes each task once every listener has handled it, and a task completed
   twice is reported to WatchKit twice. URL-session and Watch Connectivity tasks are the exception:
-  whoever owns the session completes them once the session's events have arrived.
+  whoever owns the session completes them once the session's events have arrived. A delegate whose
+  work outlasts `handle(_:)` conforms to `DistributedBackgroundTaskHandler` and does it in
+  `handleBackgroundTasks(_:)`, which holds the tasks open until it returns.
 - On macOS, declare `application(_:open:)` to have it forwarded. Adding it would change how AppKit
   opens files and URLs, so the macro doesn't.

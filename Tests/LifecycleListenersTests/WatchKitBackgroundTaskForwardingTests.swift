@@ -13,12 +13,13 @@ struct WatchKitBackgroundTaskForwardingTests {
     @Test("A background task is completed exactly once with two listeners, after both have handled it")
     func taskIsCompletedOnceAfterBothListeners() {
         let sut = ListenerFamily<any DistributedApplicationDelegate>(applicationDelegatesOf: LinkerSetKind(rawValue: 0x6474_776E))  // "dtwn"
+        let appDelegate = NSObject()
         let task = RecordedApplicationRefreshTask()
         let expectedCompletion = TaskCompletion.withSnapshot(false)
         let expectedHandlers: Set = ["first", "second"]
         let expectedCount = 1
 
-        sut.handle([task])
+        sut.handle([task], from: appDelegate)
 
         let actual = task.record.completions
         #expect(actual.count == expectedCount)
@@ -30,13 +31,14 @@ struct WatchKitBackgroundTaskForwardingTests {
     @Test("Every task of a set is completed exactly once, each in the way its kind needs")
     func everyTaskIsCompletedOnce() {
         let sut = ListenerFamily<any DistributedApplicationDelegate>(applicationDelegatesOf: LinkerSetKind(rawValue: 0x6474_776E))  // "dtwn"
+        let appDelegate = NSObject()
         let refresh = RecordedApplicationRefreshTask()
         let otherRefresh = RecordedApplicationRefreshTask()
         let snapshot = RecordedSnapshotRefreshTask()
         let expectedRefresh = [TaskCompletion.withSnapshot(false)]
         let expectedSnapshot = [TaskCompletion.snapshot(restoredDefaultState: true, estimatedSnapshotExpiration: .distantFuture, hasUserInfo: false)]
 
-        sut.handle([refresh, otherRefresh, snapshot])
+        sut.handle([refresh, otherRefresh, snapshot], from: appDelegate)
 
         #expect(refresh.record.completions.map(\.completion) == expectedRefresh)
         #expect(otherRefresh.record.completions.map(\.completion) == expectedRefresh)
@@ -46,10 +48,11 @@ struct WatchKitBackgroundTaskForwardingTests {
     @Test("A snapshot task is completed as restored to its default state, with a snapshot that never expires and no user info")
     func snapshotTaskGetsSnapshotCompletion() {
         let sut = ListenerFamily<any DistributedApplicationDelegate>(applicationDelegatesOf: LinkerSetKind(rawValue: 0x6474_776E))  // "dtwn"
+        let appDelegate = NSObject()
         let task = RecordedSnapshotRefreshTask()
         let expected = [TaskCompletion.snapshot(restoredDefaultState: true, estimatedSnapshotExpiration: .distantFuture, hasUserInfo: false)]
 
-        sut.handle([task])
+        sut.handle([task], from: appDelegate)
 
         let actual = task.record.completions.map(\.completion)
         #expect(actual == expected)
@@ -58,12 +61,13 @@ struct WatchKitBackgroundTaskForwardingTests {
     @Test("Both listeners get the whole set once")
     func bothListenersGetTheSet() {
         let sut = ListenerFamily<any DistributedApplicationDelegate>(applicationDelegatesOf: LinkerSetKind(rawValue: 0x6474_776E))  // "dtwn"
+        let appDelegate = NSObject()
         let tasks: Set<WKRefreshBackgroundTask> = [RecordedApplicationRefreshTask(), RecordedSnapshotRefreshTask()]
         let firstBefore = FirstWatchKitNoticeListener.handledTaskSets.count
         let secondBefore = SecondWatchKitNoticeListener.handledTaskSets.count
         let expected = [tasks]
 
-        sut.handle(tasks)
+        sut.handle(tasks, from: appDelegate)
 
         #expect(Array(FirstWatchKitNoticeListener.handledTaskSets.dropFirst(firstBefore)) == expected)
         #expect(Array(SecondWatchKitNoticeListener.handledTaskSets.dropFirst(secondBefore)) == expected)
@@ -72,12 +76,13 @@ struct WatchKitBackgroundTaskForwardingTests {
     @Test("An empty set reaches both listeners and completes nothing")
     func emptySet() {
         let sut = ListenerFamily<any DistributedApplicationDelegate>(applicationDelegatesOf: LinkerSetKind(rawValue: 0x6474_776E))  // "dtwn"
+        let appDelegate = NSObject()
         let tasks: Set<WKRefreshBackgroundTask> = []
         let firstBefore = FirstWatchKitNoticeListener.handledTaskSets.count
         let secondBefore = SecondWatchKitNoticeListener.handledTaskSets.count
         let expected = [tasks]
 
-        sut.handle(tasks)
+        sut.handle(tasks, from: appDelegate)
 
         #expect(Array(FirstWatchKitNoticeListener.handledTaskSets.dropFirst(firstBefore)) == expected)
         #expect(Array(SecondWatchKitNoticeListener.handledTaskSets.dropFirst(secondBefore)) == expected)
@@ -86,10 +91,11 @@ struct WatchKitBackgroundTaskForwardingTests {
     @Test("Tasks are completed once when no listener implements handle(_:)")
     func unimplementedHandle() {
         let sut = ListenerFamily<any DistributedApplicationDelegate>(applicationDelegatesOf: LinkerSetKind(rawValue: 0x6474_7764))  // "dtwd"
+        let appDelegate = NSObject()
         let task = RecordedApplicationRefreshTask()
         let expected = [CompletedTask(completion: .withSnapshot(false), handlers: [])]
 
-        sut.handle([task])
+        sut.handle([task], from: appDelegate)
 
         let actual = task.record.completions
         #expect(actual == expected)
@@ -98,10 +104,11 @@ struct WatchKitBackgroundTaskForwardingTests {
     @Test("A URL-session task isn't completed by the forwarding, as it stays open for its session's events")
     func urlSessionTaskIsLeftOpen() {
         let sut = ListenerFamily<any DistributedApplicationDelegate>(applicationDelegatesOf: LinkerSetKind(rawValue: 0x6474_776E))  // "dtwn"
+        let appDelegate = NSObject()
         let task = RecordedURLSessionRefreshTask()
         let expectedHandlers: Set = ["first", "second"]
 
-        sut.handle([task])
+        sut.handle([task], from: appDelegate)
 
         #expect(task.record.completions.isEmpty)
         #expect(Set(task.record.handlers) == expectedHandlers)
@@ -110,10 +117,11 @@ struct WatchKitBackgroundTaskForwardingTests {
     @Test("A Watch Connectivity task isn't completed by the forwarding, as it stays open for its session's events")
     func watchConnectivityTaskIsLeftOpen() {
         let sut = ListenerFamily<any DistributedApplicationDelegate>(applicationDelegatesOf: LinkerSetKind(rawValue: 0x6474_776E))  // "dtwn"
+        let appDelegate = NSObject()
         let task = RecordedWatchConnectivityRefreshTask()
         let expectedHandlers: Set = ["first", "second"]
 
-        sut.handle([task])
+        sut.handle([task], from: appDelegate)
 
         #expect(task.record.completions.isEmpty)
         #expect(Set(task.record.handlers) == expectedHandlers)
@@ -122,6 +130,7 @@ struct WatchKitBackgroundTaskForwardingTests {
     @Test("A set mixing session tasks with others completes each of the others once and leaves the session tasks open")
     func mixedSetCompletesTheOthersOnce() {
         let sut = ListenerFamily<any DistributedApplicationDelegate>(applicationDelegatesOf: LinkerSetKind(rawValue: 0x6474_776E))  // "dtwn"
+        let appDelegate = NSObject()
         let refresh = RecordedApplicationRefreshTask()
         let snapshot = RecordedSnapshotRefreshTask()
         let urlSession = RecordedURLSessionRefreshTask()
@@ -130,7 +139,7 @@ struct WatchKitBackgroundTaskForwardingTests {
         let expectedSnapshot = [TaskCompletion.snapshot(restoredDefaultState: true, estimatedSnapshotExpiration: .distantFuture, hasUserInfo: false)]
         let expectedHandlerCount = 2
 
-        sut.handle([refresh, snapshot, urlSession, connectivity])
+        sut.handle([refresh, snapshot, urlSession, connectivity], from: appDelegate)
 
         #expect(refresh.record.completions.map(\.completion) == expectedRefresh)
         #expect(refresh.record.completions.first?.handlers.count == expectedHandlerCount)
@@ -143,12 +152,13 @@ struct WatchKitBackgroundTaskForwardingTests {
     @Test("A session task is completed once, by the listener that owns the session, and the others once by the forwarding")
     func sessionOwnerCompletesItsTasks() {
         let sut = ListenerFamily<any DistributedApplicationDelegate>(applicationDelegatesOf: LinkerSetKind(rawValue: 0x6474_7775))  // "dtwu"
+        let appDelegate = NSObject()
         let refresh = RecordedApplicationRefreshTask()
         let urlSession = RecordedURLSessionRefreshTask()
         let connectivity = RecordedWatchConnectivityRefreshTask()
         let expected = [CompletedTask(completion: .withSnapshot(false), handlers: ["session owner"])]
 
-        sut.handle([refresh, urlSession, connectivity])
+        sut.handle([refresh, urlSession, connectivity], from: appDelegate)
 
         #expect(refresh.record.completions == expected)
         #expect(urlSession.record.completions == expected)
@@ -158,10 +168,11 @@ struct WatchKitBackgroundTaskForwardingTests {
     @Test("Tasks are completed once by a family with no listeners")
     func noListeners() {
         let sut = ListenerFamily<any DistributedApplicationDelegate>(applicationDelegatesOf: LinkerSetKind(rawValue: 0x6474_7765))  // "dtwe": no records
+        let appDelegate = NSObject()
         let task = RecordedApplicationRefreshTask()
         let expected = [CompletedTask(completion: .withSnapshot(false), handlers: [])]
 
-        sut.handle([task])
+        sut.handle([task], from: appDelegate)
 
         let actual = task.record.completions
         #expect(actual == expected)

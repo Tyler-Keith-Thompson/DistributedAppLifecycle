@@ -154,12 +154,20 @@ On watchOS, `@DistributeAppDelegates` forwards these `WKApplicationDelegate` met
 None of them answers, so the macro adds each one the delegate doesn't declare.
 
 `handle(_:)` gives the delegate's body and then every listener the same set of background tasks.
-Once all of them have returned, the forwarding completes each task once: a
-`WKSnapshotRefreshBackgroundTask` as restored to its default state, with a snapshot that never
-expires, and any other task without asking for a snapshot. The delegate's body and the listeners
-don't complete those tasks themselves, and finish their work for a task before `handle(_:)`
-returns. A delegate that already completes its tasks in `handle(_:)` has to remove those calls when
-it adopts the macro, or each task is completed twice.
+The forwarding then completes each task once: a `WKSnapshotRefreshBackgroundTask` as restored to
+its default state, with a snapshot that never expires, and any other task without asking for a
+snapshot. The delegate's body and the listeners don't complete those tasks themselves. A delegate
+that already completes its tasks in `handle(_:)` has to remove those calls when it adopts the
+macro, or each task is completed twice.
+
+When the tasks are completed depends on who conforms to `DistributedBackgroundTaskHandler`:
+
+- Nobody: each task is completed as soon as every listener's `handle(_:)` has returned, so the
+  work for a task is done by then.
+- The app's delegate or any listener: after every `handle(_:)` has returned, each party that
+  conforms gets the same set through `handleBackgroundTasks(_:) async`, all of them at once on the
+  main actor. Each task is completed once, after the last of those calls returns, whichever
+  party that is. A party that never returns keeps the tasks open.
 
 A `WKURLSessionRefreshBackgroundTask` and a `WKWatchConnectivityRefreshBackgroundTask` stay open
 after `handle(_:)` returns, because their session's events arrive later. The forwarding never
@@ -179,4 +187,4 @@ adds its own beside it, which fails to compile.
 | `applicationWillResignActive()` | None |
 | `applicationDidEnterBackground()` | None |
 | `applicationWillEnterForeground()` | None |
-| `handle(_:)`, for background tasks | None. Each task is completed once, after everyone has handled it, except URL-session and Watch Connectivity tasks, which the session's owner completes. |
+| `handle(_:)`, for background tasks | None. Each task is completed once: when every `handle(_:)` has returned, or, when the app's delegate or a listener conforms to `DistributedBackgroundTaskHandler`, after the last `handleBackgroundTasks(_:)` returns. The session's owner completes URL-session and Watch Connectivity tasks. |

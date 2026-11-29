@@ -60,15 +60,19 @@ extension ListenerFamily where Listener == any DistributedApplicationDelegate {
         for listener in listeners { listener.applicationWillEnterForeground?() }
     }
 
-    /// Hands background tasks to every listener, then completes each task that ends with the call.
+    /// Hands background tasks to every listener, then completes each task that ends with the call
+    /// once everyone is done with it.
     ///
-    /// Each listener that implements `handle(_:)` gets the whole set. Once all of them have
-    /// returned, every task is completed once: a `WKSnapshotRefreshBackgroundTask` with
+    /// Each listener that implements `handle(_:)` gets the whole set. Then the app's delegate and
+    /// every listener that conforms to ``DistributedBackgroundTaskHandler`` get it too, through
+    /// ``DistributedBackgroundTaskHandler/handleBackgroundTasks(_:)``, all at once on the main
+    /// actor. Every task is completed once, after the last of those calls has returned, or as soon
+    /// as the listeners' `handle(_:)` have when nobody conforms: a
+    /// `WKSnapshotRefreshBackgroundTask` with
     /// `setTaskCompleted(restoredDefaultState:estimatedSnapshotExpiration:userInfo:)`, as restored
     /// to its default state with a snapshot that never expires, and any other task with
     /// `setTaskCompletedWithSnapshot(false)`. The app's own body and the listeners must not
-    /// complete those tasks themselves, as WatchKit takes a task's completion once, and their work
-    /// must be done by the time `handle(_:)` returns.
+    /// complete those tasks themselves, as WatchKit takes a task's completion once.
     ///
     /// A `WKURLSessionRefreshBackgroundTask` and a `WKWatchConnectivityRefreshBackgroundTask` are
     /// the exceptions: each stays open until its session's events have arrived, so this never
@@ -77,12 +81,37 @@ extension ListenerFamily where Listener == any DistributedApplicationDelegate {
     ///
     /// `@DistributeAppDelegates` calls this after the app's own method has run.
     ///
-    /// - Parameter backgroundTasks: The tasks, as the system passed them.
+    /// - Parameters:
+    ///   - backgroundTasks: The tasks, as the system passed them.
+    ///   - appDelegate: The app's delegate, which holds the tasks open too when it conforms to
+    ///     ``DistributedBackgroundTaskHandler``.
     /// - Complexity: O(*n* + *m*) for *n* listeners and *m* tasks.
     @MainActor
-    public func handle(_ backgroundTasks: Set<WKRefreshBackgroundTask>) {
+    public func handle(_ backgroundTasks: Set<WKRefreshBackgroundTask>, from appDelegate: AnyObject) {
         for listener in listeners { listener.handle?(backgroundTasks) }
-        for task in backgroundTasks where !task.outlivesHandling { task.complete() }
+        let handlers = ([appDelegate] + listeners.map { $0 as AnyObject }).compactMap { $0 as? any DistributedBackgroundTaskHandler }
+        let endingTasks = backgroundTasks.filter { !$0.outlivesHandling }
+        guard !handlers.isEmpty else {
+            for task in endingTasks { task.complete() }
+            return
+        }
+        // An unstructured task: WatchKit's handle(_:) is synchronous, so nothing can await this
+        // work, and the tasks themselves are what tell WatchKit it's done.
+        Task { @MainActor in
+            await handlers.handleBackgroundTasks(backgroundTasks)
+            for task in endingTasks { task.complete() }
+        }
+    }
+}
+
+extension [any DistributedBackgroundTaskHandler] {
+    /// Hands the tasks to every handler at once, and returns once the last of them has.
+    ///
+    /// At once rather than in turn, so a handler that waits for another's work can't hold it up.
+    fileprivate func handleBackgroundTasks(_ backgroundTasks: Set<WKRefreshBackgroundTask>) async {
+        await withDiscardingTaskGroup { group in
+            for handler in self { group.addTask { await handler.handleBackgroundTasks(backgroundTasks) } }
+        }
     }
 }
 

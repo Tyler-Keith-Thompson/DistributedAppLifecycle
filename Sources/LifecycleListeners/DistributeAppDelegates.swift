@@ -102,7 +102,7 @@ public macro ForwardedToApplicationDelegates() = #externalMacro(module: "Distrib
 /// Makes the app's delegate forward its lifecycle events to every application delegate listener.
 ///
 /// Mark the app's real delegate with it. Its code stays as it is, except in `handle(_:)` for
-/// background tasks: the forwarding completes each task there once every listener has handled it,
+/// background tasks: the forwarding completes each task there once everyone is done with it,
 /// so the delegate's existing `setTaskCompletedWithSnapshot(_:)` and
 /// `setTaskCompleted(restoredDefaultState:estimatedSnapshotExpiration:userInfo:)` calls for those
 /// tasks must come out, or WatchKit is told twice. Its URL-session and Watch Connectivity tasks
@@ -134,8 +134,12 @@ public macro ForwardedToApplicationDelegates() = #externalMacro(module: "Distrib
 /// - `handle(_:)` with a set of background tasks. The delegate's body and every listener get the
 ///   same set, and then the forwarding completes each task once: a snapshot task as restored to
 ///   its default state, with a snapshot that never expires, and any other without asking for a
-///   snapshot. Neither the delegate's body nor a listener completes those tasks itself, and each
-///   finishes its work for a task before `handle(_:)` returns. A
+///   snapshot. Neither the delegate's body nor a listener completes those tasks itself. While
+///   neither the delegate nor any listener conforms to ``DistributedBackgroundTaskHandler``, the
+///   tasks are completed as soon as every `handle(_:)` has returned. Otherwise each party that
+///   conforms gets the set through
+///   ``DistributedBackgroundTaskHandler/handleBackgroundTasks(_:)`` next, all at once, and the
+///   tasks are completed after the last of those calls returns. A
 ///   `WKURLSessionRefreshBackgroundTask` and a `WKWatchConnectivityRefreshBackgroundTask` are
 ///   left open, as their session's events arrive later: whoever owns the session keeps the task
 ///   and completes it once they have. The other `handle(_:)` methods, for a workout

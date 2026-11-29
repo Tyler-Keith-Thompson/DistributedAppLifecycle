@@ -8,6 +8,9 @@
 // method at all.
 // "dtwu" (0x6474_7775): SessionOwningWatchKitListener, which owns the URL sessions and Watch
 // Connectivity session and so completes their tasks itself.
+// "dtwa" (0x6474_7761): FirstHoldingWatchKitListener and SecondHoldingWatchKitListener, which hold
+// each task open until the test opens their gate on it, and PlainWatchKitListener, which handles
+// tasks synchronously alone.
 
 #if os(watchOS)
 import LifecycleListeners
@@ -63,6 +66,48 @@ struct CompletedTask: Equatable, Sendable {
     let handlers: [String]
 }
 
+/// A gate a test opens: whoever waits on it waits until it is open, and anyone who waits after it
+/// opened goes straight through.
+///
+/// Behind a Mutex rather than on the main actor, as a task's completion may open one from any
+/// thread.
+final class Gate: Sendable {
+    private struct State {
+        var isOpen = false
+        var waiters: [CheckedContinuation<Void, Never>] = []
+    }
+
+    private let state = Mutex(State())
+
+    /// Opens the gate, resuming everyone waiting on it.
+    func open() {
+        let waiters = state.withLock { state in
+            state.isOpen = true
+            defer { state.waiters = [] }
+            return state.waiters
+        }
+        for waiter in waiters { waiter.resume() }
+    }
+
+    /// Returns once the gate is open.
+    func wait() async {
+        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+            let isOpen = state.withLock { state in
+                if !state.isOpen { state.waiters.append(continuation) }
+                return state.isOpen
+            }
+            if isOpen { continuation.resume() }
+        }
+    }
+}
+
+/// The two gates of a holding handler on one task: the one the test opens to let it finish, and
+/// the one the handler opens once it has.
+struct HandlerGates: Sendable {
+    let release = Gate()
+    let finished = Gate()
+}
+
 /// What a fixture task saw: who handled it, and each completion WatchKit was given.
 ///
 /// A task is Sendable and WatchKit may complete one from any thread, so the record sits behind a
@@ -71,9 +116,26 @@ final class TaskRecord: Sendable {
     private struct State {
         var handlers: [String] = []
         var completions: [CompletedTask] = []
+        var gates: [String: HandlerGates] = [:]
     }
 
     private let state = Mutex(State())
+    private let firstCompletion = Gate()
+
+    /// The gates holding `handler` on this task, made the first time anyone asks, so each test's
+    /// task holds gates of its own.
+    func gates(for handler: String) -> HandlerGates {
+        state.withLock { state in
+            let gates = state.gates[handler, default: HandlerGates()]
+            state.gates[handler] = gates
+            return gates
+        }
+    }
+
+    /// Returns once the task has been completed at least once.
+    func awaitCompletion() async {
+        await firstCompletion.wait()
+    }
 
     /// Every completion so far, in order.
     var completions: [CompletedTask] { state.withLock { $0.completions } }
@@ -89,6 +151,7 @@ final class TaskRecord: Sendable {
     /// Notes a completion, with the handlers that had seen the task.
     func completed(_ completion: TaskCompletion) {
         state.withLock { $0.completions.append(CompletedTask(completion: completion, handlers: $0.handlers)) }
+        firstCompletion.open()
     }
 }
 
@@ -101,6 +164,17 @@ extension Set<WKRefreshBackgroundTask> {
     /// Notes on every recorded task in the set that `handler` was handed it.
     func record(handledBy handler: String) {
         for task in self { (task as? any RecordedTask)?.record.handled(by: handler) }
+    }
+
+    /// Waits on each recorded task until the test releases `handler` on it, then notes that
+    /// `handler` handled it and tells the test it has finished.
+    func hold(as handler: String) async {
+        for record in compactMap({ ($0 as? any RecordedTask)?.record }) {
+            let gates = record.gates(for: handler)
+            await gates.release.wait()
+            record.handled(by: handler)
+            gates.finished.open()
+        }
     }
 }
 
@@ -210,6 +284,39 @@ final class SessionOwningWatchKitListener: NSObject, DistributedApplicationDeleg
     }
 }
 
+final class FirstHoldingWatchKitListener: NSObject, DistributedApplicationDelegate, DistributedBackgroundTaskHandler {
+    override init() {}
+
+    func handleBackgroundTasks(_ backgroundTasks: Set<WKRefreshBackgroundTask>) async {
+        await backgroundTasks.hold(as: "first holding")
+    }
+}
+
+final class SecondHoldingWatchKitListener: NSObject, DistributedApplicationDelegate, DistributedBackgroundTaskHandler {
+    override init() {}
+
+    func handleBackgroundTasks(_ backgroundTasks: Set<WKRefreshBackgroundTask>) async {
+        await backgroundTasks.hold(as: "second holding")
+    }
+}
+
+final class PlainWatchKitListener: NSObject, DistributedApplicationDelegate {
+    override init() {}
+
+    func handle(_ backgroundTasks: Set<WKRefreshBackgroundTask>) {
+        backgroundTasks.record(handledBy: "plain")
+    }
+}
+
+/// An app's delegate, handed to a family by hand, that holds each task open until the test opens
+/// its gate on it.
+@MainActor
+final class HoldingAppDelegate: NSObject, DistributedBackgroundTaskHandler {
+    func handleBackgroundTasks(_ backgroundTasks: Set<WKRefreshBackgroundTask>) async {
+        await backgroundTasks.hold(as: "app")
+    }
+}
+
 enum FixtureWatchKitListenerRecords {
     @LinkerSetEntry(kind: 0x6474_776E)  // "dtwn"
     static let first: any DistributedApplicationDelegate.Type = FirstWatchKitNoticeListener.self
@@ -225,5 +332,14 @@ enum FixtureWatchKitListenerRecords {
 
     @LinkerSetEntry(kind: 0x6474_7775)  // "dtwu"
     static let sessionOwner: any DistributedApplicationDelegate.Type = SessionOwningWatchKitListener.self
+
+    @LinkerSetEntry(kind: 0x6474_7761)  // "dtwa"
+    static let firstHolding: any DistributedApplicationDelegate.Type = FirstHoldingWatchKitListener.self
+
+    @LinkerSetEntry(kind: 0x6474_7761)  // "dtwa"
+    static let secondHolding: any DistributedApplicationDelegate.Type = SecondHoldingWatchKitListener.self
+
+    @LinkerSetEntry(kind: 0x6474_7761)  // "dtwa"
+    static let plain: any DistributedApplicationDelegate.Type = PlainWatchKitListener.self
 }
 #endif

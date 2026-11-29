@@ -93,6 +93,10 @@ public struct ForwardedDelegateMethod: Hashable, Sendable {
     /// told apart by their parameters' types alone, so a declaration is this method only when its
     /// parameter types match too.
     let isOverloaded: Bool
+    /// Whether the listeners' forwarding takes the app's delegate too, as `from: self`, so it can
+    /// treat the delegate as one more party: one that answers later, or that keeps working after
+    /// the method returns.
+    let passesDelegate: Bool
 
     /// The forwarded method among `methods` that `function` declares, or `nil` when it declares
     /// another.
@@ -130,6 +134,7 @@ public struct ForwardedDelegateMethod: Hashable, Sendable {
     ///   - listenerLifetime: What the method does to the listeners the delegate holds of its own.
     ///   - isOverloaded: Whether the delegate protocol has other methods of the same base name and
     ///     argument labels, told apart by their parameters' types alone.
+    ///   - passesDelegate: Whether the listeners' forwarding takes the app's delegate too.
     init(
         baseName: String,
         parameters: [Parameter],
@@ -137,7 +142,8 @@ public struct ForwardedDelegateMethod: Hashable, Sendable {
         isAddedWhenMissing: Bool = true,
         availability: String? = nil,
         listenerLifetime: ListenerLifetime = .unchanged,
-        isOverloaded: Bool = false
+        isOverloaded: Bool = false,
+        passesDelegate: Bool = false
     ) {
         self.baseName = baseName
         self.parameters = parameters
@@ -146,6 +152,7 @@ public struct ForwardedDelegateMethod: Hashable, Sendable {
         self.availability = availability
         self.listenerLifetime = listenerLifetime
         self.isOverloaded = isOverloaded
+        self.passesDelegate = passesDelegate
     }
 
     /// The method as the delegate gets it when it doesn't declare it: no body of its own, so the
@@ -178,7 +185,8 @@ public struct ForwardedDelegateMethod: Hashable, Sendable {
         let labeled = zip(parameters, arguments).map { parameter, argument in
             parameter.label == "_" ? argument.text : "\(parameter.label): \(argument.text)"
         }
-        let argumentList = (labeled + reply.appArgument(appAnswer: appAnswer, appBody: appBody)).joined(separator: ", ")
+        let delegate = passesDelegate ? ["from: self"] : []
+        let argumentList = (labeled + reply.appArgument(appAnswer: appAnswer, appBody: appBody) + delegate).joined(separator: ", ")
         return """
             \(raw: listeners).\(raw: baseName)(\(raw: argumentList))
             """
@@ -306,9 +314,6 @@ extension ForwardedDelegateMethod.Reply {
     fileprivate func appArgument(appAnswer: TokenSyntax, appBody: TokenSyntax) -> [String] {
         switch self {
         case .nothing: []
-        // The delegate itself too for should-terminate, so the listeners' forwarding can wait for
-        // its reply when it answers later.
-        case .answer(.shouldTerminate): ["appAnswer: \(appAnswer.text)", "from: self"]
         case .answer: ["appAnswer: \(appAnswer.text)"]
         case .completionHandler, .asynchronous: ["appBody: \(appBody.text)"]
         }

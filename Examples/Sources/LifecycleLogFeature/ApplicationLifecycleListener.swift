@@ -61,13 +61,23 @@ import DistributedAppLifecycle
 import WatchKit
 
 /// Records the application delegate events it receives in its log.
+///
+/// It holds background tasks open as a `DistributedBackgroundTaskHandler`: the forwarding
+/// completes each task only once `handleBackgroundTasks(_:)` has returned.
 @MainActor
 @DistributedAppDelegate
-package final class ApplicationLifecycleListener: NSObject, WKApplicationDelegate {
+package final class ApplicationLifecycleListener: NSObject, WKApplicationDelegate, DistributedBackgroundTaskHandler {
     /// The events this listener received.
     package let log = LifecycleLog()
 
     package func applicationDidFinishLaunching() {
+        log.record(#function, from: .application)
+    }
+
+    /// Records the background tasks after a suspension, standing in for work that awaits, such
+    /// as a download, which the tasks stay open for.
+    package func handleBackgroundTasks(_ backgroundTasks: Set<WKRefreshBackgroundTask>) async {
+        await Task.yield()
         log.record(#function, from: .application)
     }
 

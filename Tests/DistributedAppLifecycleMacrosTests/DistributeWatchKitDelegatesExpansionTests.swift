@@ -36,7 +36,7 @@ struct DistributeWatchKitDelegatesExpansionTests {
                     LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationWillEnterForeground()
                 }
                 func handle(_ backgroundTasks: Set<WatchKit.WKRefreshBackgroundTask>) {
-                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.handle(backgroundTasks)
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.handle(backgroundTasks, from: self)
                 }
             }
             """
@@ -95,7 +95,7 @@ struct DistributeWatchKitDelegatesExpansionTests {
                         tasks.forEach(refresh)
                     }
                     __macro_local_7appBodyfMu4_()
-                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.handle(tasks)
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.handle(tasks, from: self)
                 }
             }
             """
@@ -128,7 +128,7 @@ struct DistributeWatchKitDelegatesExpansionTests {
                         refresh(backgroundTasks)
                     }
                     __macro_local_7appBodyfMu_()
-                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.handle(backgroundTasks)
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.handle(backgroundTasks, from: self)
                 }
                 func applicationDidFinishLaunching() {
                     LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationDidFinishLaunching()
@@ -196,7 +196,7 @@ struct DistributeWatchKitDelegatesExpansionTests {
                     LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationWillEnterForeground()
                 }
                 func handle(_ backgroundTasks: Set<WatchKit.WKRefreshBackgroundTask>) {
-                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.handle(backgroundTasks)
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.handle(backgroundTasks, from: self)
                 }
             }
             """
@@ -245,7 +245,7 @@ struct DistributeWatchKitDelegatesExpansionTests {
                     LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationWillEnterForeground()
                 }
                 func handle(_ backgroundTasks: Set<WatchKit.WKRefreshBackgroundTask>) {
-                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.handle(backgroundTasks)
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.handle(backgroundTasks, from: self)
                 }
             }
             """
@@ -285,7 +285,7 @@ struct DistributeWatchKitDelegatesExpansionTests {
                     LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationWillEnterForeground()
                 }
                 public func handle(_ backgroundTasks: Set<WatchKit.WKRefreshBackgroundTask>) {
-                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.handle(backgroundTasks)
+                    LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.handle(backgroundTasks, from: self)
                 }
             }
             """

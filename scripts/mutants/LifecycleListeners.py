@@ -238,8 +238,30 @@ MUTANTS = [
     # watchOS: background tasks reach no listener, are never completed, completed twice, or completed
     # before the listeners have seen them too.
     Mutant("watchdropshandle", W, "for listener in listeners { listener.handle?(backgroundTasks) }", "_ = backgroundTasks", mode="stmt"),
-    Mutant("watchcompletesnothing", W, "for task in backgroundTasks where !task.outlivesHandling { task.complete() }", "_ = backgroundTasks", mode="stmt"),
-    Mutant("watchcompletestwice", W, "for task in backgroundTasks where !task.outlivesHandling { task.complete() }", "for task in backgroundTasks where !task.outlivesHandling { task.complete(); task.complete() }", mode="stmt"),
+    # nth 0 is the completion when nobody holds the tasks, nth 1 the one after the holders; neither
+    # replacement holds the loop's text again, so the occurrences keep their order.
+    Mutant("watchcompletesnothing", W, "for task in endingTasks { task.complete() }", "_ = endingTasks", mode="stmt", nth=0),
+    Mutant("watchcompletestwice", W, "for task in endingTasks { task.complete() }", "for task in endingTasks { task.complete(); task.complete() }", mode="stmt", nth=0),
+    # watchOS: tasks held open by a DistributedBackgroundTaskHandler are never completed, completed
+    # twice, completed before the holders finish, or completed at once as if nobody held them; the
+    # app's delegate or the listeners aren't asked to hold them, or the holders run in turn or not
+    # at all.
+    Mutant("watchheldcompletesnothing", W, "for task in endingTasks { task.complete() }", "_ = endingTasks", mode="stmt", nth=1),
+    Mutant("watchheldcompletestwice", W, "for task in endingTasks { task.complete() }", "for task in endingTasks { task.complete(); task.complete() }", mode="stmt", nth=1),
+    Mutant(
+        "watchheldcompletesbeforeholders", W,
+        "await handlers.handleBackgroundTasks(backgroundTasks)",
+        "for task in endingTasks { task.complete() }; await handlers.handleBackgroundTasks(backgroundTasks)",
+        mode="stmt",
+    ),
+    Mutant("watchheldcompletesatonce", W, "!handlers.isEmpty", "false"),
+    Mutant("watchunheldwaits", W, "!handlers.isEmpty", "true"),
+    Mutant("watchheldskipsappdelegate", W, "[appDelegate] + listeners.map { $0 as AnyObject }", "listeners.map { $0 as AnyObject }"),
+    Mutant("watchheldskipslisteners", W, "[appDelegate] + listeners.map { $0 as AnyObject }", "[appDelegate]"),
+    # Caught by the suites' time limit: a holder the test releases never runs, or the later one
+    # never starts while the earlier waits for its gate.
+    Mutant("watchheldskipsholders", W, "group.addTask { await handler.handleBackgroundTasks(backgroundTasks) }", "_ = handler", mode="stmt"),
+    Mutant("watchheldinturn", W, "group.addTask { await handler.handleBackgroundTasks(backgroundTasks) }", "await handler.handleBackgroundTasks(backgroundTasks)", mode="stmt"),
     Mutant(
         "watchcompletesfirst", W,
         "for listener in listeners { listener.handle?(backgroundTasks) }",
@@ -257,7 +279,7 @@ MUTANTS = [
     # watchOS: a snapshot task completed as any other, or with the wrong state, expiry or snapshot
     # request.
     Mutant("watchsnapshotasrefresh", W, "self as? WKSnapshotRefreshBackgroundTask", "Optional<WKSnapshotRefreshBackgroundTask>.none"),
-    Mutant("watchsnapshotnotrestored", W, "true", "false"),
+    Mutant("watchsnapshotnotrestored", W, "true", "false", nth=1),  # nth 0 is watchunheldwaits's replacement
     Mutant("watchsnapshotexpires", W, ".distantFuture", "Date.distantPast"),
     Mutant("watchrefreshasksforsnapshot", W, "setTaskCompletedWithSnapshot(false)", "setTaskCompletedWithSnapshot(true)", nth=1),  # the first is in the doc comment
     # watchOS: the program's application delegates read another family's kind, or a family ignores

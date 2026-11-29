@@ -12,10 +12,13 @@ extension ForwardedDelegateMethod {
         .appKitNotice("applicationWillUnhide"),
         .appKitNotice("applicationDidUnhide"),
         .appKitNotice("applicationWillTerminate"),
+        // The delegate itself too, so the listeners' forwarding can wait for its reply when it
+        // answers later.
         Self(
             baseName: "applicationShouldTerminate",
             parameters: [Parameter(label: "_", name: "sender", type: "AppKit.NSApplication")],
-            reply: .answer(.shouldTerminate)
+            reply: .answer(.shouldTerminate),
+            passesDelegate: true
         ),
         // Never added: a delegate that implements it opens files and URLs through it rather than
         // through NSDocumentController, so its mere presence would change the app's behavior.

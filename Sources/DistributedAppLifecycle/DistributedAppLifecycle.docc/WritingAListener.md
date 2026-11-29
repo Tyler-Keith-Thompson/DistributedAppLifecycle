@@ -70,6 +70,20 @@ final class AnalyticsLifecycle: NSObject, UIApplicationDelegate {
 On watchOS a listener's `handle(_:)` doesn't complete the background tasks it's given. The app's
 delegate completes each one after every listener has handled it, except a URL-session or Watch
 Connectivity task, which the listener that owns the session completes once its events are in.
+A listener whose work for a task outlasts `handle(_:)` conforms to
+`DistributedBackgroundTaskHandler` as well, and does that work in `handleBackgroundTasks(_:)`. The
+tasks stay open until it and every other such listener have returned:
+
+```swift
+@DistributedAppDelegate
+final class SyncListener: NSObject, WKApplicationDelegate, DistributedBackgroundTaskHandler {
+    func handleBackgroundTasks(_ backgroundTasks: Set<WKRefreshBackgroundTask>) async {
+        if backgroundTasks.contains(where: { $0 is WKApplicationRefreshBackgroundTask }) {
+            await store.sync()
+        }
+    }
+}
+```
 
 ### A scene delegate listener
 
