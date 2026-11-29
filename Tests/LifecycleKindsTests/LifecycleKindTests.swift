@@ -17,6 +17,7 @@ struct LifecycleKindTests {
         Case(letters: "dprc", kind: LifecycleKind.processDelegate),
         Case(letters: "dact", kind: LifecycleKind.activityDelegate),
         Case(letters: "dana", kind: LifecycleKind.androidApplicationDelegate),
+        Case(letters: "dses", kind: LifecycleKind.windowsSessionDelegate),
     ]
 
     @Test("Each kind equals its four letters read as a big-endian UInt32", arguments: cases)
@@ -41,9 +42,9 @@ struct LifecycleKindTests {
 
     @Test("No two kinds are equal")
     func kindsAreDistinct() {
-        let expected = 7
+        let expected = 8
 
-        let actual = Set([LifecycleKind.appDelegate, LifecycleKind.macAppDelegate, LifecycleKind.sceneDelegate, LifecycleKind.watchAppDelegate, LifecycleKind.processDelegate, LifecycleKind.activityDelegate, LifecycleKind.androidApplicationDelegate]).count
+        let actual = Set([LifecycleKind.appDelegate, LifecycleKind.macAppDelegate, LifecycleKind.sceneDelegate, LifecycleKind.watchAppDelegate, LifecycleKind.processDelegate, LifecycleKind.activityDelegate, LifecycleKind.androidApplicationDelegate, LifecycleKind.windowsSessionDelegate]).count
 
         #expect(actual == expected)
     }

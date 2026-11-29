@@ -31,8 +31,8 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
 ```
 
 `import DistributedAppLifecycle` imports every module but `ProcessListeners`, the lifecycle of
-executables on Linux and Windows, and `AndroidListeners`, the lifecycle of Android apps, which are
-imported on their own. Each module also has its own
+executables on Linux and Windows, `AndroidListeners`, the lifecycle of Android apps, and
+`WindowsListeners`, a Windows session's end, which are imported on their own. Each module also has its own
 documentation and can be imported on its own.
 
 ## Topics
@@ -55,6 +55,10 @@ documentation and can be imported on its own.
 
 - <doc:ListeningToAnAndroidApp>
 
+### Windows
+
+- <doc:ListeningToAWindowsSession>
+
 ### Modules
 
 - ``/LifecycleKinds``
@@ -72,3 +76,9 @@ leaves it out.
 Android apps import this module on its own; `import DistributedAppLifecycle` leaves it out.
 
 - ``/AndroidListeners``
+
+### Windows listeners
+
+Windows apps import this module on its own; `import DistributedAppLifecycle` leaves it out.
+
+- ``/WindowsListeners``

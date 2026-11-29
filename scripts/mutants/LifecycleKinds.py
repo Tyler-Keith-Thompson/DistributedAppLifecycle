@@ -30,4 +30,7 @@ MUTANTS = [
     Mutant("androidapplicationdelegateletter", K, "0x6461_6E61", "0x6461_6E62"),
     # Application listeners filed under the activity listeners' kind.
     Mutant("androidapplicationdelegateisactivity", K, "0x6461_6E61", "0x6461_6374"),
+    Mutant("sessiondelegateletter", K, "0x6473_6573", "0x6473_6574"),
+    # Session listeners filed under the process listeners' kind.
+    Mutant("sessiondelegateisprocess", K, "0x6473_6573", "0x6470_7263"),
 ]

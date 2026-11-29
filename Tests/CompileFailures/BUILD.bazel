@@ -222,3 +222,36 @@ swift_compile_failure_test(
     tags = ["debug-only"],
     deps = ["//Sources/AndroidListeners"],
 )
+
+# What the Windows session listener macro refuses, type-checked for the host against modules built
+# for it: the listeners build on every platform, the window procedure's call alone being under
+# `#if os(Windows)`.
+WINDOWS_FAILURES = [
+    ("WindowsSessionActor", ["error: '@DistributedWindowsSessionDelegate' applies to a struct or a final class: each listener is created with 'init()' on the main actor"], 1),
+    ("WindowsSessionNoInitializer", ["error: '@DistributedWindowsSessionDelegate' needs the type to have an 'init()': each listener is created with it"], 1),
+]
+
+[
+    swift_compile_failure_test(
+        name = name,
+        size = "small",
+        src = name + ".swift",
+        error_count = error_count,
+        expected_errors = errors,
+        tags = ["debug-only"],
+        deps = ["//Sources/WindowsListeners"],
+    )
+    for name, errors, error_count in WINDOWS_FAILURES
+]
+
+# Windows session listeners in a module built with `-default-isolation MainActor`: a struct and a
+# final class, with and without an init() of their own, isolated to the main actor as the module's
+# other types are (each holds a static var), with the module depending on WindowsListeners alone.
+swift_compile_failure_test(
+    name = "AcceptedMainActorWindowsSessionDelegates",
+    size = "small",
+    src = "AcceptedMainActorWindowsSessionDelegates.swift",
+    copts = ["-default-isolation", "MainActor"],
+    tags = ["debug-only"],
+    deps = ["//Sources/WindowsListeners"],
+)

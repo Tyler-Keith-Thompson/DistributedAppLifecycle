@@ -1,20 +1,20 @@
 import SwiftDiagnostics
 import SwiftSyntax
 
-/// Why `@DistributedActivityDelegate` or `@DistributedAndroidApplicationDelegate` refuses a
-/// declaration, with the message the compiler shows, naming the macro as it was written, and the
-/// node the message points at.
-struct AndroidListenerDiagnostic: DiagnosticMessage {
-    /// The ways a declaration can fail to be an Android listener.
+/// Why `@DistributedActivityDelegate`, `@DistributedAndroidApplicationDelegate` or
+/// `@DistributedWindowsSessionDelegate` refuses a declaration, with the message the compiler shows,
+/// naming the macro as it was written, and the node the message points at.
+struct MainActorListenerDiagnostic: DiagnosticMessage {
+    /// The ways a declaration can fail to be a main-actor listener.
     enum Reason: String {
         // Identifiers of their own: the other listener macros' refusals share the domain, with
         // messages that name NSObject or actors.
         /// The declaration isn't a struct or a class.
-        case notAStructOrClass = "androidListenerNotAStructOrClass"
+        case notAStructOrClass = "mainActorListenerNotAStructOrClass"
         /// The class isn't final.
-        case notFinal = "androidListenerNotFinal"
+        case notFinal = "mainActorListenerNotFinal"
         /// The type declares initializers, none of them `init()`.
-        case noInitializer = "androidListenerNoInitializer"
+        case noInitializer = "mainActorListenerNoInitializer"
     }
 
     let reason: Reason

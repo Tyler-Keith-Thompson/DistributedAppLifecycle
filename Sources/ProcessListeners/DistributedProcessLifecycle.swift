@@ -20,8 +20,10 @@ import UnixSignals
 /// try await group.run()
 /// ```
 ///
-/// ``run()`` traps `SIGTERM`, `SIGINT` and `SIGHUP`, then creates every listener and tells each one
-/// the process started. It then waits for the first request to stop: one of those signals, the
+/// ``run()`` traps `SIGTERM`, `SIGINT` and `SIGHUP`, or on Windows the console control events
+/// (``StopRequest/ctrlC``, ``StopRequest/ctrlBreak``, ``StopRequest/ctrlClose`` and
+/// ``StopRequest/ctrlShutdown``), then creates every listener and tells each one the process
+/// started. It then waits for the first request to stop: one of those signals or events, the
 /// group's graceful shutdown, or cancellation. It tells every listener the request, then that the
 /// process is exiting, and returns. Each event goes to every listener at once, and the next one
 /// follows only after every listener has returned, so a stop request is complete once every
@@ -34,35 +36,50 @@ import UnixSignals
 /// `successTerminationBehavior: .gracefullyShutdownGroup`, the group shuts its other services down
 /// gracefully once the lifecycle returns.
 ///
+/// On Windows, after `CTRL_CLOSE_EVENT` or `CTRL_SHUTDOWN_EVENT` Windows ends the process once its
+/// console control handler returns, which the lifecycle's does only after every listener has heard
+/// the exit, or when Windows' timeout runs out first. `CTRL_LOGOFF_EVENT` isn't a stop request: a
+/// service hears it whenever any user logs off, and keeps running, so the lifecycle leaves it to
+/// Windows' default handling. A process that loads user32.dll or gdi32.dll, itself or through a
+/// library, doesn't hear `CTRL_SHUTDOWN_EVENT`: Windows takes it for an app with windows, whose
+/// window procedure hears `WM_QUERYENDSESSION` instead, which the WindowsListeners module forwards.
+///
 /// Run one lifecycle per process, and no other handler of those signals: a signal has one handler,
 /// so two `UnixSignalsSequence`s trapping it (two lifecycles, or a lifecycle and a group's
 /// `gracefulShutdownSignals`) don't both hear it. After the first stop request the lifecycle no
 /// longer listens, and the signals stay trapped for the rest of the process, after ``run()``
-/// returns too, on Linux as on Darwin: a second `SIGTERM` or `SIGINT` while the group shuts its
-/// other services down does nothing. Bound that shutdown with the group's
+/// returns too, on Linux as on Darwin, as do the console control events on Windows: a second
+/// `SIGTERM`, `SIGINT` or Control-C while the group shuts its other services down does nothing. Bound that shutdown with the group's
 /// `maximumGracefulShutdownDuration` rather than relying on a second signal to end the process.
 public struct DistributedProcessLifecycle: Service {
     /// The LinkerSets kind of the listeners' records.
     let kind: LinkerSetKind
     /// The signals the lifecycle traps as stop requests.
     let stopSignals: [UnixSignal]
+    /// Whether the lifecycle traps the console control events as stop requests, on Windows.
+    let trapsConsoleControlEvents: Bool
 
     /// The lifecycle of every process listener in the program, whose records carry
-    /// `LifecycleKind.processDelegate`, stopping on `SIGTERM`, `SIGINT` or `SIGHUP`.
+    /// `LifecycleKind.processDelegate`, stopping on `SIGTERM`, `SIGINT` or `SIGHUP`, or on Windows
+    /// on a console control event.
     public init() {
-        self.init(kind: LinkerSetKind(rawValue: LifecycleKind.processDelegate), stopSignals: [.sigterm, .sigint, .sighup])
+        self.init(kind: LinkerSetKind(rawValue: LifecycleKind.processDelegate), stopSignals: [.sigterm, .sigint, .sighup], trapsConsoleControlEvents: true)
     }
 
     /// The lifecycle of the process listeners whose records carry `kind`, each record storing
-    /// `any DistributedProcessDelegate.Type`, stopping on one of `stopSignals`.
+    /// `any DistributedProcessDelegate.Type`, stopping on one of `stopSignals`, or on Windows on a
+    /// console control event if `trapsConsoleControlEvents`.
     ///
     /// - Parameters:
     ///   - kind: The kind the listeners' records carry.
     ///   - stopSignals: The signals trapped as stop requests: `.sigterm`, `.sigint` or `.sighup`,
     ///     or none, to stop only on the group's graceful shutdown or cancellation.
-    package init(kind: LinkerSetKind, stopSignals: [UnixSignal]) {
+    ///   - trapsConsoleControlEvents: Whether the console control events are stop requests, on
+    ///     Windows; elsewhere it changes nothing.
+    package init(kind: LinkerSetKind, stopSignals: [UnixSignal], trapsConsoleControlEvents: Bool = false) {
         self.kind = kind
         self.stopSignals = stopSignals
+        self.trapsConsoleControlEvents = trapsConsoleControlEvents
     }
 
     /// The types of every process listener in the program: those whose records carry
@@ -90,6 +107,12 @@ public struct DistributedProcessLifecycle: Service {
         // restored mid-shutdown would let a second signal end the process before the group's
         // other services have shut down.
         let signals = await UnixSignalsSequence(trapping: stopSignals)
+        #if os(Windows)
+        let consoleControl = trapsConsoleControlEvents ? ConsoleControlTrap() : nil
+        let consoleRequests = consoleControl?.requests
+        #else
+        let consoleRequests: AsyncStream<StopRequest>? = nil
+        #endif
         // Read once per run: the records are linked into the program and don't change, and a run
         // is the process's whole life. Every listener is created before any hears an event.
         var listeners: [any DistributedProcessDelegate] = []
@@ -97,13 +120,18 @@ public struct DistributedProcessLifecycle: Service {
             listeners.append(await listenerType.init())
         }
         await listeners.tellEach { await $0.processDidStart() }
-        let request = await Self.firstStopRequest(trapped: signals)
+        let request = await Self.firstStopRequest(trapped: signals, consoleRequests: consoleRequests)
         await listeners.tellEach { await $0.processDidReceiveStopRequest(request) }
         await listeners.tellEach { await $0.processWillExit() }
+        #if os(Windows)
+        // Only now: a handler call waiting for the exit lets Windows end the process once it returns.
+        consoleControl?.finish()
+        #endif
     }
 
-    /// The first of a trapped signal, the group's graceful shutdown and cancellation.
-    private static func firstStopRequest(trapped signals: UnixSignalsSequence) async -> StopRequest {
+    /// The first of a trapped signal, a console control event's request, the group's graceful
+    /// shutdown and cancellation.
+    private static func firstStopRequest(trapped signals: UnixSignalsSequence, consoleRequests: AsyncStream<StopRequest>?) async -> StopRequest {
         await withTaskGroup(of: StopRequest?.self) { group in
             group.addTask {
                 for await signal in signals {
@@ -111,6 +139,13 @@ public struct DistributedProcessLifecycle: Service {
                 }
                 // No signal trapped, or the wait was cancelled: the other task's answer stands.
                 return nil
+            }
+            if let consoleRequests {
+                group.addTask {
+                    for await request in consoleRequests { return request }
+                    // The wait was cancelled: the other tasks' answer stands.
+                    return nil
+                }
             }
             group.addTask {
                 do {

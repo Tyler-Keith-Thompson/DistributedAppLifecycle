@@ -22,4 +22,6 @@ public enum LifecycleKind {
     public static let activityDelegate: UInt32 = 0x6461_6374
     /// The kind of Android application listeners, `"dana"`.
     public static let androidApplicationDelegate: UInt32 = 0x6461_6E61
+    /// The kind of Windows session listeners, `"dses"`.
+    public static let windowsSessionDelegate: UInt32 = 0x6473_6573
 }

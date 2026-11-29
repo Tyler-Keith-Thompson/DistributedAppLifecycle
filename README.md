@@ -71,6 +71,7 @@ and how their answers combine,
 [listening to a process](https://tyler-keith-thompson.github.io/DistributedAppLifecycle/documentation/distributedapplifecycle/listeningtoaprocess)
 on Linux and Windows,
 [listening to an Android app](https://tyler-keith-thompson.github.io/DistributedAppLifecycle/documentation/distributedapplifecycle/listeningtoanandroidapp),
+[listening to a Windows session](https://tyler-keith-thompson.github.io/DistributedAppLifecycle/documentation/distributedapplifecycle/listeningtoawindowssession),
 and
 [linking a listener's module](https://tyler-keith-thompson.github.io/DistributedAppLifecycle/documentation/distributedapplifecycle/linkinglistenermodules)
 so its listeners are found.
@@ -85,6 +86,7 @@ so its listeners are found.
 | `LifecycleListeners` | The listener macros `@DistributedAppDelegate` and `@DistributedSceneDelegate`, the forwarding macros `@DistributeAppDelegates` and `@DistributeSceneDelegates`, the protocols listeners conform to (`DistributedApplicationDelegate`, `DistributedSceneDelegate`), `ListenerFamily`, the listeners recorded under one kind, and `SceneDelegateListeners`, one scene's listeners |
 | `ProcessListeners` | `DistributedProcessLifecycle`, the `Service` an executable runs; the listener macro `@DistributedProcessDelegate`, the protocol listeners conform to (`DistributedProcessDelegate`) and `StopRequest`. Imported on its own: `import DistributedAppLifecycle` leaves it out |
 | `AndroidListeners` | The listener macros `@DistributedActivityDelegate` and `@DistributedAndroidApplicationDelegate`, the protocols listeners conform to (`DistributedActivityDelegate`, `DistributedAndroidApplicationDelegate`), `InstanceState`, and on Android the JNI functions the Kotlin shim calls. Imported on its own: `import DistributedAppLifecycle` leaves it out |
+| `WindowsListeners` | The listener macro `@DistributedWindowsSessionDelegate`, the protocol listeners conform to (`DistributedWindowsSessionDelegate`), `EndSessionReasons`, `SessionListeners`, and on Windows the call an app's window procedure makes with each message. Imported on its own: `import DistributedAppLifecycle` leaves it out |
 | `DistributedAppLifecycleMacros` | The compiler plugin that expands the macros. No code imports it. |
 
 ## Development

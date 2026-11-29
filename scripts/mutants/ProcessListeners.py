@@ -8,6 +8,10 @@
 # The production kind, the signals trapped and their stop requests are caught only by
 # ProcessSignalTests, whose child process inherits the mutant's switch through its environment.
 #
+# ConsoleControl.swift is under `#if os(Windows)`, which no Mac or Linux build compiles, and so is
+# the lifecycle's use of trapsConsoleControlEvents and of the console requests: their mutants would
+# all survive, so they have none here. The Windows job's tests (`just windows`) cover them.
+#
 # Known equivalent mutants (they survive by design): none.
 
 TESTS = ["ProcessListenersTests"]

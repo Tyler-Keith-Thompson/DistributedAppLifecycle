@@ -3,7 +3,8 @@
 // wrote. Bazel hands the test the executable's path in the variable named after it
 // (TEST_EXECUTABLES in scripts/modules.py); SwiftPM builds it beside the test bundle.
 //
-// Not on Windows, which has no signals to send.
+// Not on Windows, which has no signals to send: ConsoleControlProcessTests sends a Control-Break
+// there.
 
 #if !os(Windows)
 import Foundation

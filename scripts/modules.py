@@ -157,6 +157,8 @@ MODULES = [
     ("ProcessListeners", "Processes", "DistributedProcessDelegate, the protocol of a listener that hears the process start, a request to stop (SIGTERM, SIGINT or SIGHUP, the service group's graceful shutdown, or cancellation) and exit; @DistributedProcessDelegate, the macro that records one; and DistributedProcessLifecycle, the swift-service-lifecycle Service an executable runs, which finds the listeners and tells each of them every event, completing each event once every listener has finished.", ["LifecycleKinds", "DistributedAppLifecycleMacros", "linkersets/LinkerSetsRuntime", "swift-service-lifecycle/ServiceLifecycle", "swift-service-lifecycle/UnixSignals"]),
     # Android
     ("AndroidListeners", "Android", "DistributedActivityDelegate, the protocol of a listener that hears one Android activity's lifecycle (Application.ActivityLifecycleCallbacks), created as its activity is created and released once it is destroyed, saving its own keys in the activity's instance state; DistributedAndroidApplicationDelegate, the protocol of a listener that hears the application's creation, memory trims and configuration changes; @DistributedActivityDelegate and @DistributedAndroidApplicationDelegate, the macros that record them; and on Android, the JNI functions a Kotlin shim calls with each callback.", ["LifecycleKinds", "DistributedAppLifecycleMacros", "linkersets/LinkerSetsRuntime"]),
+    # Windows
+    ("WindowsListeners", "Windows", "DistributedWindowsSessionDelegate, the protocol of a listener that hears a Windows session end (WM_QUERYENDSESSION, whose answers allow the session to end only if every listener allows it, and WM_ENDSESSION); @DistributedWindowsSessionDelegate, the macro that records one; SessionListeners, which creates one of each recorded type for the process's life; and on Windows, the call an app's window procedure makes with each message.", ["LifecycleKinds", "DistributedAppLifecycleMacros", "linkersets/LinkerSetsRuntime"]),
     # Examples
     ("ProcessEventPrinting", "Examples", "ProcessEventPrinter: a process listener that writes each event it hears to standard output, one line each, which ProcessLifecycleExample links without naming it.", ["ProcessListeners"]),
 ]
@@ -199,7 +201,7 @@ EXAMPLE_MODULES = ["ProcessEventPrinting"]
 # and its place in the docs; only the generated umbrella doesn't import it.
 # ProcessListeners: Apple apps import the umbrella, and would otherwise build swift-service-lifecycle
 # for a family only executables on Linux and Windows use.
-NON_UMBRELLA_MODULES = ["ProcessListeners", "AndroidListeners"]
+NON_UMBRELLA_MODULES = ["ProcessListeners", "AndroidListeners", "WindowsListeners"]
 
 # Library modules that import Swift Testing, by name from MODULES: test helpers adopters add to
 # their test targets (a custom Trait, an assertion that records an Issue). Bazel finds Testing only
@@ -285,6 +287,7 @@ TEST_TARGETS = [
     # the targets that depend on that module directly, and the README's example uses its macros.
     (f"{PROJECT}Tests", [PROJECT, "LifecycleListeners"]),
     ("AndroidListenersTests", ["AndroidListeners", "linkersets/LinkerSets", "swift-property-based/PropertyBased", TEST_SUPPORT]),
+    ("WindowsListenersTests", ["WindowsListeners", "swift-property-based/PropertyBased", TEST_SUPPORT]),
     ("ProcessListenersTests", ["ProcessListeners", "linkersets/LinkerSets", "swift-service-lifecycle/ServiceLifecycle", "swift-service-lifecycle/ServiceLifecycleTestKit", "swift-service-lifecycle/UnixSignals", "swift-property-based/PropertyBased", TEST_SUPPORT]),
 ]
 

@@ -87,8 +87,8 @@ struct Server {
 }
 ```
 
-The lifecycle traps `SIGTERM`, `SIGINT` and `SIGHUP` itself, so leave them out of the group's
-`gracefulShutdownSignals`. If the group trapped them too, both would hear the signal, and the
+The lifecycle traps `SIGTERM`, `SIGINT` and `SIGHUP` itself (on Windows, the console control
+events), so leave them out of the group's `gracefulShutdownSignals`. If the group trapped them too, both would hear the signal, and the
 lifecycle could see the group's graceful shutdown first and report that instead of the signal.
 `successTerminationBehavior: .gracefullyShutdownGroup` shuts the group's other services down
 gracefully once the lifecycle has finished.
@@ -113,6 +113,7 @@ Each run of the lifecycle sends three events, in this order:
    A signal sent from then on is a stop request, not the end of the process.
 2. ``/ProcessListeners/DistributedProcessDelegate/processDidReceiveStopRequest(_:)``, with the first
    ``/ProcessListeners/StopRequest`` to arrive: `.sigterm`, `.sigint` or `.sighup` for a signal,
+   `.ctrlC`, `.ctrlBreak`, `.ctrlClose` or `.ctrlShutdown` for a console control event on Windows,
    `.gracefulShutdown` when the group shuts down for another reason (another service finished, or
    the group was told to), and `.cancellation` when the task running the lifecycle is cancelled.
 3. ``/ProcessListeners/DistributedProcessDelegate/processWillExit()``, after every listener has
@@ -125,9 +126,28 @@ however long each one takes. The order in which listeners hear one event is unsp
 
 ### Windows
 
-On Windows the lifecycle traps no signals and doesn't see the console's control events
-(Control-C, Control-Break, closing the console, logging off, shutting down). Its listeners hear
-the group's graceful shutdown and cancellation as stop requests.
+Windows has no signals. There the lifecycle installs a console control handler before any listener
+hears the start, and these events are stop requests:
+
+| Event | Stop request | When |
+|---|---|---|
+| `CTRL_C_EVENT` | ``/ProcessListeners/StopRequest/ctrlC`` | Control-C in the console |
+| `CTRL_BREAK_EVENT` | ``/ProcessListeners/StopRequest/ctrlBreak`` | Control-Break, or `GenerateConsoleCtrlEvent` sent to the process's group |
+| `CTRL_CLOSE_EVENT` | ``/ProcessListeners/StopRequest/ctrlClose`` | The console is closing |
+| `CTRL_SHUTDOWN_EVENT` | ``/ProcessListeners/StopRequest/ctrlShutdown`` | The system is shutting down |
+
+Windows ends the process once the handler returns from `CTRL_CLOSE_EVENT` or
+`CTRL_SHUTDOWN_EVENT`. The lifecycle's handler returns only after every listener has heard the exit,
+so listeners get to finish, up to Windows' timeout (5 seconds unless the system says otherwise).
+
+`CTRL_LOGOFF_EVENT` isn't a stop request. A service hears it whenever any user logs off, and keeps
+running, so the lifecycle leaves it to Windows' default handling. A process that loads user32.dll or
+gdi32.dll, itself or through a library, hears neither logoff nor shutdown on the console: Windows
+takes it for an app with windows, and its window procedure hears `WM_QUERYENDSESSION` instead.
+<doc:ListeningToAWindowsSession> says how listeners hear that.
+
+As with the signals, the handler stays installed after the first stop request, so a second
+Control-C while the group shuts down does nothing.
 
 ### Linking
 

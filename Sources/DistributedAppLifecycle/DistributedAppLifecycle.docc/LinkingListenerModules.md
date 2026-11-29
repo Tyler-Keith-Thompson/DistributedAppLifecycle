@@ -7,7 +7,8 @@ Make sure the linker keeps a module whose listeners nothing names.
 An app or an executable finds its listeners at run time, by reading the LinkerSets records the
 listener macros write: ``/LifecycleListeners/DistributedAppDelegate()`` and ``/LifecycleListeners/DistributedSceneDelegate()`` for an app's
 listeners, `@DistributedProcessDelegate` for a process's, `@DistributedActivityDelegate` and
-`@DistributedAndroidApplicationDelegate` for an Android app's. Each record sits in the object
+`@DistributedAndroidApplicationDelegate` for an Android app's, `@DistributedWindowsSessionDelegate`
+for a Windows app's. Each record sits in the object
 file of the source that declares the listener. If the linker leaves that object file out of the program,
 the record goes with it, and the listener never gets an event. Nothing fails to build: the program
 runs with one listener fewer.
@@ -120,6 +121,9 @@ func androidListenersIncludeTheScreenTimerAndTheCacheTrimmer() {
     #expect(actualApplicationListeners.contains(expectedApplicationListener))
 }
 ```
+
+For a Windows app's session listeners, read ``/WindowsListeners/SessionListeners/listenerTypes``
+the same way: `SessionListeners.listenerTypes.map(ObjectIdentifier.init)`.
 
 Check with `contains`, not by comparing the whole list: every listener in the program is in
 it, and its order is the linker's.

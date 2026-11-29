@@ -34,10 +34,11 @@ SB = "ForwardedToSceneDelegatesMacro.swift"
 WK = "ForwardedDelegateMethod+WatchKit.swift"
 P = "DistributedProcessDelegateMacro.swift"
 PD = "ProcessListenerDiagnostic.swift"
-AN = "AndroidListenerMacro.swift"
-AND = "AndroidListenerDiagnostic.swift"
+AN = "MainActorListenerMacro.swift"
+AND = "MainActorListenerDiagnostic.swift"
 AA = "DistributedActivityDelegateMacro.swift"
 AP = "DistributedAndroidApplicationDelegateMacro.swift"
+WS = "DistributedWindowsSessionDelegateMacro.swift"
 
 MUTANTS = [
     # AppKit: the listener records another kind, or the tables swap.
@@ -294,7 +295,8 @@ MUTANTS = [
     Mutant("activitykind", AA, "LifecycleKind.activityDelegate", "LifecycleKind.androidApplicationDelegate", nth=1),  # the first is in the doc comment
     Mutant("androidapplicationkind", AP, "LifecycleKind.androidApplicationDelegate", "LifecycleKind.activityDelegate", nth=1),
     Mutant("activityprotocol", AA, '"AndroidListeners.DistributedActivityDelegate"', '"DistributedActivityDelegate"'),
-    Mutant("androidrecordmacro", AN, '"androidListenerRecord"', '"lifecycleListenerRecord"'),
+    Mutant("androidrecordmacro", AP, '"androidListenerRecord"', '"lifecycleListenerRecord"'),
+    Mutant("activityrecordmacro", AA, '"androidListenerRecord"', '"lifecycleListenerRecord"'),
     Mutant("androidextensionprotocols", AN, "!protocols.isEmpty", "true"),
     Mutant("androidextensionchecks", AN, "refusal(ofListener: declaration, attribute: node) == nil", "true"),
     # A kind of declaration refused or let through.
@@ -309,4 +311,9 @@ MUTANTS = [
     Mutant("androidnotastructmessage", AND, '"\'\\(macroName)\' applies to a struct or a final class: each listener is created with \'init()\' on the main actor"', '"\'\\(macroName)\' applies to a struct or a final class"'),
     Mutant("androidnotfinalmessage", AND, '"\'\\(macroName)\' applies to a struct or a final class: mark the class \'final\'"', '"\'\\(macroName)\' applies to a struct or a final class"'),
     Mutant("androidseverity", AND, ".error", ".warning"),
+    # Windows sessions: the listener records another kind, conforms to another protocol, or uses
+    # another record macro.
+    Mutant("windowssessionkind", WS, "LifecycleKind.windowsSessionDelegate", "LifecycleKind.androidApplicationDelegate", nth=1),  # the first is in the doc comment
+    Mutant("windowssessionprotocol", WS, '"WindowsListeners.DistributedWindowsSessionDelegate"', '"DistributedWindowsSessionDelegate"'),
+    Mutant("windowssessionrecordmacro", WS, '"windowsListenerRecord"', '"androidListenerRecord"'),
 ]
