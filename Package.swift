@@ -41,7 +41,7 @@ let targets: [Target] = [
     .testTarget(name: "LifecycleKindsTests", dependencies: ["LifecycleKinds", "DistributedAppLifecycleTestSupport"], exclude: bazelFiles),
     .testTarget(name: "DistributedAppLifecycleMacrosTests", dependencies: ["DistributedAppLifecycleMacros", .product(name: "SwiftSyntax", package: "swift-syntax"), .product(name: "SwiftSyntaxMacroExpansion", package: "swift-syntax"), .product(name: "SwiftSyntaxMacrosGenericTestSupport", package: "swift-syntax")], exclude: bazelFiles),
     .testTarget(name: "LifecycleListenersTests", dependencies: ["LifecycleListeners", .product(name: "LinkerSets", package: "linkersets"), .product(name: "PropertyBased", package: "swift-property-based"), "DistributedAppLifecycleTestSupport"], exclude: bazelFiles),
-    .testTarget(name: "DistributedAppLifecycleTests", dependencies: ["DistributedAppLifecycle"], exclude: bazelFiles),
+    .testTarget(name: "DistributedAppLifecycleTests", dependencies: ["DistributedAppLifecycle", "LifecycleListeners"], exclude: bazelFiles),
 ]
 
 let package = Package(

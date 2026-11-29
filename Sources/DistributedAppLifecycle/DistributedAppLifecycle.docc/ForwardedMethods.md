@@ -11,6 +11,8 @@ method, the macro adds it, so the listeners get the method either way. The excep
 methods that take a completion handler: declaring one changes what the system does, so the macro
 forwards one only when the delegate declares it.
 
+### How answers combine
+
 A method that answers with a `Bool` combines the delegate's answer with every listener's by one of
 two rules:
 
@@ -23,6 +25,8 @@ two rules:
 Either way, when no listener implements a method the delegate doesn't declare, the answer is the
 one the system assumes for a delegate without that method.
 
+### How completion handlers combine
+
 A method that takes a completion handler gives the delegate's body and every listener a handler of
 their own. The system's handler is called once, after all of them have called theirs, with the
 strongest result any of them reported:
@@ -33,6 +37,11 @@ strongest result any of them reported:
 
 A second call to the same handler is ignored. If the delegate or a listener never calls its
 handler, the system's isn't called either.
+
+## UIKit
+
+On iOS, iPadOS, tvOS, visionOS and Mac Catalyst, `@DistributeAppDelegates` forwards these
+`UIApplicationDelegate` methods.
 
 | Method | Answer |
 |---|---|

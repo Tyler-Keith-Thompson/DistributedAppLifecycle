@@ -4,21 +4,42 @@ Spread an app's lifecycle events across the modules that need them.
 
 ## Overview
 
-A feature module marks its own delegate as a listener, and the main app's delegate forwards every
-event the system sends it to every listener. Listeners are found at run time through LinkerSets,
-so no central list names them.
-
-`import DistributedAppLifecycle` imports every module. Each module also has its own documentation and can be
-imported on its own.
+A feature module marks its own delegate as a listener, and the app's delegate forwards every event
+the system sends it to every listener. Listeners are found at run time through LinkerSets, so no
+central list names them, and a module adds lifecycle behaviour by writing it.
 
 ```swift
 import DistributedAppLifecycle
+import UIKit
 
-// The LinkerSets kind of app delegate listeners' records: "dapd".
-print(LifecycleKind.appDelegate == 0x6461_7064)  // true
+// In a feature module
+@DistributedAppDelegate
+final class AnalyticsLifecycle: NSObject, UIApplicationDelegate {
+    func application(_ application: UIApplication,
+                     willFinishLaunchingWithOptions options: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
+        Analytics.start()
+        return true
+    }
+}
+
+// In the app
+@main
+@DistributeAppDelegates
+final class AppDelegate: UIResponder, UIApplicationDelegate {
+    // The app's own delegate code, unchanged.
+}
 ```
 
+`import DistributedAppLifecycle` imports every module. Each module also has its own documentation
+and can be imported on its own.
+
 ## Topics
+
+### Essentials
+
+- <doc:WritingAListener>
+- <doc:ForwardingEvents>
+- <doc:LinkingListenerModules>
 
 ### Forwarding
 

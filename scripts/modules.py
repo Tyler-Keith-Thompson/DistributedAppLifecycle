@@ -62,7 +62,7 @@ APPLE_ONLY_PACKAGES = []
 # Test targets with nothing to run off Apple platforms (all their tests under `#if os(macOS)`), by
 # name. Bazel runs them on macOS alone: elsewhere they are incompatible, so `bazel test //...` skips
 # them, where a test binary that ran no tests would fail. SwiftPM still builds them, empty, on Linux.
-APPLE_ONLY_TESTS = []
+APPLE_ONLY_TESTS = [f"{PROJECT}Tests"]
 
 # Test targets that also run in the iOS simulator, by name: tests of a module every platform builds
 # that holds code for UIKit alone (`#if canImport(UIKit)`). Each stays in Package.swift and keeps
@@ -72,7 +72,7 @@ APPLE_ONLY_TESTS = []
 # test host and .bazelrc's simulator settings, which the app type, --ios and --simulator ship. A
 # target in PERFORMANCE_TESTS too takes only its debug tests into the simulator; its Performance/
 # tests stay on the Mac and Linux.
-SIMULATOR_TESTS = ["LifecycleListenersTests"]
+SIMULATOR_TESTS = ["LifecycleListenersTests", f"{PROJECT}Tests"]
 
 # Test targets that also run in the watchOS simulator, by name: tests of a module every platform
 # builds that holds code for watchOS alone (`#if os(watchOS)`). Each stays in Package.swift and keeps
@@ -222,7 +222,9 @@ TEST_TARGETS = [
     ("LifecycleKindsTests", ["LifecycleKinds", TEST_SUPPORT]),
     ("DistributedAppLifecycleMacrosTests", ["DistributedAppLifecycleMacros", "swift-syntax/SwiftSyntax", "swift-syntax/SwiftSyntaxMacroExpansion", "swift-syntax/SwiftSyntaxMacrosGenericTestSupport"]),
     ("LifecycleListenersTests", ["LifecycleListeners", "linkersets/LinkerSets", "swift-property-based/PropertyBased", TEST_SUPPORT]),
-    (f"{PROJECT}Tests", [PROJECT]),
+    # LifecycleListeners as well as the umbrella: under Bazel a module's macro plugin reaches only
+    # the targets that depend on that module directly, and the README's example uses its macros.
+    (f"{PROJECT}Tests", [PROJECT, "LifecycleListeners"]),
 ]
 
 # The modules the test-support target depends on (fixtures are usually written against the
