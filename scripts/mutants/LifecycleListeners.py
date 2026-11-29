@@ -9,7 +9,7 @@
 # SceneDelegateListeners.swift and the forwarding files sit under `#if canImport(UIKit)`, so only the
 # simulator half of LifecycleListenersTests can catch them, and so does scenesharescached, as only
 # scenes create listeners uncached.
-# Those in AppKitApplicationForwarding.swift and the AppKit half of DistributedApplicationDelegate.swift
+# Those in AppKitApplicationForwarding.swift, AppKitTerminationForwarding.swift and the AppKit half of DistributedApplicationDelegate.swift
 # sit under `#if !canImport(UIKit) && canImport(AppKit)`, so only the Mac half can catch them.
 # Those in WatchKitApplicationForwarding.swift and the watchOS half of
 # DistributedApplicationDelegate.swift sit under `#if os(watchOS)`, so only the watchOS simulator
@@ -27,6 +27,7 @@ H = "ApplicationHandledEventForwarding.swift"
 C = "ApplicationCompletionForwarding.swift"
 G = "CompletionGroup.swift"
 K = "AppKitApplicationForwarding.swift"
+T = "AppKitTerminationForwarding.swift"
 SD = "DistributedSceneDelegate.swift"
 SL = "SceneDelegateListeners.swift"
 W = "WatchKitApplicationForwarding.swift"
@@ -46,11 +47,19 @@ MUTANTS = [
     Mutant("appkitdropswillterminate", K, "for listener in listeners { listener.applicationWillTerminate?(notification) }", "_ = notification", mode="stmt"),
     Mutant("appkitdropsopen", K, "for listener in listeners { listener.application?(application, open: urls) }", "_ = urls", mode="stmt"),
     # macOS: termination ignores the app's reply or the listeners', or ranks the replies wrongly.
-    Mutant("appkitignoresappanswer", K, "[appAnswer]", "[NSApplication.TerminateReply.terminateNow]"),
-    Mutant("appkitignoreslisteners", K, "listenerAnswers", "[NSApplication.TerminateReply]()", nth=1),
-    Mutant("appkitmissingcountsascancel", K, "$0.applicationShouldTerminate?(sender) ?? .terminateNow", "$0.applicationShouldTerminate?(sender) ?? .terminateCancel"),
-    Mutant("appkitcancelnotfirst", K, "Self.terminateCancel", "Self.terminateNow"),
-    Mutant("appkitlaternotsecond", K, ".terminateLater", "Self.terminateNow", nth=1),
+    Mutant("appkitignoresappanswer", T, "[TerminationAnswer(party: appDelegate, reply: appAnswer)]", "[TerminationAnswer(party: appDelegate, reply: NSApplication.TerminateReply.terminateNow)]"),
+    Mutant("appkitignoreslisteners", T, "listeners.map { TerminationAnswer(party: $0, reply: $0.applicationShouldTerminate?(sender) ?? .terminateNow) }", "[TerminationAnswer]()"),
+    Mutant("appkitmissingcountsascancel", T, "$0.applicationShouldTerminate?(sender) ?? .terminateNow", "$0.applicationShouldTerminate?(sender) ?? .terminateCancel"),
+    Mutant("appkitcancelnotfirst", T, "Self.terminateCancel", "Self.terminateNow"),
+    Mutant("appkitlaternotsecond", T, ".terminateLater", "Self.terminateNow", nth=10),
+    # macOS: a termination that waits doesn't wait, waits for the wrong parties, or replies wrongly.
+    Mutant("termnothingwaits", T, "answer == .terminateLater ? .awaiting(Set(answers.filter { $0.reply == .terminateLater }.map(\\.party))) : .idle", "PendingTermination.idle"),
+    Mutant("termwaitsforeveryone", T, "answers.filter { $0.reply == .terminateLater }", "answers"),
+    Mutant("termanypartyreplies", T, "parties.contains(ObjectIdentifier(party))", "true"),
+    Mutant("termremovesnobody", T, "parties.subtracting([ObjectIdentifier(party)])", "parties"),
+    Mutant("termfalsewaits", T, "shouldTerminate", "true", nth=2),
+    Mutant("termrepliesbeforeall", T, "remaining.isEmpty", "true", nth=1),
+    Mutant("termalwaysrepliestrue", T, "terminationReplier().reply(toApplicationShouldTerminate: shouldTerminate)", "terminationReplier().reply(toApplicationShouldTerminate: true)"),
     # Every read creates the listeners again.
     Mutant("nocachelookup", F, "if let created = createdListeners[key] as? [Listener] { return created }", "_ = key", mode="stmt"),
     Mutant("nocachestore", F, "createdListeners[key] = created", "_ = created", mode="stmt"),

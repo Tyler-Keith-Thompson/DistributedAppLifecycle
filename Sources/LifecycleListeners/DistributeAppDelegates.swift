@@ -202,7 +202,10 @@ public macro ForwardedToApplicationDelegates() = #externalMacro(module: "Distrib
 /// - `applicationShouldTerminate(_:)`. The answer is `.terminateCancel` if the delegate or any
 ///   listener cancels, else `.terminateLater` if any of them answers it, else `.terminateNow`; a
 ///   listener that doesn't implement the method counts as `.terminateNow`, and so does the
-///   delegate when it doesn't. Every listener is asked, even after one has cancelled.
+///   delegate when it doesn't. Every listener is asked, even after one has cancelled. When the
+///   answer is `.terminateLater`, the delegate and each listener that answered it reply through
+///   ``ListenerFamily/reply(toApplicationShouldTerminate:from:)`` instead of `NSApplication`, and
+///   AppKit gets one reply: `false` at the first `false`, else `true` once all of them have replied.
 /// - `application(_:open:)`, but only when the delegate declares it, since declaring it changes
 ///   how AppKit opens files and URLs.
 ///

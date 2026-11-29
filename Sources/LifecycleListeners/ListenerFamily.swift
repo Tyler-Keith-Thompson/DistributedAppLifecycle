@@ -1,5 +1,9 @@
 import LinkerSetsRuntime
 
+#if !canImport(UIKit) && canImport(AppKit)
+import AppKit
+#endif
+
 /// The listeners recorded under one LinkerSets kind, each created once and kept for the process's
 /// life.
 ///
@@ -12,8 +16,15 @@ public struct ListenerFamily<Listener>: Sendable {
     /// The LinkerSets kind of this family's records.
     public let kind: LinkerSetKind
 
-    private let key: ListenerFamilyKey
+    /// What tells this family's listeners, and its other state, from another family's.
+    let key: ListenerFamilyKey
     private let createAll: @MainActor @Sendable () -> [Listener]
+
+    #if !canImport(UIKit) && canImport(AppKit)
+    /// What gets AppKit's one reply to a should-terminate that waited: the app itself, unless an
+    /// init says otherwise. A closure, so the app is reached only when a reply is due.
+    var terminationReplier: @MainActor @Sendable () -> any TerminationReplier = { NSApplication.shared }
+    #endif
 
     /// The family of listeners recorded under `kind`, each record storing a `Metatype`.
     ///
@@ -63,7 +74,7 @@ public struct ListenerFamily<Listener>: Sendable {
 
 /// What tells one family's listeners from another's: the kind, the type its records store and the
 /// type of its listeners.
-private struct ListenerFamilyKey: Hashable, Sendable {
+struct ListenerFamilyKey: Hashable, Sendable {
     let kind: UInt32
     let metatype: ObjectIdentifier
     let listener: ObjectIdentifier

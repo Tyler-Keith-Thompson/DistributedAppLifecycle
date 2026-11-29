@@ -306,6 +306,9 @@ extension ForwardedDelegateMethod.Reply {
     fileprivate func appArgument(appAnswer: TokenSyntax, appBody: TokenSyntax) -> [String] {
         switch self {
         case .nothing: []
+        // The delegate itself too for should-terminate, so the listeners' forwarding can wait for
+        // its reply when it answers later.
+        case .answer(.shouldTerminate): ["appAnswer: \(appAnswer.text)", "from: self"]
         case .answer: ["appAnswer: \(appAnswer.text)"]
         case .completionHandler, .asynchronous: ["appBody: \(appBody.text)"]
         }

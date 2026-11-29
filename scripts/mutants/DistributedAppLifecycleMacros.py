@@ -149,6 +149,7 @@ MUTANTS = [
     # The added method loses its return type, or the call loses the app's answer or its labels.
     Mutant("synthesizedreturn", FM, '" -> \\(answer.type)"', '""'),
     Mutant("forwardingappanswer", FM, r'["appAnswer: \(appAnswer.text)"]', "[]"),
+    Mutant("forwardingterminateparty", FM, r'["appAnswer: \(appAnswer.text)", "from: self"]', r'["appAnswer: \(appAnswer.text)"]'),
     Mutant("forwardingappbody", FM, r'["appBody: \(appBody.text)"]', "[]"),
     Mutant("forwardinglabels", FM, 'parameter.label == "_"', "true"),
     # The body drops the app's own body, answers false for a method with none, or ignores the

@@ -136,34 +136,6 @@ extension ListenerFamily where Listener == any DistributedApplicationDelegate {
         for listener in listeners { listener.applicationWillTerminate?(notification) }
     }
 
-    /// Asks every listener whether the app may quit, and combines their replies with the app's.
-    ///
-    /// Each listener that implements `applicationShouldTerminate(_:)` is asked, even after one has
-    /// cancelled; one that doesn't implement it counts as replying `.terminateNow`. The result is
-    /// `.terminateCancel` if `appAnswer` or any listener's reply is, else `.terminateLater` if any
-    /// of them is, else `.terminateNow`.
-    ///
-    /// AppKit waits for one `reply(toApplicationShouldTerminate:)`, so when several of them defer
-    /// the decision, the first to reply decides for all of them.
-    ///
-    /// `@DistributeAppDelegates` calls this after the app's own method has run.
-    ///
-    /// - Parameters:
-    ///   - sender: The app, as the system passed it.
-    ///   - appAnswer: What the app's own delegate replied, or `.terminateNow` when it has no such
-    ///     method.
-    /// - Returns: Whether the app quits now, later or not at all.
-    /// - Complexity: O(*n*) in the listeners.
-    @MainActor
-    public func applicationShouldTerminate(
-        _ sender: NSApplication,
-        appAnswer: NSApplication.TerminateReply
-    ) -> NSApplication.TerminateReply {
-        // Every listener replies before the replies are combined, so a cancel never skips one.
-        let listenerAnswers = listeners.map { $0.applicationShouldTerminate?(sender) ?? .terminateNow }
-        return NSApplication.TerminateReply.strongest(of: [appAnswer] + listenerAnswers)
-    }
-
     /// Tells every listener that implements `application(_:open:)` that the app was asked to open
     /// files or URLs.
     ///
@@ -177,16 +149,6 @@ extension ListenerFamily where Listener == any DistributedApplicationDelegate {
     @MainActor
     public func application(_ application: NSApplication, open urls: [URL]) {
         for listener in listeners { listener.application?(application, open: urls) }
-    }
-}
-
-extension NSApplication.TerminateReply {
-    /// The strongest of `replies`: a cancel over a later over a now.
-    ///
-    /// `replies` always holds the app's own reply, so it is never empty.
-    fileprivate static func strongest(of replies: [Self]) -> Self {
-        // A reply this list doesn't name yet loses to every one it does.
-        [Self.terminateCancel, .terminateLater, .terminateNow].first(where: replies.contains) ?? replies.first ?? .terminateNow
     }
 }
 #endif

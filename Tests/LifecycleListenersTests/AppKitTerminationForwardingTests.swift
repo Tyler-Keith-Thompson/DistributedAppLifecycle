@@ -43,7 +43,7 @@ struct AppKitTerminationForwardingTests {
         let firstBefore = FirstTerminatingListener.calls
         let secondBefore = SecondTerminatingListener.calls
 
-        let actual = sut.applicationShouldTerminate(NSApplication.shared, appAnswer: replies.app)
+        let actual = sut.applicationShouldTerminate(NSApplication.shared, appAnswer: replies.app, from: NSObject())
 
         #expect(actual == expected)
         #expect(FirstTerminatingListener.calls - firstBefore == expectedCalls)
@@ -59,7 +59,7 @@ struct AppKitTerminationForwardingTests {
         SecondTerminatingListener.reply = .terminateNow
         defer { FirstTerminatingListener.reply = .terminateNow }
 
-        let actual = sut.applicationShouldTerminate(NSApplication.shared, appAnswer: appAnswer)
+        let actual = sut.applicationShouldTerminate(NSApplication.shared, appAnswer: appAnswer, from: NSObject())
 
         #expect(actual == expected)
     }
@@ -73,7 +73,7 @@ struct AppKitTerminationForwardingTests {
         let firstBefore = FirstTerminatingListener.calls
         let secondBefore = SecondTerminatingListener.calls
 
-        let actual = sut.applicationShouldTerminate(NSApplication.shared, appAnswer: appAnswer)
+        let actual = sut.applicationShouldTerminate(NSApplication.shared, appAnswer: appAnswer, from: NSObject())
 
         #expect(actual == expected)
         #expect(FirstTerminatingListener.calls - firstBefore == expectedCalls)
@@ -85,7 +85,7 @@ struct AppKitTerminationForwardingTests {
         let sut = ListenerFamily<any DistributedApplicationDelegate>(applicationDelegatesOf: LinkerSetKind(rawValue: 0x6474_6D64))  // "dtmd"
         let expected = appAnswer
 
-        let actual = sut.applicationShouldTerminate(NSApplication.shared, appAnswer: appAnswer)
+        let actual = sut.applicationShouldTerminate(NSApplication.shared, appAnswer: appAnswer, from: NSObject())
 
         #expect(actual == expected)
     }

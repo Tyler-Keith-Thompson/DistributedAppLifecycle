@@ -117,10 +117,16 @@ On macOS, `@DistributeAppDelegates` forwards these `NSApplicationDelegate` metho
 
 `applicationShouldTerminate(_:)` combines by strongest reply: `.terminateCancel` over
 `.terminateLater` over `.terminateNow`. Every listener is asked, even after one has cancelled, and a
-delegate or listener without the method counts as `.terminateNow`. A listener that answers
-`.terminateLater` must call `NSApplication.reply(toApplicationShouldTerminate:)` itself. AppKit
-waits for only one reply, so when several of them answer `.terminateLater`, the first to reply
-decides for all of them. When another one cancels, the app doesn't wait for any reply.
+delegate or listener without the method counts as `.terminateNow`.
+
+When the combined answer is `.terminateLater`, the app waits for every party that answered
+`.terminateLater`, the app's own delegate included. Each one replies through the library rather
+than through `NSApplication.reply(toApplicationShouldTerminate:)`, passing itself:
+`ListenerFamily<any DistributedApplicationDelegate>.applicationDelegates.reply(toApplicationShouldTerminate: true, from: self)`.
+The first `false` stops the termination at once. Otherwise the app quits once every one of them
+has replied `true`. AppKit gets a single reply either way. A cancel from anyone means nothing
+waits, so a reply that arrives after it does nothing. So does a second reply from the same party,
+and a reply from one that didn't answer `.terminateLater`.
 
 `application(_:open:)` is forwarded only when the delegate declares it. A delegate that implements
 it receives the files and URLs the app is asked to open instead of `NSDocumentController`, so adding

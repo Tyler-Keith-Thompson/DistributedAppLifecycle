@@ -58,7 +58,7 @@ struct DistributeAppKitDelegatesExpansionTests {
                         AppKit.NSApplication.TerminateReply.terminateNow
                     }
                     let __macro_local_9appAnswerfMu10_ = __macro_local_7appBodyfMu10_()
-                    return LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationShouldTerminate(sender, appAnswer: __macro_local_9appAnswerfMu10_)
+                    return LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationShouldTerminate(sender, appAnswer: __macro_local_9appAnswerfMu10_, from: self)
                 }
             }
             """
@@ -154,7 +154,7 @@ struct DistributeAppKitDelegatesExpansionTests {
                         return .terminateCancel
                     }
                     let __macro_local_9appAnswerfMu10_ = __macro_local_7appBodyfMu10_()
-                    return LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationShouldTerminate(app, appAnswer: __macro_local_9appAnswerfMu10_)
+                    return LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationShouldTerminate(app, appAnswer: __macro_local_9appAnswerfMu10_, from: self)
                 }
                 func application(_ application: NSApplication, open files: [URL]) {
                     func __macro_local_7appBodyfMu11_() {
@@ -223,7 +223,7 @@ struct DistributeAppKitDelegatesExpansionTests {
                         AppKit.NSApplication.TerminateReply.terminateNow
                     }
                     let __macro_local_9appAnswerfMu10_ = __macro_local_7appBodyfMu10_()
-                    return LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationShouldTerminate(sender, appAnswer: __macro_local_9appAnswerfMu10_)
+                    return LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationShouldTerminate(sender, appAnswer: __macro_local_9appAnswerfMu10_, from: self)
                 }
             }
             """
@@ -298,7 +298,7 @@ struct DistributeAppKitDelegatesExpansionTests {
                         AppKit.NSApplication.TerminateReply.terminateNow
                     }
                     let __macro_local_9appAnswerfMu10_ = __macro_local_7appBodyfMu10_()
-                    return LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationShouldTerminate(sender, appAnswer: __macro_local_9appAnswerfMu10_)
+                    return LifecycleListeners.ListenerFamily<any LifecycleListeners.DistributedApplicationDelegate>.applicationDelegates.applicationShouldTerminate(sender, appAnswer: __macro_local_9appAnswerfMu10_, from: self)
                 }
             }
             """
