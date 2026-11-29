@@ -15,13 +15,22 @@
 .swiftpm/
 # The root package is a library, so its resolution is not committed; swift/Package.resolved
 # pins Bazel's dependencies and is. The examples' package takes its versions from the library's
-# ranges in the same way.
+# ranges in the same way, as does the Android app's Swift package.
 /Package.resolved
 /Examples/Package.resolved
+/Android/Swift/Package.resolved
 
 # Xcode (generated from the Bazel graph by `just generate`)
 /xcode/
 xcuserdata/
+
+# Gradle: its caches, the app's build (the Swift half's libraries included) and the Android SDK's
+# path, which Android Studio writes.
+/Android/.gradle/
+/Android/.kotlin/
+/Android/build/
+/Android/app/build/
+/Android/local.properties
 
 # macOS
 .DS_Store

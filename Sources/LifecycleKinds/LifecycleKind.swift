@@ -18,4 +18,8 @@ public enum LifecycleKind {
     public static let watchAppDelegate: UInt32 = 0x6477_6B64
     /// The kind of process listeners, `"dprc"`.
     public static let processDelegate: UInt32 = 0x6470_7263
+    /// The kind of Android activity listeners, `"dact"`.
+    public static let activityDelegate: UInt32 = 0x6461_6374
+    /// The kind of Android application listeners, `"dana"`.
+    public static let androidApplicationDelegate: UInt32 = 0x6461_6E61
 }

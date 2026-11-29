@@ -88,8 +88,8 @@ docs:
 mutate module *args="":
     python3 {{PROJECT_ROOT}}/scripts/mutate.py {{module}} {{args}}
 
-[doc('Build every example app, then run the examples’ tests')]
-examples: example-ios example-mac example-visionos example-watchos examples-test
+[doc('Build every example app, the Android one included (it needs the Android toolchain: docs/agents/android.md), then run the examples’ tests; for an Apple-only change, just examples-test and the example-* recipes need none of it')]
+examples: example-ios example-mac example-visionos example-watchos android examples-test
 
 [doc('Run the examples’ tests (SwiftPM, in Examples/)')]
 examples-test *args="":
@@ -110,6 +110,14 @@ example-visionos:
 [doc('Build the watchOS example for the simulator')]
 example-watchos:
     {{BAZEL}} build //Examples/Apps/ExampleApp:WatchExample
+
+[doc('Build the Android app (Android/): the library with the Swift SDK for Android, then the debug APK through Gradle')]
+android:
+    python3 -u {{PROJECT_ROOT}}/scripts/android.py build
+
+[doc("Run the Android app's instrumented tests on the one device adb lists, else on an emulator it boots without a window (--avd, default the project's name in lowercase)")]
+android-test *args="":
+    python3 -u {{PROJECT_ROOT}}/scripts/android.py test {{args}}
 
 [doc('Generate an Xcode project from the Bazel graph and open it')]
 generate *args="":

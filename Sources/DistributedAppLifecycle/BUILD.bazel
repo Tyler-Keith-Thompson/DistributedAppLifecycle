@@ -24,6 +24,7 @@ docc_archive(
         "//Sources/LifecycleKinds:LifecycleKindsDocumentation",
         "//Sources/LifecycleListeners:LifecycleListenersDocumentation",
         "//Sources/ProcessListeners:ProcessListenersDocumentation",
+        "//Sources/AndroidListeners:AndroidListenersDocumentation",
     ],
     platform_symbol_graphs = select({
         "@platforms//os:macos": [

@@ -34,6 +34,7 @@ Tests/DistributedAppLifecycleTestSupport/    Shared test fixtures (data only)
 scripts/modules.py               The module graph
 scripts/mutants/<Module>.py      Planted bugs for `just mutate <Module>` (scripts/mutate.py)
 Examples/                        The example apps, a SwiftPM package of their own; Apps/ExampleApp the Apple apps Bazel builds
+Android/                         The Android app: a Gradle and Kotlin shell; Swift/ the library's JNI side, a SwiftPM package
 tools/                           Bazel rule wrappers (warnings as errors, Swift 6 mode), DocC rules;
                                  tools/bazel (BuildBuddy, sweeping stale output bases)
 docs/agents/                     How-tos for one kind of change each, linked from below
@@ -48,6 +49,16 @@ or on Linux. The root BUILD.bazel lists them in `APP_TARGETS`, so `just generate
 Xcode scheme. rules_apple has no Mac Catalyst rule: the Mac app stands in for it, and a
 Catalyst build would have to come from SwiftPM (`--triple arm64-apple-ios18.0-macabi`) outside
 Bazel, as `just catalyst` builds the library. See `Examples/README.md`.
+`Android/` is the Android app, which Bazel ignores. `Android/Swift` is a hand-written SwiftPM
+package that depends on the library by path and exports it to Kotlin through JNI (`@_cdecl`
+functions named `Java_<package>_<class>_<method>`). The app's Gradle build has
+`scripts/android.py swift` build that package with the Swift SDK for Android and copy the library,
+the Swift runtime it loads and the NDK's libc++_shared.so into the APK. `just android` builds the
+APK; `just android-test` runs the instrumented tests (`Android/app/src/androidTest`) on an
+emulator. Neither runs under `just test`. `docs/agents/android.md` says how to install the SDKs and
+make the emulator. Here it is the Android example app: `Android/Swift` holds its feature module and
+links `AndroidListeners`, whose JNI functions its Kotlin shim calls, and `just examples` builds it
+(`Examples/README.md`).
 
 ### Module graph
 
@@ -82,6 +93,7 @@ Every shell command gets a timeout. macOS has no `timeout`; use
 | `just filter <pattern>` | Tests whose name matches |
 | `just mutate <Module> [--all]` | Mutation testing: every planted bug in `scripts/mutants/<Module>.py` must be caught |
 | `just examples-test`, `just example-ios` / `-mac` / `-visionos` / `-watchos`, `just examples` | The examples' tests (SwiftPM, in `Examples/`); build one Apple example app; every app, then the tests |
+| `just android`, `just android-test [--avd X]` | The Android app's debug APK; its instrumented tests on the one device `adb` lists, else on an emulator booted without a window |
 | `just test-release` | `--config=release`: builds and runs only the `XPerformanceTests` targets |
 | `just spm-test`, `just verify` | SwiftPM tests; both build systems |
 | `just catalyst` | Build the library for Mac Catalyst (SwiftPM, `arm64-apple-ios18.0-macabi`, in `.build/catalyst`); rules_apple has no Catalyst rule, and CI doesn't run it |
@@ -169,7 +181,8 @@ Watch for these:
 | `scripts/modules.py` | `just modules`, `just test` (which runs `//:package_swift_test`), `just spm` |
 | Code under `#if os(watchOS)`, `os(tvOS)` or `os(visionOS)`, or `tools/apple_simulator` | `bazel test` the target's `<Target><Stem>Simulator` and `<Target><Stem>Device` (`WATCH_SIMULATOR_TESTS`, `TVOS_SIMULATOR_TESTS`, `VISIONOS_SIMULATOR_TESTS`) |
 | Public API under `#if` for a platform, `DOCS_PLATFORMS`, or `tools/docc.bzl` | `just docs` on a Mac, which builds every platform's symbol graph |
-| `Examples/`, or an API the examples call | `just examples-test`, then each `just example-*` the change touches (`just examples` for all) |
+| `Examples/`, or an API the examples call | `just examples-test`, then each `just example-*` the change touches (`just examples` for all, which builds the Android app too and so needs the Android toolchain, `docs/agents/android.md`; `just examples-test` and the `example-*` recipes cover an Apple-only change without it) |
+| `Android/`, `scripts/android.py`, or an API the app calls | `just android-test` (needs the Android SDK and an emulator; say so when they aren't installed) |
 
 ### Pushing
 

@@ -15,3 +15,7 @@ swift/.swiftpm
 # sources, for the Apple apps.
 Examples/.build
 Examples/.swiftpm
+
+# The Android app builds with Gradle and its Swift half with SwiftPM (scripts/android.py); their
+# build directories can hold BUILD files.
+Android

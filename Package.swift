@@ -17,6 +17,7 @@ let products: [Product] = [
     .library(name: "LifecycleKinds", targets: ["LifecycleKinds"]),
     .library(name: "LifecycleListeners", targets: ["LifecycleListeners"]),
     .library(name: "ProcessListeners", targets: ["ProcessListeners"]),
+    .library(name: "AndroidListeners", targets: ["AndroidListeners"]),
     .executable(name: "ProcessLifecycleExample", targets: ["ProcessLifecycleExample"]),
 ]
 
@@ -34,6 +35,8 @@ let targets: [Target] = [
     .target(name: "LifecycleListeners", dependencies: ["LifecycleKinds", "DistributedAppLifecycleMacros", .product(name: "LinkerSetsRuntime", package: "linkersets")], exclude: bazelFiles),
     // Processes
     .target(name: "ProcessListeners", dependencies: ["LifecycleKinds", "DistributedAppLifecycleMacros", .product(name: "LinkerSetsRuntime", package: "linkersets"), .product(name: "ServiceLifecycle", package: "swift-service-lifecycle"), .product(name: "UnixSignals", package: "swift-service-lifecycle")], exclude: bazelFiles),
+    // Android
+    .target(name: "AndroidListeners", dependencies: ["LifecycleKinds", "DistributedAppLifecycleMacros", .product(name: "LinkerSetsRuntime", package: "linkersets")], exclude: bazelFiles),
     // Examples
     .target(name: "ProcessEventPrinting", dependencies: ["ProcessListeners"], exclude: bazelFiles),
     // Macros: compiler plugin
@@ -52,6 +55,7 @@ let targets: [Target] = [
     .testTarget(name: "DistributedAppLifecycleMacrosTests", dependencies: ["DistributedAppLifecycleMacros", .product(name: "SwiftSyntax", package: "swift-syntax"), .product(name: "SwiftSyntaxMacroExpansion", package: "swift-syntax"), .product(name: "SwiftSyntaxMacrosGenericTestSupport", package: "swift-syntax")], exclude: bazelFiles),
     .testTarget(name: "LifecycleListenersTests", dependencies: ["LifecycleListeners", .product(name: "LinkerSets", package: "linkersets"), .product(name: "PropertyBased", package: "swift-property-based"), "DistributedAppLifecycleTestSupport"], exclude: bazelFiles),
     .testTarget(name: "DistributedAppLifecycleTests", dependencies: ["DistributedAppLifecycle", "LifecycleListeners"], exclude: bazelFiles),
+    .testTarget(name: "AndroidListenersTests", dependencies: ["AndroidListeners", .product(name: "LinkerSets", package: "linkersets"), .product(name: "PropertyBased", package: "swift-property-based"), "DistributedAppLifecycleTestSupport"], exclude: bazelFiles),
     .testTarget(name: "ProcessListenersTests", dependencies: ["ProcessListeners", .product(name: "LinkerSets", package: "linkersets"), .product(name: "ServiceLifecycle", package: "swift-service-lifecycle"), .product(name: "ServiceLifecycleTestKit", package: "swift-service-lifecycle"), .product(name: "UnixSignals", package: "swift-service-lifecycle"), .product(name: "PropertyBased", package: "swift-property-based"), "DistributedAppLifecycleTestSupport"], exclude: bazelFiles),
 ]
 

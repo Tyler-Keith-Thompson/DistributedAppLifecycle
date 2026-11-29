@@ -13,7 +13,9 @@ It covers the application delegate on iOS, iPadOS, tvOS, visionOS and Mac Cataly
 and UIKit's scene delegates through `@DistributedSceneDelegate` and `@DistributeSceneDelegates`,
 with listeners of their own for each scene. Executables on Linux and Windows run
 `DistributedProcessLifecycle`, a swift-service-lifecycle `Service`, and every module's
-`@DistributedProcessDelegate` listener hears the process start, get asked to stop and exit.
+`@DistributedProcessDelegate` listener hears the process start, get asked to stop and exit. On
+Android, a Kotlin shim forwards `Application.ActivityLifecycleCallbacks` through JNI, and each
+activity gets `@DistributedActivityDelegate` listeners of its own.
 
 ## Installation
 
@@ -67,7 +69,9 @@ from the app's delegate or a SwiftUI app, the
 [forwarded methods](https://tyler-keith-thompson.github.io/DistributedAppLifecycle/documentation/distributedapplifecycle/forwardedmethods)
 and how their answers combine,
 [listening to a process](https://tyler-keith-thompson.github.io/DistributedAppLifecycle/documentation/distributedapplifecycle/listeningtoaprocess)
-on Linux and Windows, and
+on Linux and Windows,
+[listening to an Android app](https://tyler-keith-thompson.github.io/DistributedAppLifecycle/documentation/distributedapplifecycle/listeningtoanandroidapp),
+and
 [linking a listener's module](https://tyler-keith-thompson.github.io/DistributedAppLifecycle/documentation/distributedapplifecycle/linkinglistenermodules)
 so its listeners are found.
 
@@ -80,6 +84,7 @@ so its listeners are found.
 | `LifecycleKinds` | `LifecycleKind`: the LinkerSets kind of each delegate family's listener records |
 | `LifecycleListeners` | The listener macros `@DistributedAppDelegate` and `@DistributedSceneDelegate`, the forwarding macros `@DistributeAppDelegates` and `@DistributeSceneDelegates`, the protocols listeners conform to (`DistributedApplicationDelegate`, `DistributedSceneDelegate`), `ListenerFamily`, the listeners recorded under one kind, and `SceneDelegateListeners`, one scene's listeners |
 | `ProcessListeners` | `DistributedProcessLifecycle`, the `Service` an executable runs; the listener macro `@DistributedProcessDelegate`, the protocol listeners conform to (`DistributedProcessDelegate`) and `StopRequest`. Imported on its own: `import DistributedAppLifecycle` leaves it out |
+| `AndroidListeners` | The listener macros `@DistributedActivityDelegate` and `@DistributedAndroidApplicationDelegate`, the protocols listeners conform to (`DistributedActivityDelegate`, `DistributedAndroidApplicationDelegate`), `InstanceState`, and on Android the JNI functions the Kotlin shim calls. Imported on its own: `import DistributedAppLifecycle` leaves it out |
 | `DistributedAppLifecycleMacros` | The compiler plugin that expands the macros. No code imports it. |
 
 ## Development

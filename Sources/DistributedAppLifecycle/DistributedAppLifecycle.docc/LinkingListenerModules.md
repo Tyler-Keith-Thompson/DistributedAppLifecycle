@@ -6,8 +6,9 @@ Make sure the linker keeps a module whose listeners nothing names.
 
 An app or an executable finds its listeners at run time, by reading the LinkerSets records the
 listener macros write: ``/LifecycleListeners/DistributedAppDelegate()`` and ``/LifecycleListeners/DistributedSceneDelegate()`` for an app's
-listeners, `@DistributedProcessDelegate` for a process's. Each record sits in the object file of
-the source that declares the listener. If the linker leaves that object file out of the program,
+listeners, `@DistributedProcessDelegate` for a process's, `@DistributedActivityDelegate` and
+`@DistributedAndroidApplicationDelegate` for an Android app's. Each record sits in the object
+file of the source that declares the listener. If the linker leaves that object file out of the program,
 the record goes with it, and the listener never gets an event. Nothing fails to build: the program
 runs with one listener fewer.
 
@@ -99,6 +100,24 @@ func processListenersIncludeTheMetricsListener() {
     let actual = DistributedProcessLifecycle.listenerTypes.map(ObjectIdentifier.init)
 
     #expect(actual.contains(expected))
+}
+```
+
+For an Android app's listeners, read the types that each activity's listeners and the
+application's are created from, in a test target that depends on the modules the app's JNI
+library links:
+
+```swift
+@Test("The app's Android listeners include the screen timer and the cache trimmer")
+func androidListenersIncludeTheScreenTimerAndTheCacheTrimmer() {
+    let expectedActivityListener = ObjectIdentifier(ScreenTimer.self)
+    let expectedApplicationListener = ObjectIdentifier(CacheTrimmer.self)
+
+    let actualActivityListeners = ActivityListeners.listenerTypes.map(ObjectIdentifier.init)
+    let actualApplicationListeners = ApplicationListeners.listenerTypes.map(ObjectIdentifier.init)
+
+    #expect(actualActivityListeners.contains(expectedActivityListener))
+    #expect(actualApplicationListeners.contains(expectedApplicationListener))
 }
 ```
 

@@ -25,4 +25,9 @@ MUTANTS = [
     Mutant("macdelegateisapp", K, "0x646D_6164", "0x6461_7064"),
     Mutant("processdelegateletter", K, "0x6470_7263", "0x6470_7264"),
     Mutant("processdelegateisapp", K, "0x6470_7263", "0x6461_7064"),
+    Mutant("activitydelegateletter", K, "0x6461_6374", "0x6461_6375"),
+    Mutant("activitydelegateisapp", K, "0x6461_6374", "0x6461_7064"),
+    Mutant("androidapplicationdelegateletter", K, "0x6461_6E61", "0x6461_6E62"),
+    # Application listeners filed under the activity listeners' kind.
+    Mutant("androidapplicationdelegateisactivity", K, "0x6461_6E61", "0x6461_6374"),
 ]

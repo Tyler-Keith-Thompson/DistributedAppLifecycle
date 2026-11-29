@@ -34,6 +34,10 @@ SB = "ForwardedToSceneDelegatesMacro.swift"
 WK = "ForwardedDelegateMethod+WatchKit.swift"
 P = "DistributedProcessDelegateMacro.swift"
 PD = "ProcessListenerDiagnostic.swift"
+AN = "AndroidListenerMacro.swift"
+AND = "AndroidListenerDiagnostic.swift"
+AA = "DistributedActivityDelegateMacro.swift"
+AP = "DistributedAndroidApplicationDelegateMacro.swift"
 
 MUTANTS = [
     # AppKit: the listener records another kind, or the tables swap.
@@ -285,4 +289,24 @@ MUTANTS = [
     Mutant("processnotfinalmessage", PD, '"\'\\(macroName)\' applies to a struct, an actor or a final class: mark the class \'final\'"', '"\'\\(macroName)\' applies to a struct, an actor or a final class"'),
     Mutant("processnoinitializermessage", PD, '"\'\\(macroName)\' needs the type to have an \'init()\': each listener is created with it"', '"\'\\(macroName)\' needs the type to have an \'init()\'"'),
     Mutant("processseverity", PD, ".error", ".warning"),
+    # Android: the listeners record another kind, conform to another protocol, or use another
+    # record macro.
+    Mutant("activitykind", AA, "LifecycleKind.activityDelegate", "LifecycleKind.androidApplicationDelegate", nth=1),  # the first is in the doc comment
+    Mutant("androidapplicationkind", AP, "LifecycleKind.androidApplicationDelegate", "LifecycleKind.activityDelegate", nth=1),
+    Mutant("activityprotocol", AA, '"AndroidListeners.DistributedActivityDelegate"', '"DistributedActivityDelegate"'),
+    Mutant("androidrecordmacro", AN, '"androidListenerRecord"', '"lifecycleListenerRecord"'),
+    Mutant("androidextensionprotocols", AN, "!protocols.isEmpty", "true"),
+    Mutant("androidextensionchecks", AN, "refusal(ofListener: declaration, attribute: node) == nil", "true"),
+    # A kind of declaration refused or let through.
+    Mutant("androidrefusesstruct", AN, "if let structure = self.as(StructDeclSyntax.self) { return structure }", "_ = self", mode="stmt"),
+    Mutant("androidrefusesclass", AN, "return self.as(ClassDeclSyntax.self)", "return nil", mode="stmt"),
+    Mutant("androidnotfinal", AN, "!listener.isFinal", "false"),
+    Mutant("androidnoinitializer", AN, "listener.hasInitializerWithoutArguments(mayBeAsync: false)", "true"),
+    # An init() async accepted, though listeners are created synchronously.
+    Mutant("androidasyncinit", AN, "listener.hasInitializerWithoutArguments(mayBeAsync: false)", "listener.hasInitializerWithoutArguments(mayBeAsync: true)"),
+    Mutant("androidnotfinalnode", AN, "listener.classKeyword", "listener.name"),
+    # The messages.
+    Mutant("androidnotastructmessage", AND, '"\'\\(macroName)\' applies to a struct or a final class: each listener is created with \'init()\' on the main actor"', '"\'\\(macroName)\' applies to a struct or a final class"'),
+    Mutant("androidnotfinalmessage", AND, '"\'\\(macroName)\' applies to a struct or a final class: mark the class \'final\'"', '"\'\\(macroName)\' applies to a struct or a final class"'),
+    Mutant("androidseverity", AND, ".error", ".warning"),
 ]

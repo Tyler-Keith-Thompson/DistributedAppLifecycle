@@ -19,5 +19,6 @@
   "trunk": false,
   "watchos": true,
   "tvos": true,
-  "visionos": true
+  "visionos": true,
+  "android": true
 }

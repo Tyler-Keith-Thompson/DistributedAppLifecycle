@@ -137,6 +137,8 @@ MODULES = [
     ("LifecycleListeners", "Discovery", "ListenerFamily: the listeners of one kind, read through LinkerSets and each created once for the process's life; DistributedApplicationDelegate, the app delegate listeners' protocol; @DistributedAppDelegate, the macro that records one; @DistributeAppDelegates, the macro that makes the app's delegate forward its launch methods, state changes, system notices, URLs, user activities and completion-handler methods to every listener, on UIKit and on AppKit, and on watchOS WatchKit's launch and state notices and background tasks, each completed once every listener has handled it, but for a URL session's or Watch Connectivity's, which the session's owner completes; and for scenes, DistributedSceneDelegate, @DistributedSceneDelegate and @DistributeSceneDelegates, whose SceneDelegateListeners gives each scene listeners of its own, created when it connects and released when it disconnects.", ["LifecycleKinds", "DistributedAppLifecycleMacros", "linkersets/LinkerSetsRuntime"]),
     # Processes
     ("ProcessListeners", "Processes", "DistributedProcessDelegate, the protocol of a listener that hears the process start, a request to stop (SIGTERM, SIGINT or SIGHUP, the service group's graceful shutdown, or cancellation) and exit; @DistributedProcessDelegate, the macro that records one; and DistributedProcessLifecycle, the swift-service-lifecycle Service an executable runs, which finds the listeners and tells each of them every event, completing each event once every listener has finished.", ["LifecycleKinds", "DistributedAppLifecycleMacros", "linkersets/LinkerSetsRuntime", "swift-service-lifecycle/ServiceLifecycle", "swift-service-lifecycle/UnixSignals"]),
+    # Android
+    ("AndroidListeners", "Android", "DistributedActivityDelegate, the protocol of a listener that hears one Android activity's lifecycle (Application.ActivityLifecycleCallbacks), created as its activity is created and released once it is destroyed, saving its own keys in the activity's instance state; DistributedAndroidApplicationDelegate, the protocol of a listener that hears the application's creation, memory trims and configuration changes; @DistributedActivityDelegate and @DistributedAndroidApplicationDelegate, the macros that record them; and on Android, the JNI functions a Kotlin shim calls with each callback.", ["LifecycleKinds", "DistributedAppLifecycleMacros", "linkersets/LinkerSetsRuntime"]),
     # Examples
     ("ProcessEventPrinting", "Examples", "ProcessEventPrinter: a process listener that writes each event it hears to standard output, one line each, which ProcessLifecycleExample links without naming it.", ["ProcessListeners"]),
 ]
@@ -179,7 +181,7 @@ EXAMPLE_MODULES = ["ProcessEventPrinting"]
 # and its place in the docs; only the generated umbrella doesn't import it.
 # ProcessListeners: Apple apps import the umbrella, and would otherwise build swift-service-lifecycle
 # for a family only executables on Linux and Windows use.
-NON_UMBRELLA_MODULES = ["ProcessListeners"]
+NON_UMBRELLA_MODULES = ["ProcessListeners", "AndroidListeners"]
 
 # Library modules that import Swift Testing, by name from MODULES: test helpers adopters add to
 # their test targets (a custom Trait, an assertion that records an Issue). Bazel finds Testing only
@@ -236,7 +238,7 @@ GENERATED_SOURCES = {}
 # test's plugin dependency for the host and loads it as a plugin, not as a module. (In the
 # plugin's own package that library's swiftmodule would collide with the plugin's.)
 MACROS = [
-    ("DistributedAppLifecycleMacros", "Macros", "The compiler plugin of @DistributedAppDelegate and @DistributedSceneDelegate (a LinkerSets record of kind \"dapd\", \"dmad\" on macOS, \"dwkd\" on watchOS, or \"dscn\", holding the listener's type, and the refusals of a type that can't be one) and of @DistributeAppDelegates and @DistributeSceneDelegates (the delegate's forwarded methods, each running the delegate's body and then every listener).", ["LifecycleKinds", "linkersets/LinkerSetsMacroSupport", "swift-syntax/SwiftCompilerPlugin", "swift-syntax/SwiftDiagnostics", "swift-syntax/SwiftSyntax", "swift-syntax/SwiftSyntaxBuilder", "swift-syntax/SwiftSyntaxMacros"]),
+    ("DistributedAppLifecycleMacros", "Macros", "The compiler plugin of @DistributedAppDelegate and @DistributedSceneDelegate (a LinkerSets record of kind \"dapd\", \"dmad\" on macOS, \"dwkd\" on watchOS, or \"dscn\", holding the listener's type, and the refusals of a type that can't be one) and of @DistributeAppDelegates and @DistributeSceneDelegates (the delegate's forwarded methods, each running the delegate's body and then every listener), and of the process and Android listener macros (\"dprc\", \"dact\" and \"dana\" records).", ["LifecycleKinds", "linkersets/LinkerSetsMacroSupport", "swift-syntax/SwiftCompilerPlugin", "swift-syntax/SwiftDiagnostics", "swift-syntax/SwiftSyntax", "swift-syntax/SwiftSyntaxBuilder", "swift-syntax/SwiftSyntaxMacros"]),
 ]
 
 # SwiftPM command plugins: (name, verb, description, reason), run with `swift package <verb>`.
@@ -264,6 +266,7 @@ TEST_TARGETS = [
     # LifecycleListeners as well as the umbrella: under Bazel a module's macro plugin reaches only
     # the targets that depend on that module directly, and the README's example uses its macros.
     (f"{PROJECT}Tests", [PROJECT, "LifecycleListeners"]),
+    ("AndroidListenersTests", ["AndroidListeners", "linkersets/LinkerSets", "swift-property-based/PropertyBased", TEST_SUPPORT]),
     ("ProcessListenersTests", ["ProcessListeners", "linkersets/LinkerSets", "swift-service-lifecycle/ServiceLifecycle", "swift-service-lifecycle/ServiceLifecycleTestKit", "swift-service-lifecycle/UnixSignals", "swift-property-based/PropertyBased", TEST_SUPPORT]),
 ]
 
