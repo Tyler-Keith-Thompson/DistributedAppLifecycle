@@ -9,7 +9,8 @@ first. Then every listener that implements the method gets it, in no particular 
 listener answers, every other listener still gets the event. When the delegate doesn't declare a
 method, the macro adds it, so the listeners get the method either way. The exceptions are the
 methods that take a completion handler: declaring one changes what the system does, so the macro
-forwards one only when the delegate declares it.
+forwards one only when the delegate declares it. That holds for either spelling, the one that
+takes a completion handler or the async one Swift imports for it.
 
 ### How answers combine
 
@@ -37,6 +38,12 @@ strongest result any of them reported:
 
 A second call to the same handler is ignored. If the delegate or a listener never calls its
 handler, the system's isn't called either.
+
+A delegate can declare the async spelling instead, such as
+`application(_:didReceiveRemoteNotification:) async -> UIBackgroundFetchResult`. The forwarding
+awaits the delegate's body first, then hands the event to every listener, and returns once all of
+them are done, with the answer combined by the same rules. Listeners can declare either spelling
+too.
 
 ## UIKit
 
@@ -67,6 +74,9 @@ On iOS, iPadOS, tvOS, visionOS and Mac Catalyst, `@DistributeAppDelegates` forwa
 | `application(_:didReceiveRemoteNotification:fetchCompletionHandler:)` | Strongest fetch result, when declared |
 | `application(_:handleEventsForBackgroundURLSession:completionHandler:)` | Called once everyone is done, when declared |
 | `application(_:performActionFor:completionHandler:)` | Any true, when declared |
+| `application(_:didReceiveRemoteNotification:) async` | Strongest fetch result, when declared |
+| `application(_:handleEventsForBackgroundURLSession:) async` | Returns once everyone is done, when declared |
+| `application(_:performActionFor:) async` | Any true, when declared |
 
 In an app that uses scenes, UIKit sends the state changes, URLs and user activities to the scene
 delegate rather than the app's, so the app delegate's methods for them aren't called. Mark the

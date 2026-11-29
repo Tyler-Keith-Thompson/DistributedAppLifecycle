@@ -13,7 +13,8 @@ enum LifecycleLog {
     static var events: [String] = []
 }
 
-// Handles none of the handled events, so a delegate's answer for them is its own.
+// Handles none of the handled events, so a delegate's answer for them is its own. It reports no
+// data for a fetch and fails a quick action, unless the payload's "listener" entry says otherwise.
 @MainActor
 @DistributedAppDelegate
 final class LoggingLifecycleListener: NSObject, UIApplicationDelegate {
@@ -85,7 +86,7 @@ final class LoggingLifecycleListener: NSObject, UIApplicationDelegate {
 
     func application(_ application: UIApplication, didReceiveRemoteNotification userInfo: [AnyHashable: Any], fetchCompletionHandler completionHandler: @escaping (UIBackgroundFetchResult) -> Void) {
         LifecycleLog.events.append("listener: fetch")
-        completionHandler(.noData)
+        completionHandler((userInfo["listener"] as? UInt).flatMap(UIBackgroundFetchResult.init(rawValue:)) ?? .noData)
     }
 
     func application(_ application: UIApplication, handleEventsForBackgroundURLSession identifier: String, completionHandler: @escaping () -> Void) {
@@ -95,7 +96,7 @@ final class LoggingLifecycleListener: NSObject, UIApplicationDelegate {
 
     func application(_ application: UIApplication, performActionFor shortcutItem: UIApplicationShortcutItem, completionHandler: @escaping (Bool) -> Void) {
         LifecycleLog.events.append("listener: shortcut")
-        completionHandler(false)
+        completionHandler(shortcutItem.userInfo?["listener"] as? Bool ?? false)
     }
 
     func application(_ app: UIApplication, open url: URL, options: [UIApplication.OpenURLOptionsKey: Any] = [:]) -> Bool {
@@ -234,6 +235,41 @@ final class CompletingFixtureAppDelegate: NSObject, UIApplicationDelegate {
     func application(_ application: UIApplication, performActionFor shortcutItem: UIApplicationShortcutItem, completionHandler: @escaping (Bool) -> Void) {
         LifecycleLog.events.append("app: shortcut")
         completionHandler(true)
+    }
+}
+
+/// An app delegate that declares the async spelling of every method that takes a completion
+/// handler, each recording its name in `events` after a suspension and answering `fetchResult`, or
+/// `performs` for a quick action.
+///
+/// Its own record rather than `LifecycleLog`: a test that awaits lets other tests run meanwhile,
+/// and they empty the log.
+@DistributeAppDelegates
+final class AwaitingFixtureAppDelegate: NSObject, UIApplicationDelegate {
+    let fetchResult: UIBackgroundFetchResult
+    let performs: Bool
+    private(set) var events: [String] = []
+
+    init(fetchResult: UIBackgroundFetchResult, performs: Bool) {
+        self.fetchResult = fetchResult
+        self.performs = performs
+    }
+
+    func application(_ application: UIApplication, didReceiveRemoteNotification userInfo: [AnyHashable: Any]) async -> UIBackgroundFetchResult {
+        await Task.yield()
+        events.append("app: fetch")
+        return fetchResult
+    }
+
+    func application(_ application: UIApplication, handleEventsForBackgroundURLSession identifier: String) async {
+        await Task.yield()
+        events.append("app: session")
+    }
+
+    func application(_ application: UIApplication, performActionFor shortcutItem: UIApplicationShortcutItem) async -> Bool {
+        await Task.yield()
+        events.append("app: shortcut")
+        return performs
     }
 }
 

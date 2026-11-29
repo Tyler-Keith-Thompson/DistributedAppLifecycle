@@ -168,12 +168,23 @@ MUTANTS = [
     Mutant("answerasnotice", B, "method.reply", "ForwardedDelegateMethod.Reply.nothing"),
     # A completion method's body dropped, or given its first parameter rather than the handler.
     # (labelforname gives the handler another name than the app's.)
-    Mutant("completiondropsbody", B, r"function.body?.statements.map(\.trimmed) ?? []", "[]"),
+    Mutant("completiondropsbody", B, r"function.body?.statements.map(\.trimmed) ?? []", "[]", nth=0),
     Mutant(
         "completionfirstparameter", B,
         'zip(names, parameters).map { name, parameter in "_ \\(name.text): \\(parameter.type.trimmedDescription)" }.last',
         'zip(names, parameters).map { name, parameter in "_ \\(name.text): \\(parameter.type.trimmedDescription)" }.first',
     ),
+    # An async spelling matched whatever its effects (the synchronous didReceiveRemoteNotification
+    # then gets the async fetch's body), added to a delegate that doesn't declare it, or not
+    # forwarded at all.
+    Mutant("asyncanyeffects", FM, "method.reply.isAsynchronous == function.isAsynchronous", "true"),
+    Mutant("addsasyncmethods", FM, "!reply.isAsynchronous", "true"),
+    Mutant("asyncfetchnotasync", FM, '.asynchronous(returning: "UIKit.UIBackgroundFetchResult")', "ForwardedDelegateMethod.Reply.completionHandler"),
+    # An async spelling's body dropped, its return type lost, or the forwarding's answer not
+    # returned.
+    Mutant("asyncdropsbody", B, r"function.body?.statements.map(\.trimmed) ?? []", "[]", nth=1),
+    Mutant("asyncreturnclause", B, 'function.signature.returnClause.map { " " + $0.trimmedDescription } ?? ""', '""'),
+    Mutant("asyncnotreturned", B, r'"return await \(forwarding)"', r'"await \(forwarding)"'),
     # A notice drops the app's body, doesn't call it, or doesn't call the listeners.
     Mutant("noticedropsbody", B, "!body.statements.isEmpty", "false"),
     Mutant("noticebodynotcalled", B, r'"\(appBody)()"', '"()"'),

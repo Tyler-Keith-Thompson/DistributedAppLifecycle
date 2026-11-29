@@ -52,6 +52,15 @@ public struct ForwardedDelegateMethod: Hashable, Sendable {
         case answer(Answer)
         /// It calls the completion handler it takes last, once it and every listener are done.
         case completionHandler
+        /// It is the async spelling Swift imports for a method that takes a completion handler: it
+        /// returns, with a value of the type given or nothing for `nil`, once it and every
+        /// listener are done.
+        case asynchronous(returning: String?)
+
+        /// Whether the method is async.
+        var isAsynchronous: Bool {
+            if case .asynchronous = self { true } else { false }
+        }
     }
 
     /// What a method does to the listeners a delegate holds of its own, besides forwarding to them.
@@ -88,6 +97,9 @@ public struct ForwardedDelegateMethod: Hashable, Sendable {
     /// The forwarded method among `methods` that `function` declares, or `nil` when it declares
     /// another.
     ///
+    /// An async declaration is only ever an async method, and a synchronous one only a
+    /// synchronous method, as UIKit has synchronous methods of the async spellings' labels.
+    ///
     /// - Parameters:
     ///   - function: A method of the delegate.
     ///   - methods: The methods the macro forwards.
@@ -97,6 +109,7 @@ public struct ForwardedDelegateMethod: Hashable, Sendable {
         let types = parameters.map { $0.type.unqualified }
         guard let method = methods.first(where: { method in
             method.baseName == function.name.text && method.parameters.map(\.label) == labels
+                && method.reply.isAsynchronous == function.isAsynchronous
                 && (!method.isOverloaded || method.parameters.map(\.unqualifiedType) == types)
         }) else {
             return nil
@@ -152,7 +165,7 @@ public struct ForwardedDelegateMethod: Hashable, Sendable {
     }
 
     /// The call that hands the event to every listener, with the app's answer for a method that
-    /// answers, or the app's body for one that takes a completion handler.
+    /// answers, or the app's body for one that takes a completion handler or is async.
     ///
     /// - Parameters:
     ///   - listeners: The expression whose method of this method's name forwards the event.
@@ -160,7 +173,7 @@ public struct ForwardedDelegateMethod: Hashable, Sendable {
     ///   - appAnswer: The name of the constant holding the app's own answer, for a method that
     ///     answers.
     ///   - appBody: The name of the local function holding the app's own body, for a method that
-    ///     takes a completion handler.
+    ///     takes a completion handler or is async.
     func forwarding(to listeners: String, arguments: [TokenSyntax], appAnswer: TokenSyntax, appBody: TokenSyntax) -> ExprSyntax {
         let labeled = zip(parameters, arguments).map { parameter, argument in
             parameter.label == "_" ? argument.text : "\(parameter.label): \(argument.text)"
@@ -247,6 +260,16 @@ extension ForwardedDelegateMethod {
             ],
             reply: .completionHandler
         ),
+        // The async spellings Swift imports for the three above, which share their selectors, so a
+        // delegate declares one spelling or the other. The synchronous
+        // `application(_:didReceiveRemoteNotification:)`, deprecated, has the fetch one's labels
+        // and isn't forwarded.
+        .application(
+            [Parameter(label: "didReceiveRemoteNotification", name: "userInfo", type: "[AnyHashable: Any]")],
+            reply: .asynchronous(returning: "UIKit.UIBackgroundFetchResult")
+        ),
+        .application([Parameter(label: "handleEventsForBackgroundURLSession", name: "identifier", type: "String")], reply: .asynchronous(returning: nil)),
+        .application([Parameter(label: "performActionFor", name: "shortcutItem", type: "UIKit.UIApplicationShortcutItem")], reply: .asynchronous(returning: "Bool")),
     ]
 
     /// A launch method, `application(_:<label>:)`, whose answer says whether to go on.
@@ -261,11 +284,11 @@ extension ForwardedDelegateMethod {
 
     /// A method named `application`, which takes the app and then `parameters`.
     ///
-    /// A method that takes a completion handler is forwarded only when the app's delegate declares
-    /// it: implementing one changes what the system does (it expects a background mode, or hands
-    /// the delegate a shortcut).
+    /// A method that takes a completion handler, or its async spelling, is forwarded only when the
+    /// app's delegate declares it: implementing one changes what the system does (it expects a
+    /// background mode, or hands the delegate a shortcut).
     fileprivate static func application(_ parameters: [Parameter], reply: Reply) -> Self {
-        Self(baseName: "application", parameters: [.application] + parameters, reply: reply, isAddedWhenMissing: reply != .completionHandler)
+        Self(baseName: "application", parameters: [.application] + parameters, reply: reply, isAddedWhenMissing: reply != .completionHandler && !reply.isAsynchronous)
     }
 }
 
@@ -275,6 +298,7 @@ extension ForwardedDelegateMethod.Reply {
         switch self {
         case .nothing, .completionHandler: ""
         case .answer(let answer): " -> \(answer.type)"
+        case .asynchronous(let type): " async" + (type.map { " -> \($0)" } ?? "")
         }
     }
 
@@ -283,7 +307,7 @@ extension ForwardedDelegateMethod.Reply {
         switch self {
         case .nothing: []
         case .answer: ["appAnswer: \(appAnswer.text)"]
-        case .completionHandler: ["appBody: \(appBody.text)"]
+        case .completionHandler, .asynchronous: ["appBody: \(appBody.text)"]
         }
     }
 }
@@ -329,6 +353,11 @@ extension [TokenKind] {
 }
 
 extension FunctionDeclSyntax {
+    /// Whether the function is declared `async`.
+    fileprivate var isAsynchronous: Bool {
+        signature.effectSpecifiers?.asyncSpecifier != nil
+    }
+
     /// Whether the function carries an attribute named `name`, as written.
     func hasAttribute(named name: String) -> Bool {
         attributes.contains { $0.as(AttributeSyntax.self)?.attributeName.trimmedDescription == name }

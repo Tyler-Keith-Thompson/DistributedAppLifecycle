@@ -48,6 +48,10 @@
 ///   listener get a completion handler of their own, and the system's is called once, after all
 ///   of them have called theirs. Its result is the strongest reported: new data over a failure
 ///   over no data, or, for a quick action, `true` if the delegate or any listener performed it.
+/// - Their async spellings, `application(_:didReceiveRemoteNotification:)`,
+///   `application(_:handleEventsForBackgroundURLSession:)` and `application(_:performActionFor:)`,
+///   on the same terms. The forwarding awaits the delegate's body, then hands the event to every
+///   listener, and returns once all of them are done, with the result combined the same way.
 ///
 /// In an app that uses scenes, UIKit sends the state changes, URLs and user activities to the
 /// scene delegate rather than the app's, so the app delegate's methods for them aren't called.

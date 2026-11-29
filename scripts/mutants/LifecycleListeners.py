@@ -174,6 +174,23 @@ MUTANTS = [
     Mutant("shortcutapphandler", C, "appBody(handlers[0])", "appBody(handlers[handlers.count - 1])", nth=1),
     Mutant("shortcutunimplemented", C, "handler(false)", "handler(true)"),
     Mutant("shortcutimplemented", C, "listener.application?(application, performActionFor: shortcutItem, completionHandler: handler) != nil", "listener.application?(application, performActionFor: shortcutItem, completionHandler: handler) == nil"),
+    # The async spellings ignore the app's answer or the listeners', or return before the listeners
+    # are done. (`await` can't sit in a ternary, so the app's body is dropped by a statement mutant
+    # for the background session alone; the others' app answers are ignored instead.)
+    Mutant("asyncfetchignoresapp", C, "appHandler(appResult)", "appHandler(.noData)"),
+    Mutant("asyncfetchignoreslisteners", C, "{ continuation.resume(returning: $0) }", "{ _ in continuation.resume(returning: appResult) }", nth=0),
+    Mutant("asyncsessionskipsapp", C, "await appBody()", "_ = identifier", mode="stmt", nth=1),
+    Mutant(
+        "asyncsessionskipslisteners", C,
+        """await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+            self.application(application, handleEventsForBackgroundURLSession: identifier, completionHandler: { continuation.resume() }) { appHandler in
+                appHandler()
+            }
+        }""",
+        "_ = identifier", mode="stmt",
+    ),
+    Mutant("asyncshortcutignoresapp", C, "appHandler(appPerformed)", "appHandler(false)"),
+    Mutant("asyncshortcutignoreslisteners", C, "{ continuation.resume(returning: $0) }", "{ _ in continuation.resume(returning: appPerformed) }", nth=1),
     # Scenes: every scene shares the cached listeners, which disconnect never releases.
     Mutant("scenesharescached", F, "createAll()", "listeners", nth=1),
     # Scenes: the production family reads another kind's records.

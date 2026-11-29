@@ -118,8 +118,9 @@ listeners as the scene connects and releases them once it has disconnected.
   declared twice.
 - Name every parameter of a forwarded method, since the listeners get the arguments too.
 - Declare a method that takes a completion handler, such as
-  `application(_:didReceiveRemoteNotification:fetchCompletionHandler:)`, to have it forwarded.
-  Declaring one changes what the system does, so the macro never adds it.
+  `application(_:didReceiveRemoteNotification:fetchCompletionHandler:)`, or its async spelling,
+  `application(_:didReceiveRemoteNotification:) async -> UIBackgroundFetchResult`, to have it
+  forwarded. Declaring one changes what the system does, so the macro never adds either spelling.
 - On watchOS, take out the delegate's own calls that complete background tasks in `handle(_:)`.
   The forwarding completes each task once every listener has handled it, and a task completed
   twice is reported to WatchKit twice. URL-session and Watch Connectivity tasks are the exception:

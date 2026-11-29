@@ -81,6 +81,20 @@ extension DelegateForwardingMacro {
                 """,
                 "\(forwarding)",
             ]
+        case .asynchronous:
+            // The app's body keeps the return clause it was declared with, which its `return`s are
+            // written for. The forwarding awaits it before handing the event to any listener, then
+            // returns once every listener is done.
+            let returnClause = function.signature.returnClause.map { " " + $0.trimmedDescription } ?? ""
+            let statements = CodeBlockItemListSyntax(function.body?.statements.map(\.trimmed) ?? []).formatted()
+            return [
+                """
+                func \(appBody)() async\(raw: returnClause) {
+                    \(statements)
+                }
+                """,
+                "return await \(forwarding)",
+            ]
         }
     }
 }

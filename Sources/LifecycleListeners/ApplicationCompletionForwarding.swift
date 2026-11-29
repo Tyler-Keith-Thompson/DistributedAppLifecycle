@@ -38,6 +38,40 @@ extension ListenerFamily where Listener == any DistributedApplicationDelegate {
         }
     }
 
+    /// Hands a remote notification to the app's async body and then every listener, and returns
+    /// the strongest result once all of them are done.
+    ///
+    /// The async spelling of
+    /// `application(_:didReceiveRemoteNotification:fetchCompletionHandler:appBody:)`: it awaits
+    /// the app's body before any listener gets the notification, then combines the app's result
+    /// with the listeners' as that method does. If a listener never calls its handler, it never
+    /// returns.
+    ///
+    /// `@DistributeAppDelegates` calls this with the app's own method body.
+    ///
+    /// - Parameters:
+    ///   - application: The app, as the system passed it.
+    ///   - userInfo: The notification's payload, as the system passed it.
+    ///   - appBody: The app's own method body.
+    /// - Returns: `.newData` if anyone reported it, else `.failed` if anyone reported it, else
+    ///   `.noData`.
+    /// - Complexity: O(*n*) in the listeners.
+    @MainActor
+    public func application(
+        _ application: UIApplication,
+        didReceiveRemoteNotification userInfo: [AnyHashable: Any],
+        appBody: @MainActor () async -> UIBackgroundFetchResult
+    ) async -> UIBackgroundFetchResult {
+        let appResult = await appBody()
+        // The completion-handler spelling, with the app's part already done, so both spellings
+        // combine the same way.
+        return await withCheckedContinuation { continuation in
+            self.application(application, didReceiveRemoteNotification: userInfo, fetchCompletionHandler: { continuation.resume(returning: $0) }) { appHandler in
+                appHandler(appResult)
+            }
+        }
+    }
+
     /// Hands a background URL session's events to the app and every listener, and calls the
     /// system's handler once all of them have called theirs.
     ///
@@ -70,6 +104,36 @@ extension ListenerFamily where Listener == any DistributedApplicationDelegate {
             // the system's handler up.
             let implemented = listener.application?(application, handleEventsForBackgroundURLSession: identifier, completionHandler: { handler(()) }) != nil
             if !implemented { handler(()) }
+        }
+    }
+
+    /// Hands a background URL session's events to the app's async body and then every listener,
+    /// and returns once all of them are done.
+    ///
+    /// The async spelling of
+    /// `application(_:handleEventsForBackgroundURLSession:completionHandler:appBody:)`: it awaits
+    /// the app's body before any listener gets the events. If a listener never calls its handler,
+    /// it never returns.
+    ///
+    /// `@DistributeAppDelegates` calls this with the app's own method body.
+    ///
+    /// - Parameters:
+    ///   - application: The app, as the system passed it.
+    ///   - identifier: The session's identifier, as the system passed it.
+    ///   - appBody: The app's own method body.
+    /// - Complexity: O(*n*) in the listeners.
+    @MainActor
+    public func application(
+        _ application: UIApplication,
+        handleEventsForBackgroundURLSession identifier: String,
+        appBody: @MainActor () async -> Void
+    ) async {
+        await appBody()
+        // The completion-handler spelling, with the app's part already done.
+        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+            self.application(application, handleEventsForBackgroundURLSession: identifier, completionHandler: { continuation.resume() }) { appHandler in
+                appHandler()
+            }
         }
     }
 
@@ -106,6 +170,37 @@ extension ListenerFamily where Listener == any DistributedApplicationDelegate {
             // the system's handler up.
             let implemented = listener.application?(application, performActionFor: shortcutItem, completionHandler: handler) != nil
             if !implemented { handler(false) }
+        }
+    }
+
+    /// Hands a home screen quick action to the app's async body and then every listener, and
+    /// returns `true` once all of them are done if any of them succeeded.
+    ///
+    /// The async spelling of `application(_:performActionFor:completionHandler:appBody:)`: it
+    /// awaits the app's body before any listener gets the quick action, then combines the app's
+    /// result with the listeners' as that method does. If a listener never calls its handler, it
+    /// never returns.
+    ///
+    /// `@DistributeAppDelegates` calls this with the app's own method body.
+    ///
+    /// - Parameters:
+    ///   - application: The app, as the system passed it.
+    ///   - shortcutItem: The quick action, as the system passed it.
+    ///   - appBody: The app's own method body.
+    /// - Returns: Whether the app or any listener performed the quick action.
+    /// - Complexity: O(*n*) in the listeners.
+    @MainActor
+    public func application(
+        _ application: UIApplication,
+        performActionFor shortcutItem: UIApplicationShortcutItem,
+        appBody: @MainActor () async -> Bool
+    ) async -> Bool {
+        let appPerformed = await appBody()
+        // The completion-handler spelling, with the app's part already done.
+        return await withCheckedContinuation { continuation in
+            self.application(application, performActionFor: shortcutItem, completionHandler: { continuation.resume(returning: $0) }) { appHandler in
+                appHandler(appPerformed)
+            }
         }
     }
     #endif
