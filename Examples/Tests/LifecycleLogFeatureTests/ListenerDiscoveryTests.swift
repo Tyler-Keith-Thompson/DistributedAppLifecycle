@@ -1,5 +1,5 @@
 #if canImport(UIKit) || canImport(AppKit)
-import LifecycleListeners
+import DistributedAppLifecycle
 import LifecycleLogFeature
 import Testing
 

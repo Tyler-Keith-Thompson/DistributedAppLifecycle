@@ -3,7 +3,7 @@
 // connects.
 
 #if canImport(UIKit) && !os(watchOS)
-import LifecycleListeners
+import DistributedAppLifecycle
 import UIKit
 
 /// Records the events its scene sends in the application listener's log, so the screen shows both

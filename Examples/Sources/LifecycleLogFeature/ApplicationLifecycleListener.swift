@@ -3,7 +3,7 @@
 // delegate finds the record at run time.
 
 #if canImport(UIKit) && !os(watchOS)
-import LifecycleListeners
+import DistributedAppLifecycle
 import UIKit
 
 /// Records the application delegate events it receives in its log.
@@ -57,7 +57,7 @@ package final class ApplicationLifecycleListener: NSObject, UIApplicationDelegat
     }
 }
 #elseif os(watchOS)
-import LifecycleListeners
+import DistributedAppLifecycle
 import WatchKit
 
 /// Records the application delegate events it receives in its log.
@@ -89,7 +89,7 @@ package final class ApplicationLifecycleListener: NSObject, WKApplicationDelegat
 }
 #elseif canImport(AppKit)
 import AppKit
-import LifecycleListeners
+import DistributedAppLifecycle
 
 /// Records the application delegate events it receives in its log.
 @MainActor

@@ -3,7 +3,7 @@
 // the app, such as the feature module's, which this file never names.
 
 #if os(iOS) || os(visionOS)
-import LifecycleListeners
+import DistributedAppLifecycle
 import UIKit
 
 /// The app's delegate, which forwards its events to every application delegate listener.
@@ -22,7 +22,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
     }
 }
 #elseif os(watchOS)
-import LifecycleListeners
+import DistributedAppLifecycle
 import WatchKit
 
 /// The app's delegate, which forwards its events to every application delegate listener.
@@ -30,7 +30,7 @@ import WatchKit
 final class AppDelegate: NSObject, WKApplicationDelegate {}
 #elseif os(macOS)
 import AppKit
-import LifecycleListeners
+import DistributedAppLifecycle
 
 /// The app's delegate, which forwards its events to every application delegate listener.
 @DistributeAppDelegates

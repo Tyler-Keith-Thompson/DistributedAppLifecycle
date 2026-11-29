@@ -16,7 +16,7 @@ swift_library(
     tags = ["manual"],
     deps = [
         "//Examples/Sources/LifecycleLogFeature",
-        "//Sources/LifecycleListeners",
+        "//Sources/DistributedAppLifecycle",
     ],
 )
 

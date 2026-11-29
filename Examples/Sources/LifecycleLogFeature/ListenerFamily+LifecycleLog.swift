@@ -1,5 +1,5 @@
 #if canImport(UIKit) || canImport(AppKit)
-import LifecycleListeners
+import DistributedAppLifecycle
 
 extension ListenerFamily where Listener == any DistributedApplicationDelegate {
     /// The log of this module's application delegate listener: the instance the family created,

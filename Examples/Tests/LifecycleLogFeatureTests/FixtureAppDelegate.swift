@@ -3,7 +3,7 @@
 
 #if !canImport(UIKit) && canImport(AppKit)
 import AppKit
-import LifecycleListeners
+import DistributedAppLifecycle
 
 /// An app delegate that declares no method, so every one it has is the forwarding's.
 @DistributeAppDelegates

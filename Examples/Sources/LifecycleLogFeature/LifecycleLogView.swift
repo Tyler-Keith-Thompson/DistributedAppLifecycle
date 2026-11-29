@@ -1,5 +1,5 @@
 #if canImport(SwiftUI) && (canImport(UIKit) || canImport(AppKit))
-import LifecycleListeners
+import DistributedAppLifecycle
 import SwiftUI
 
 /// The screen every example app shows: the lifecycle events this module's listeners received,

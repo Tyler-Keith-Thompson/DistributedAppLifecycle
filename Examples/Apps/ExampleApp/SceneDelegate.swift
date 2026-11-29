@@ -1,5 +1,5 @@
 #if os(iOS) || os(visionOS)
-import LifecycleListeners
+import DistributedAppLifecycle
 import UIKit
 
 /// Each scene's delegate, which forwards its scene's events to that scene's listeners, one of each
