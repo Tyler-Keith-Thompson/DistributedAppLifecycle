@@ -109,6 +109,10 @@ extension [any DistributedBackgroundTaskHandler] {
     ///
     /// At once rather than in turn, so a handler that waits for another's work can't hold it up.
     fileprivate func handleBackgroundTasks(_ backgroundTasks: Set<WKRefreshBackgroundTask>) async {
+        // A plain closure, not `{ @MainActor in … }`: the handler's method is main-actor isolated,
+        // so awaiting it hops there anyway. Annotating the closure crashed Swift 6.4.2's
+        // region-isolation checker, and on its own it fails with SendingClosureRisksDataRace in
+        // 6.4.2 and 6.4.3 (DAL-27).
         await withDiscardingTaskGroup { group in
             for handler in self { group.addTask { await handler.handleBackgroundTasks(backgroundTasks) } }
         }
