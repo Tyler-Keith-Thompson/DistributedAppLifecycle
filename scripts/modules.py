@@ -64,6 +64,17 @@ PACKAGES = [
 # `#if canImport`. //:package_swift_test leaves their products out of its comparison.
 APPLE_ONLY_PACKAGES = []
 
+# Packages that build everywhere but WebAssembly (those on NIOPosix, such as Hummingbird or Vapor), by
+# identity. SwiftPM links their products on every other platform (`.when(platforms:)`), so the
+# package still builds for wasm32-wasi, where the code using them is left out by `#if canImport`.
+# Bazel never builds for WASI, so it links them everywhere, and //:package_swift_test leaves their
+# products out of its comparison.
+# Empty: every package builds for wasm32-wasi. LinkerSets reads its records from the Wasm
+# `linker_sets` section, swift-service-lifecycle's UnixSignals builds there and traps nothing (WASI
+# has no signals), and swift-syntax builds only for the host, as the macros' plugin. Only
+# ProcessSignalTests, which starts a child process and sends it signals, is under `#if !os(WASI)`.
+NON_WASI_PACKAGES = []
+
 # What the Windows job (.github/workflows/Windows.yml) leaves out. SwiftPM builds and tests the
 # package there; Bazel never builds for Windows, so neither table changes a BUILD.bazel.
 #
@@ -342,6 +353,7 @@ MACOS_MINIMUM = "15.0"
 # swift:<SWIFT> and swift-bazel:<SWIFT>-<bazel> images, the Docker image's base and the minimum the
 # docs state. SWIFT_TOOLCHAIN is the swift.org release swiftly installs where Xcode's toolchain falls
 # short.
+# just wasi-test builds with it and its WebAssembly SDK.
 # To raise the floor, change both and run `just modules`: it writes them into the generated
 # manifests and replaces the previous ones in SWIFT_SITES. CI needs a swift-bazel image of the new
 # version (the project template's ci-image/build.sh publishes them).
@@ -356,7 +368,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SWIFT_SITES = [
     "Fuzz/Package.swift", "Explore/Package.swift", "Examples/Package.swift",
     ".github/workflows/*.yml", "Dockerfile", "justfile",
-    "scripts/fuzz.py", "Explore/build.sh", "tools/embedded-swift", "tools/swift_rules.bzl",
+    "scripts/wasi_test.py", "scripts/fuzz.py", "Explore/build.sh", "tools/embedded-swift", "tools/swift_rules.bzl",
     "README.md", "AGENTS.md", "docs/agents/*.md", ".github/README.md", ".github/docs/*.md", "Fuzz/README.md", "Explore/README.md", "Examples/README.md",
 ]
 
@@ -684,6 +696,9 @@ def check():
                 "such as range:603.0.0..<605.0.0")
             assert semantic_version(lower) < semantic_version(upper), \
                 f"PACKAGES gives {name} {version!r}, whose lower bound isn't below its upper"
+    for name in NON_WASI_PACKAGES:
+        assert name in packages, f"NON_WASI_PACKAGES names unknown package {name}"
+        assert name not in APPLE_ONLY_PACKAGES, f"{name} is Apple-only, which already leaves WASI out"
     for name in NON_WINDOWS_PACKAGES:
         assert name in packages, f"NON_WINDOWS_PACKAGES names unknown package {name}"
         assert name not in APPLE_ONLY_PACKAGES, f"{name} is Apple-only, which already leaves Windows out"
@@ -859,9 +874,12 @@ def simulator_labels(name):
 def spm_dep(d):
     if "/" in d:
         package, product = d.split("/")
-        condition = ", condition: .when(platforms: applePlatforms)" if package in APPLE_ONLY_PACKAGES else ""
+        condition = (", condition: .when(platforms: applePlatforms)" if package in APPLE_ONLY_PACKAGES
+                     else ", condition: .when(platforms: nonWASIPlatforms)" if package in NON_WASI_PACKAGES else "")
         if package in NON_WINDOWS_PACKAGES:
             condition = ", condition: .when(platforms: nonWindowsPlatforms)"
+            if package in NON_WASI_PACKAGES:
+                condition = ", condition: .when(platforms: nonWASIOrWindowsPlatforms)"
         return f'.product(name: "{product}", package: "{package}"{condition})'
     return f'"{d}"'
 
@@ -1046,6 +1064,21 @@ def exclude_arg(path):
     return ""
 
 
+def exit_test_files(directory, excludes):
+    """Swift files under `directory` (outside `excludes`) holding an exit test, as a Swift array literal."""
+    root = os.path.join(ROOT, directory)
+    found = []
+    for folder, _, files in sorted(os.walk(root)):
+        for file in sorted(files):
+            rel = os.path.relpath(os.path.join(folder, file), root)
+            if not file.endswith(".swift") or any(rel.startswith(e) for e in excludes):
+                continue
+            with open(os.path.join(folder, file), encoding="utf-8") as f:
+                if "processExitsWith" in f.read():
+                    found.append(rel)
+    return "[" + ", ".join(f'"{f}"' for f in found) + "]"
+
+
 def package_swift():
     lines = [
         f"// swift-tools-version: {SWIFT}",
@@ -1060,11 +1093,31 @@ def package_swift():
         "// Every target directory holds a BUILD.bazel, which SwiftPM must be told to ignore.",
         'let bazelFiles = ["BUILD.bazel"]',
         "",
+        f"// The WebAssembly test run (scripts/wasi_test.py) sets {PROJECT.upper()}_WASI_TESTS to a comma-separated",
+        "// list of test targets: the package then declares only those, as one binary of every target",
+        "// can pass wasmtime's limit of a million functions, and leaves out each test file with an exit",
+        "// test, since WASI cannot start a child process. Unset, nothing changes.",
+        f'let wasiTests = Context.environment["{PROJECT.upper()}_WASI_TESTS"].map {{ Set($0.split(separator: ",").map(String.init)) }}',
+        "",
+        "func testExcludes(_ excludes: [String], wasi exitTestFiles: [String]) -> [String] {",
+        "    wasiTests == nil ? excludes : excludes + exitTestFiles",
+        "}",
+        "",
     ]
     if APPLE_ONLY_PACKAGES:
         lines += [
             "// Where the Apple-only packages' products are linked (APPLE_ONLY_PACKAGES in scripts/modules.py).",
             "let applePlatforms: [Platform] = [.macOS, .macCatalyst, .iOS, .tvOS, .watchOS, .visionOS]",
+            "",
+        ]
+    if NON_WASI_PACKAGES:
+        lines += [
+            "// Where the packages that don't build for WebAssembly have their products linked: every",
+            "// platform but WASI (NON_WASI_PACKAGES in scripts/modules.py).",
+            "let nonWASIPlatforms: [Platform] = [",
+            "    .macOS, .macCatalyst, .iOS, .tvOS, .watchOS, .visionOS, .driverKit,",
+            "    .linux, .windows, .android, .openbsd,",
+            "]",
             "",
         ]
     if NON_WINDOWS_PACKAGES:
@@ -1077,6 +1130,15 @@ def package_swift():
             "]",
             "",
         ]
+        if set(NON_WINDOWS_PACKAGES) & set(NON_WASI_PACKAGES):
+            lines += [
+                "// Where the packages that build for neither WebAssembly nor Windows have their products linked.",
+                "let nonWASIOrWindowsPlatforms: [Platform] = [",
+                "    .macOS, .macCatalyst, .iOS, .tvOS, .watchOS, .visionOS, .driverKit,",
+                "    .linux, .android, .openbsd,",
+                "]",
+                "",
+            ]
     if NON_WINDOWS_TARGETS:
         left_out = NON_WINDOWS_TARGETS + [performance_target(t) for t in NON_WINDOWS_TARGETS if t in PERFORMANCE_TESTS]
         lines += [
@@ -1152,7 +1214,7 @@ def package_swift():
         dl = ", ".join(spm_dep(d) for d in deps)
         files = excluded(f"Tests/{name}")
         ex = "[" + ", ".join(f'"{f}"' for f in files) + "]" if files != ["BUILD.bazel"] else "bazelFiles"
-        lines.append(f'    .testTarget(name: "{name}", dependencies: [{dl}], exclude: {ex}{resources_arg(name)}{swift_settings_arg(name)}),')
+        lines.append(f'    .testTarget(name: "{name}", dependencies: [{dl}], exclude: testExcludes({ex}, wasi: {exit_test_files(f"Tests/{name}", files)}){resources_arg(name)}{swift_settings_arg(name)}),')
     if PERFORMANCE_TESTS:
         lines += [
             "",
@@ -1161,7 +1223,7 @@ def package_swift():
         for name, deps in TEST_TARGETS:
             if name in PERFORMANCE_TESTS:
                 dl = ", ".join(spm_dep(d) for d in deps)
-                lines.append(f'    .testTarget(name: "{performance_target(name)}", dependencies: [{dl}], path: "Tests/{name}/Performance"{resources_arg(performance_target(name))}{swift_settings_arg(performance_target(name))}),')
+                lines.append(f'    .testTarget(name: "{performance_target(name)}", dependencies: [{dl}], path: "Tests/{name}/Performance", exclude: testExcludes([], wasi: {exit_test_files(f"Tests/{name}/Performance", [])}){resources_arg(performance_target(name))}{swift_settings_arg(performance_target(name))}),')
     lines += [
         "]",
         "",
@@ -1188,6 +1250,7 @@ def target_list():
     """The manifest's expression for the targets it declares: `targets`, filtered for each build that
     declares fewer (the WebAssembly tests' and Windows')."""
     filters = []
+    filters.append("$0.type != .test || wasiTests?.contains($0.name) ?? true")
     if NON_WINDOWS_TARGETS:
         filters.append("!nonWindowsTargets.contains($0.name)")
     if len(filters) > 1:
@@ -1809,7 +1872,14 @@ def main():
                  "can merge a second copy in); keep one, holding this project's rows, and delete the other")
     check()
     # Before the record is rewritten: it names the versions the sites hold now.
-    replace_swift(ROOT, recorded_swift(ROOT) or (SWIFT, SWIFT_TOOLCHAIN), (SWIFT, SWIFT_TOOLCHAIN))
+    for path in replace_swift(ROOT, recorded_swift(ROOT) or (SWIFT, SWIFT_TOOLCHAIN), (SWIFT, SWIFT_TOOLCHAIN)):
+        if not path.endswith(".yml"):
+            continue
+        with open(path) as file:
+            if "WASM_SDK_SHA256" in file.read():
+                # A checksum can't be derived from the version; swift.org publishes it with the SDK.
+                print(f"{os.path.relpath(path, ROOT)}: WASM_SDK_URL now names Swift {SWIFT_TOOLCHAIN}'s WebAssembly SDK; "
+                      "set WASM_SDK_SHA256 to its checksum (swift.org's install page lists it)", file=sys.stderr)
     write(os.path.join(ROOT, "tools", "swift_version.bzl"), swift_version_bzl())
     for name, _, description, deps in MODULES:
         d = os.path.join(ROOT, "Sources", name)

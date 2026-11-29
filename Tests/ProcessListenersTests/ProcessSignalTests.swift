@@ -4,9 +4,9 @@
 // (TEST_EXECUTABLES in scripts/modules.py); SwiftPM builds it beside the test bundle.
 //
 // Not on Windows, which has no signals to send: ConsoleControlProcessTests sends a Control-Break
-// there.
+// there. Not on WASI, which has neither signals nor child processes.
 
-#if !os(Windows)
+#if !os(Windows) && !os(WASI)
 import Foundation
 import Testing
 

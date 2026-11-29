@@ -100,6 +100,7 @@ Every shell command gets a timeout. macOS has no `timeout`; use
 | `bazel test //Tests/XTests` | One test target (`just test-one //Tests/XTests`) |
 | `just filter <pattern>` | Tests whose name matches |
 | `just mutate <Module> [--all]` | Mutation testing: every planted bug in `scripts/mutants/<Module>.py` must be caught |
+| `just wasi-test [-c release] [--targets X,Y]` | SwiftPM tests on wasm32-wasi under wasmtime: a 32-bit `Int` |
 | `just examples-test`, `just example-ios` / `-mac` / `-visionos` / `-watchos`, `just examples` | The examples' tests (SwiftPM, in `Examples/`); build one Apple example app; every app, then the tests |
 | `just android`, `just android-test [--avd X]` | The Android app's debug APK; its instrumented tests on the one device `adb` lists, else on an emulator booted without a window |
 | `just windows` | The Windows CI job on the committed HEAD, through a `windows-check/` branch it deletes afterwards; its log when it fails |
@@ -133,7 +134,8 @@ Every shell command gets a timeout. macOS has no `timeout`; use
   That's why the DocC workflow runs on macOS.
 - CI's Bazel jobs run in the project template's `swift-bazel` image: a new `.bazelversion` or
   Swift needs a new tag of it (`docs/agents/swift-version.md`).
-- Exit tests (`#expect(processExitsWith:)`) go in files of their own, apart from the other tests.
+- Exit tests (`#expect(processExitsWith:)`) go in files of their own, apart from the other tests:
+  builds for platforms that cannot start a child process leave those files out.
 - A test target in `WATCH_SIMULATOR_TESTS`, `TVOS_SIMULATOR_TESTS` or `VISIONOS_SIMULATOR_TESTS`
   (`scripts/modules.py`) runs in that simulator (`<Target>WatchSimulator`, `TVSimulator`,
   `VisionSimulator`) and is built and linked for its devices (`<Target>WatchDevice`, ...), under
@@ -141,6 +143,13 @@ Every shell command gets a timeout. macOS has no `timeout`; use
   tests sit under `#if !os(iOS) && !os(watchOS) && !os(tvOS) && !os(visionOS)`. A tvOS or
   visionOS test of code that needs a running app or a scene goes in `HOSTED_SIMULATOR_TESTS` too,
   and runs inside `tools/<platform>:test_host`. `docs/agents/module-graph.md` has the rest.
+
+### 32-bit `Int` (WebAssembly)
+
+watchOS's arm64_32 and wasm32 have a 32-bit `Int`; `just wasi-test` runs the suites there. Before
+changing what runs on WASI, or when a test fails only there, read `docs/agents/wasm.md`: how the
+script builds and runs, and what WASI can't do (exit tests, threads, time limits, resource lookups
+in subdirectories, packages on NIOPosix).
 
 ## Building blocks
 
@@ -188,6 +197,7 @@ Watch for these:
 |---|---|
 | Any library code | `bazel test` for every target in `bazel query 'rdeps(//Tests/..., //Sources/X)'`, then `just test-release` |
 | `scripts/modules.py` | `just modules`, `just test` (which runs `//:package_swift_test`), `just spm` |
+| Integer arithmetic that could overflow, or anything platform-conditional | `just wasi-test -c release --targets XTests` (a 32-bit `Int`) |
 | Code under `#if os(watchOS)`, `os(tvOS)` or `os(visionOS)`, or `tools/apple_simulator` | `bazel test` the target's `<Target><Stem>Simulator` and `<Target><Stem>Device` (`WATCH_SIMULATOR_TESTS`, `TVOS_SIMULATOR_TESTS`, `VISIONOS_SIMULATOR_TESTS`) |
 | Public API under `#if` for a platform, `DOCS_PLATFORMS`, or `tools/docc.bzl` | `just docs` on a Mac, which builds every platform's symbol graph |
 | `Examples/`, or an API the examples call | `just examples-test`, then each `just example-*` the change touches (`just examples` for all, which builds the Android app too and so needs the Android toolchain, `docs/agents/android.md`; `just examples-test` and the `example-*` recipes cover an Apple-only change without it) |

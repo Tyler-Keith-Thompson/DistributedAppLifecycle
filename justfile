@@ -88,6 +88,10 @@ docs:
 mutate module *args="":
     python3 {{PROJECT_ROOT}}/scripts/mutate.py {{module}} {{args}}
 
+[doc('SwiftPM tests on wasm32-wasi under wasmtime, a 32-bit Int, in groups of targets, e.g. just wasi-test, just wasi-test -c release, or just wasi-test --targets GreetingsTests')]
+wasi-test *args="":
+    python3 -u {{PROJECT_ROOT}}/scripts/wasi_test.py {{args}}
+
 [doc('Build every example app, the Android one included (it needs the Android toolchain: docs/agents/android.md), then run the examples’ tests; for an Apple-only change, just examples-test and the example-* recipes need none of it')]
 examples: example-ios example-mac example-visionos example-watchos android examples-test
 

@@ -10,6 +10,16 @@ import PackageDescription
 // Every target directory holds a BUILD.bazel, which SwiftPM must be told to ignore.
 let bazelFiles = ["BUILD.bazel"]
 
+// The WebAssembly test run (scripts/wasi_test.py) sets DISTRIBUTEDAPPLIFECYCLE_WASI_TESTS to a comma-separated
+// list of test targets: the package then declares only those, as one binary of every target
+// can pass wasmtime's limit of a million functions, and leaves out each test file with an exit
+// test, since WASI cannot start a child process. Unset, nothing changes.
+let wasiTests = Context.environment["DISTRIBUTEDAPPLIFECYCLE_WASI_TESTS"].map { Set($0.split(separator: ",").map(String.init)) }
+
+func testExcludes(_ excludes: [String], wasi exitTestFiles: [String]) -> [String] {
+    wasiTests == nil ? excludes : excludes + exitTestFiles
+}
+
 // Typed arrays of their own: as one `Package(...)` expression, a large manifest is too big for
 // the type checker.
 let products: [Product] = [
@@ -54,13 +64,13 @@ let targets: [Target] = [
     // Shared fixtures (data only) for every test target.
     .target(name: "DistributedAppLifecycleTestSupport", path: "Tests/DistributedAppLifecycleTestSupport", exclude: bazelFiles),
 
-    .testTarget(name: "LifecycleKindsTests", dependencies: ["LifecycleKinds", "DistributedAppLifecycleTestSupport"], exclude: bazelFiles),
-    .testTarget(name: "DistributedAppLifecycleMacrosTests", dependencies: ["DistributedAppLifecycleMacros", .product(name: "SwiftSyntax", package: "swift-syntax"), .product(name: "SwiftSyntaxMacroExpansion", package: "swift-syntax"), .product(name: "SwiftSyntaxMacrosGenericTestSupport", package: "swift-syntax")], exclude: bazelFiles),
-    .testTarget(name: "LifecycleListenersTests", dependencies: ["LifecycleListeners", .product(name: "LinkerSets", package: "linkersets"), .product(name: "PropertyBased", package: "swift-property-based"), "DistributedAppLifecycleTestSupport"], exclude: bazelFiles),
-    .testTarget(name: "DistributedAppLifecycleTests", dependencies: ["DistributedAppLifecycle", "LifecycleListeners"], exclude: bazelFiles),
-    .testTarget(name: "AndroidListenersTests", dependencies: ["AndroidListeners", .product(name: "LinkerSets", package: "linkersets"), .product(name: "PropertyBased", package: "swift-property-based"), "DistributedAppLifecycleTestSupport"], exclude: bazelFiles),
-    .testTarget(name: "WindowsListenersTests", dependencies: ["WindowsListeners", .product(name: "PropertyBased", package: "swift-property-based"), "DistributedAppLifecycleTestSupport"], exclude: bazelFiles),
-    .testTarget(name: "ProcessListenersTests", dependencies: ["ProcessListeners", .product(name: "LinkerSets", package: "linkersets"), .product(name: "ServiceLifecycle", package: "swift-service-lifecycle"), .product(name: "ServiceLifecycleTestKit", package: "swift-service-lifecycle"), .product(name: "UnixSignals", package: "swift-service-lifecycle"), .product(name: "PropertyBased", package: "swift-property-based"), "DistributedAppLifecycleTestSupport"], exclude: bazelFiles),
+    .testTarget(name: "LifecycleKindsTests", dependencies: ["LifecycleKinds", "DistributedAppLifecycleTestSupport"], exclude: testExcludes(bazelFiles, wasi: [])),
+    .testTarget(name: "DistributedAppLifecycleMacrosTests", dependencies: ["DistributedAppLifecycleMacros", .product(name: "SwiftSyntax", package: "swift-syntax"), .product(name: "SwiftSyntaxMacroExpansion", package: "swift-syntax"), .product(name: "SwiftSyntaxMacrosGenericTestSupport", package: "swift-syntax")], exclude: testExcludes(bazelFiles, wasi: [])),
+    .testTarget(name: "LifecycleListenersTests", dependencies: ["LifecycleListeners", .product(name: "LinkerSets", package: "linkersets"), .product(name: "PropertyBased", package: "swift-property-based"), "DistributedAppLifecycleTestSupport"], exclude: testExcludes(bazelFiles, wasi: [])),
+    .testTarget(name: "DistributedAppLifecycleTests", dependencies: ["DistributedAppLifecycle", "LifecycleListeners"], exclude: testExcludes(bazelFiles, wasi: [])),
+    .testTarget(name: "AndroidListenersTests", dependencies: ["AndroidListeners", .product(name: "LinkerSets", package: "linkersets"), .product(name: "PropertyBased", package: "swift-property-based"), "DistributedAppLifecycleTestSupport"], exclude: testExcludes(bazelFiles, wasi: [])),
+    .testTarget(name: "WindowsListenersTests", dependencies: ["WindowsListeners", .product(name: "PropertyBased", package: "swift-property-based"), "DistributedAppLifecycleTestSupport"], exclude: testExcludes(bazelFiles, wasi: [])),
+    .testTarget(name: "ProcessListenersTests", dependencies: ["ProcessListeners", .product(name: "LinkerSets", package: "linkersets"), .product(name: "ServiceLifecycle", package: "swift-service-lifecycle"), .product(name: "ServiceLifecycleTestKit", package: "swift-service-lifecycle"), .product(name: "UnixSignals", package: "swift-service-lifecycle"), .product(name: "PropertyBased", package: "swift-property-based"), "DistributedAppLifecycleTestSupport"], exclude: testExcludes(bazelFiles, wasi: [])),
 ]
 
 let package = Package(
@@ -69,5 +79,5 @@ let package = Package(
     platforms: [.macOS(.v15), .iOS(.v18), .tvOS(.v18), .watchOS(.v11), .visionOS(.v2)],
     products: products,
     dependencies: dependencies,
-    targets: targets
+    targets: targets.filter { $0.type != .test || wasiTests?.contains($0.name) ?? true }
 )
