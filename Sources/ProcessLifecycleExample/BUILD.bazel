@@ -2,7 +2,7 @@
 
 load("//tools:swift_rules.bzl", "swift_binary")
 
-# A server process with nothing to serve: a ServiceGroup running DistributedProcessLifecycle, whose listeners (ProcessEventPrinting's) it links but never names. ProcessListenersTests runs it and sends it signals. On WASI, which has no signals, it also runs a service with no work, whose end shuts the group down; scripts/wasi_example.py runs it under wasmtime.
+# A server process with nothing to serve: a ServiceGroup running DistributedProcessLifecycle, whose listeners (ProcessEventPrinting's) it links but never names. ProcessListenersTests runs it and sends it signals. On WASI, which has no signals, it also runs a service with no work, whose end shuts the group down; just wasi-test runs it under wasmtime (WASI_EXECUTABLES).
 swift_binary(
     name = "ProcessLifecycleExample",
     srcs = glob(["**/*.swift"]),

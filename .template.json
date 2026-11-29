@@ -1,5 +1,5 @@
 {
-  "commit": "394ba615897abe4ab839d3317e4cdb8b9f33b840",
+  "commit": "40a61b05f058290c7458768cd851b11a26f28a21",
   "name": "DistributedAppLifecycle",
   "type": "library",
   "benchmarks": false,

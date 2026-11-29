@@ -89,6 +89,10 @@ How to add each kind of target or package to `scripts/modules.py`. After any cha
   SwiftPM and `just mutate` build it beside the test bundle, where a test that finds no variable
   looks. The child inherits the mutant's switch, so `just mutate` reaches the code it runs.
   `check()` refuses a name that isn't a test target or an executable, and a simulator-only target.
+  On Windows the child is `<Name>.exe`, and Foundation's `Process` can't give it a console group
+  of its own: `docs/agents/windows.md` (Child processes) says how a test finds and signals it.
+  WASI's test runners can't start a process; `WASI_EXECUTABLES` runs an executable there instead
+  (`docs/agents/wasm.md`, Executables).
 - Add an example module (a demo app's views, a sample server's routes): a row in `MODULES` and its
   name in `EXAMPLE_MODULES`, then `just modules`. It builds and tests like any module, but has no
   library product, umbrella import or DocC archive, so neither it nor its dependencies ship. Only

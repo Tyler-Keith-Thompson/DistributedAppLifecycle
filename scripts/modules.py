@@ -40,7 +40,7 @@ PACKAGES = [
     # Tests only: property checks with shrinking, for Swift Testing.
     ("swift-property-based", "https://github.com/x-sheep/swift-property-based", "2.0.1"),
     # Tests only: seeded generators and draws that reproduce on every platform.
-    ("swiftprng", "https://github.com/Tyler-Keith-Thompson/SwiftPRNG", "0.0.1"),
+    ("swiftprng", "https://github.com/Tyler-Keith-Thompson/SwiftPRNG", "minor:0.0.1"),
     # Discovery of the listeners: the records the macros write and the sets the library reads.
     ("linkersets", "https://github.com/Tyler-Keith-Thompson/LinkerSets", "0.0.36"),
     # The macros' compiler plugin. Every major LinkerSets' macro support admits from 600 on: 600 is
@@ -55,7 +55,7 @@ PACKAGES = [
     ("swift-log", "https://github.com/apple/swift-log", "1.17.2"),
     # Mocks generated from protocols (`@Mockable`). Uncomment when a module first needs one; see
     # MOCKING below.
-    # ("mockable", "https://github.com/Kolos65/Mockable", "0.6.4"),
+    # ("mockable", "https://github.com/Kolos65/Mockable", "minor:0.6.4"),
 ]
 
 # Packages that only Apple platforms build (Objective-C, or wrappers of Apple frameworks), by
@@ -285,7 +285,7 @@ PLUGINS = []
 # Package.swift and a swift_binary in Bazel (`bazel run //Sources/<name>`). Keep them thin: the
 # code lives in MODULES, where tests can reach it. They are left out of the umbrella and the docs.
 EXECUTABLES = [
-    ("ProcessLifecycleExample", "A server process with nothing to serve: a ServiceGroup running DistributedProcessLifecycle, whose listeners (ProcessEventPrinting's) it links but never names. ProcessListenersTests runs it and sends it signals. On WASI, which has no signals, it also runs a service with no work, whose end shuts the group down; scripts/wasi_example.py runs it under wasmtime.", ["ProcessListeners", "ProcessEventPrinting", "swift-service-lifecycle/ServiceLifecycle", "swift-log/Logging"]),
+    ("ProcessLifecycleExample", "A server process with nothing to serve: a ServiceGroup running DistributedProcessLifecycle, whose listeners (ProcessEventPrinting's) it links but never names. ProcessListenersTests runs it and sends it signals. On WASI, which has no signals, it also runs a service with no work, whose end shuts the group down; just wasi-test runs it under wasmtime (WASI_EXECUTABLES).", ["ProcessListeners", "ProcessEventPrinting", "swift-service-lifecycle/ServiceLifecycle", "swift-log/Logging"]),
 ]
 
 # Test targets. SwiftPM rejects a target with no sources, so list a target only once its directory
@@ -310,6 +310,16 @@ TEST_TARGETS = [
 # find the variable looks there. Not for a simulator or speed-reliant target, which can't start a
 # process of the host.
 TEST_EXECUTABLES = {"ProcessListenersTests": ["ProcessLifecycleExample"]}
+
+# Executables just wasi-test runs under wasmtime after the test targets, by name from EXECUTABLES:
+# {"<Executable>": {"stdout": "<what it prints>", "exit": <its exit status>}}. WASI's test runners
+# can't start a process, so TEST_EXECUTABLES can't reach an executable there; this runs it from the
+# host, and fails when standard output or the exit status differs or it runs past 60 s.
+# ProcessLifecycleExample: ProcessEventPrinting's listener, which its main never names, hears the
+# start, the group's graceful shutdown once the example's Work service ends, and the exit.
+WASI_EXECUTABLES = {
+    "ProcessLifecycleExample": {"stdout": "start\nstop gracefulShutdown\nexit\n", "exit": 0},
+}
 
 # The modules the test-support target depends on (fixtures are usually written against the
 # vocabulary module). Empty is fine.
@@ -795,6 +805,11 @@ def check():
         assert not simulator_only(name), f"{name} runs in the simulator alone, which can't start {', '.join(launched)}"
         for e in launched:
             assert e in executables, f"TEST_EXECUTABLES gives {name} the unknown executable {e}"
+    for name, expected in WASI_EXECUTABLES.items():
+        assert name in executables, f"WASI_EXECUTABLES names unknown executable {name}"
+        assert sorted(expected) == ["exit", "stdout"], f"WASI_EXECUTABLES gives {name} {sorted(expected)}, not exactly exit and stdout"
+        assert isinstance(expected["stdout"], str) and type(expected["exit"]) is int, \
+            f"WASI_EXECUTABLES gives {name} a stdout that isn't a string or an exit that isn't an integer"
     check_resources(names)
     check_generated_sources(names, tests)
 

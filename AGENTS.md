@@ -39,6 +39,7 @@ tools/                           Bazel rule wrappers (warnings as errors, Swift 
                                  tools/bazel (BuildBuddy, sweeping stale output bases)
 docs/agents/                     How-tos for one kind of change each, linked from below
 .github/workflows/Windows.yml    SwiftPM's tests on Windows, a job CI calls; `just windows` runs it alone
+.github/workflows/WASI.yml       SwiftPM's tests on wasm32-wasi, a job CI calls; `just wasi-test` runs them locally
 ```
 
 `Examples/` is a separate SwiftPM package of example apps that depends on the library by path, so
@@ -101,7 +102,6 @@ Every shell command gets a timeout. macOS has no `timeout`; use
 | `just filter <pattern>` | Tests whose name matches |
 | `just mutate <Module> [--all]` | Mutation testing: every planted bug in `scripts/mutants/<Module>.py` must be caught |
 | `just wasi-test [-c release] [--targets X,Y]` | SwiftPM tests on wasm32-wasi under wasmtime: a 32-bit `Int` |
-| `just wasi-example [-c release]` | ProcessLifecycleExample built for wasm32-wasi and run under wasmtime, checking what its unnamed listener prints (WASI tests can't start a process) |
 | `just examples-test`, `just example-ios` / `-mac` / `-visionos` / `-watchos`, `just examples` | The examples' tests (SwiftPM, in `Examples/`); build one Apple example app; every app, then the tests |
 | `just android`, `just android-test [--avd X]` | The Android app's debug APK; its instrumented tests on the one device `adb` lists, else on an emulator booted without a window |
 | `just windows` | The Windows CI job on the committed HEAD, through a `windows-check/` branch it deletes afterwards; its log when it fails |
@@ -150,7 +150,9 @@ Every shell command gets a timeout. macOS has no `timeout`; use
 watchOS's arm64_32 and wasm32 have a 32-bit `Int`; `just wasi-test` runs the suites there. Before
 changing what runs on WASI, or when a test fails only there, read `docs/agents/wasm.md`: how the
 script builds and runs, and what WASI can't do (exit tests, threads, time limits, resource lookups
-in subdirectories, packages on NIOPosix).
+in subdirectories, packages on NIOPosix). An executable runs there through `WASI_EXECUTABLES`
+(`scripts/modules.py`), which compares its output and exit status.
+CI runs the same script in `.github/workflows/WASI.yml`.
 
 ## Building blocks
 
@@ -199,7 +201,7 @@ Watch for these:
 | Any library code | `bazel test` for every target in `bazel query 'rdeps(//Tests/..., //Sources/X)'`, then `just test-release` |
 | `scripts/modules.py` | `just modules`, `just test` (which runs `//:package_swift_test`), `just spm` |
 | Integer arithmetic that could overflow, or anything platform-conditional | `just wasi-test -c release --targets XTests` (a 32-bit `Int`) |
-| `ProcessListeners`, `ProcessEventPrinting` or `ProcessLifecycleExample` | `just wasi-test --targets ProcessListenersTests`, then `just wasi-example` and `just wasi-example -c release` |
+| `ProcessListeners`, `ProcessEventPrinting` or `ProcessLifecycleExample` | `just wasi-test --targets ProcessListenersTests`, then `just wasi-test` and `just wasi-test -c release`: only a run without `--targets` runs ProcessLifecycleExample (`WASI_EXECUTABLES`) |
 | Code under `#if os(watchOS)`, `os(tvOS)` or `os(visionOS)`, or `tools/apple_simulator` | `bazel test` the target's `<Target><Stem>Simulator` and `<Target><Stem>Device` (`WATCH_SIMULATOR_TESTS`, `TVOS_SIMULATOR_TESTS`, `VISIONOS_SIMULATOR_TESTS`) |
 | Public API under `#if` for a platform, `DOCS_PLATFORMS`, or `tools/docc.bzl` | `just docs` on a Mac, which builds every platform's symbol graph |
 | `Examples/`, or an API the examples call | `just examples-test`, then each `just example-*` the change touches (`just examples` for all, which builds the Android app too and so needs the Android toolchain, `docs/agents/android.md`; `just examples-test` and the `example-*` recipes cover an Apple-only change without it) |
