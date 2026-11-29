@@ -1,7 +1,8 @@
 /// What asked the process to stop, as a process listener hears it.
 ///
 /// Linux and Darwin stop on the signals, Windows on the console control events; the service
-/// group's graceful shutdown and cancellation stop either.
+/// group's graceful shutdown and cancellation stop either. WASI has neither signals nor console
+/// control events, so a program there stops on the group's graceful shutdown or cancellation alone.
 public enum StopRequest: Hashable, Sendable {
     /// The termination signal, `SIGTERM`: what a service manager or `kill` sends by default.
     case sigterm

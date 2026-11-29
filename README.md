@@ -11,7 +11,7 @@ behaviour by writing it, with no list to update and no registration call.
 It covers the application delegate on iOS, iPadOS, tvOS, visionOS and Mac Catalyst
 (`UIApplicationDelegate`), macOS (`NSApplicationDelegate`) and watchOS (`WKApplicationDelegate`),
 and UIKit's scene delegates through `@DistributedSceneDelegate` and `@DistributeSceneDelegates`,
-with listeners of their own for each scene. Executables on Linux and Windows run
+with listeners of their own for each scene. Executables on Linux, Windows and WASI run
 `DistributedProcessLifecycle`, a swift-service-lifecycle `Service`, and every module's
 `@DistributedProcessDelegate` listener hears the process start, get asked to stop and exit. On
 Android, a Kotlin shim forwards `Application.ActivityLifecycleCallbacks` through JNI, and each
@@ -69,7 +69,7 @@ from the app's delegate or a SwiftUI app, the
 [forwarded methods](https://tyler-keith-thompson.github.io/DistributedAppLifecycle/documentation/distributedapplifecycle/forwardedmethods)
 and how their answers combine,
 [listening to a process](https://tyler-keith-thompson.github.io/DistributedAppLifecycle/documentation/distributedapplifecycle/listeningtoaprocess)
-on Linux and Windows,
+on Linux, Windows and WASI,
 [listening to an Android app](https://tyler-keith-thompson.github.io/DistributedAppLifecycle/documentation/distributedapplifecycle/listeningtoanandroidapp),
 [listening to a Windows session](https://tyler-keith-thompson.github.io/DistributedAppLifecycle/documentation/distributedapplifecycle/listeningtoawindowssession),
 and

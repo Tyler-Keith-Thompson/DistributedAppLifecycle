@@ -285,7 +285,7 @@ PLUGINS = []
 # Package.swift and a swift_binary in Bazel (`bazel run //Sources/<name>`). Keep them thin: the
 # code lives in MODULES, where tests can reach it. They are left out of the umbrella and the docs.
 EXECUTABLES = [
-    ("ProcessLifecycleExample", "A server process with nothing to serve: a ServiceGroup running DistributedProcessLifecycle, whose listeners (ProcessEventPrinting's) it links but never names. ProcessListenersTests runs it and sends it signals.", ["ProcessListeners", "ProcessEventPrinting", "swift-service-lifecycle/ServiceLifecycle", "swift-log/Logging"]),
+    ("ProcessLifecycleExample", "A server process with nothing to serve: a ServiceGroup running DistributedProcessLifecycle, whose listeners (ProcessEventPrinting's) it links but never names. ProcessListenersTests runs it and sends it signals. On WASI, which has no signals, it also runs a service with no work, whose end shuts the group down; scripts/wasi_example.py runs it under wasmtime.", ["ProcessListeners", "ProcessEventPrinting", "swift-service-lifecycle/ServiceLifecycle", "swift-log/Logging"]),
 ]
 
 # Test targets. SwiftPM rejects a target with no sources, so list a target only once its directory

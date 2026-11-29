@@ -4,8 +4,8 @@ Hear a server or command-line process start, get asked to stop, and exit, from a
 
 ## Overview
 
-An executable on Linux or Windows has no delegate the system calls. Instead, the executable runs
-one entry point, ``/ProcessListeners/DistributedProcessLifecycle``, a swift-service-lifecycle
+An executable on Linux, Windows or WASI has no delegate the system calls. Instead, the executable
+runs one entry point, ``/ProcessListeners/DistributedProcessLifecycle``, a swift-service-lifecycle
 `Service`. It finds every process listener in the program through LinkerSets and tells each of
 them every event, so a module adds process behaviour by writing a listener, as an app's feature
 module does.
@@ -148,6 +148,32 @@ takes it for an app with windows, and its window procedure hears `WM_QUERYENDSES
 
 As with the signals, the handler stays installed after the first stop request, so a second
 Control-C while the group shuts down does nothing.
+
+### WASI
+
+WASI has neither signals nor console control events, so nothing outside the program asks it to
+stop, and the lifecycle traps nothing there. A WASI program runs its work and ends. Run that work as
+a service of the group beside the lifecycle, and give both
+`successTerminationBehavior: .gracefullyShutdownGroup`:
+
+```swift
+let group = ServiceGroup(configuration: ServiceGroupConfiguration(
+    services: [
+        .init(service: DistributedProcessLifecycle(), successTerminationBehavior: .gracefullyShutdownGroup),
+        .init(service: Work(), successTerminationBehavior: .gracefullyShutdownGroup),
+    ],
+    logger: logger
+))
+try await group.run()
+```
+
+Listeners hear the start, then ``/ProcessListeners/StopRequest/gracefulShutdown`` once the work's
+`run()` returns, or ``/ProcessListeners/StopRequest/cancellation`` if the lifecycle's task is
+cancelled, then the exit. The group's `run()` returns after every listener has heard the exit, and
+the program ends.
+
+Without a service that ends, a WASI program ends once every task is waiting and none has work left,
+so its listeners hear the start but never the stop request or the exit.
 
 ### Linking
 

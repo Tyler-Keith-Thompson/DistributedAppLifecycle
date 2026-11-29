@@ -22,7 +22,7 @@ import UnixSignals
 ///
 /// ``run()`` traps `SIGTERM`, `SIGINT` and `SIGHUP`, or on Windows the console control events
 /// (``StopRequest/ctrlC``, ``StopRequest/ctrlBreak``, ``StopRequest/ctrlClose`` and
-/// ``StopRequest/ctrlShutdown``), then creates every listener and tells each one the process
+/// ``StopRequest/ctrlShutdown``), or on WASI nothing, then creates every listener and tells each one the process
 /// started. It then waits for the first request to stop: one of those signals or events, the
 /// group's graceful shutdown, or cancellation. It tells every listener the request, then that the
 /// process is exiting, and returns. Each event goes to every listener at once, and the next one
@@ -44,6 +44,13 @@ import UnixSignals
 /// library, doesn't hear `CTRL_SHUTDOWN_EVENT`: Windows takes it for an app with windows, whose
 /// window procedure hears `WM_QUERYENDSESSION` instead, which the WindowsListeners module forwards.
 ///
+/// WASI has no signals, so nothing outside the program asks it to stop, and the lifecycle traps
+/// nothing there. Run the program's work as another service of the group, with
+/// `successTerminationBehavior: .gracefullyShutdownGroup`: once the work returns, the group shuts
+/// down gracefully, and listeners hear ``StopRequest/gracefulShutdown`` and then the exit. Without
+/// a service that ends, the program ends once no task has work left, and listeners never hear the
+/// stop request or the exit.
+///
 /// Run one lifecycle per process, and no other handler of those signals: a signal has one handler,
 /// so two `UnixSignalsSequence`s trapping it (two lifecycles, or a lifecycle and a group's
 /// `gracefulShutdownSignals`) don't both hear it. After the first stop request the lifecycle no
@@ -61,7 +68,8 @@ public struct DistributedProcessLifecycle: Service {
 
     /// The lifecycle of every process listener in the program, whose records carry
     /// `LifecycleKind.processDelegate`, stopping on `SIGTERM`, `SIGINT` or `SIGHUP`, or on Windows
-    /// on a console control event.
+    /// on a console control event. On WASI it stops only on the group's graceful shutdown or
+    /// cancellation.
     public init() {
         self.init(kind: LinkerSetKind(rawValue: LifecycleKind.processDelegate), stopSignals: [.sigterm, .sigint, .sighup], trapsConsoleControlEvents: true)
     }

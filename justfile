@@ -92,6 +92,10 @@ mutate module *args="":
 wasi-test *args="":
     python3 -u {{PROJECT_ROOT}}/scripts/wasi_test.py {{args}}
 
+[doc('ProcessLifecycleExample built for wasm32-wasi and run under wasmtime: its unnamed listener hears start, the graceful shutdown and exit, e.g. just wasi-example, or just wasi-example -c release')]
+wasi-example *args="":
+    python3 -u {{PROJECT_ROOT}}/scripts/wasi_example.py {{args}}
+
 [doc('Build every example app, the Android one included (it needs the Android toolchain: docs/agents/android.md), then run the examples’ tests; for an Apple-only change, just examples-test and the example-* recipes need none of it')]
 examples: example-ios example-mac example-visionos example-watchos android examples-test
 
