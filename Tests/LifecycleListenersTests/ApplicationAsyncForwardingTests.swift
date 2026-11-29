@@ -119,6 +119,9 @@ struct DistributeAppDelegatesAsyncTests {
     // The listener these reach is recorded under the production kind and reports the result under
     // the payload's "listener" key, so the answer shows both the app's body and the listener ran.
     // Each calls the delegate as UIKit does, through the selector that takes a completion handler.
+    // Not the async requirement itself: calling it (`await (delegate as any UIApplicationDelegate)
+    // .application?(app, didReceiveRemoteNotification: payload)`) trips SILGen's isLegalSILType
+    // assertion in Swift 6.4.2 (DAL-22). Switch once a release compiles it.
 
     @Test(
         "A declared async fetch method awaits the app's body and returns the strongest of its result and the listener's",
