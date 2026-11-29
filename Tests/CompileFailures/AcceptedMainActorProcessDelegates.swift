@@ -1,6 +1,8 @@
-// Process listeners isolated to the main actor, type-checked with `-default-isolation MainActor` as
-// a module built that way is: their init() is isolated to the main actor, which only an async
-// requirement lets witness the protocol's init().
+// Process listeners in a module built with `-default-isolation MainActor`, type-checked as such a
+// module is. The two unmarked ones are nonisolated there, as any type conforming to a Sendable
+// protocol is (ProcessDefaultIsolationStaticVar). The one marked `@MainActor` is isolated to the
+// main actor, init() included, which only an async requirement lets witness the protocol's init(),
+// and so it can hold a `static var`.
 import ProcessListeners
 
 @DistributedProcessDelegate
@@ -32,9 +34,12 @@ final class CacheLifecycle {
 @MainActor
 @DistributedProcessDelegate
 final class WindowlessLifecycle {
+    static var runs = 0
     var started = false
 
-    init() {}
+    init() {
+        Self.runs += 1
+    }
 
     func processDidStart() async {
         started = true

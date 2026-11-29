@@ -1,11 +1,16 @@
 // Android listeners in a module built with `-default-isolation MainActor`, type-checked as such a
 // module is. A struct and a final class for each macro, with and without an init() of their own.
+// Each marked type stays isolated to the main actor, as the module's other types are, so it can
+// hold a `static var`.
 import AndroidListeners
 
 @DistributedActivityDelegate
 struct ResumeLogger {
+    static var resumes = 0
+
     func onActivityResumed(_ activity: Activity) {
         _ = activity.id
+        Self.resumes += 1
     }
 }
 
@@ -24,10 +29,12 @@ struct ScreenNamer {
 
 @DistributedActivityDelegate
 final class VisibilityTracker {
+    static var starts = 0
     var visible = false
 
     func onActivityStarted(_ activity: Activity) {
         visible = true
+        Self.starts += 1
     }
 
     func onActivityStopped(_ activity: Activity) {
@@ -51,7 +58,11 @@ final class StateSaver {
 
 @DistributedAndroidApplicationDelegate
 struct LowMemoryReporter {
-    func onLowMemory() {}
+    static var warnings = 0
+
+    func onLowMemory() {
+        Self.warnings += 1
+    }
 }
 
 @DistributedAndroidApplicationDelegate
@@ -69,10 +80,12 @@ struct LaunchTimer {
 
 @DistributedAndroidApplicationDelegate
 final class CacheTrimmer {
+    static var trims = 0
     var trimmed = false
 
     func onTrimMemory(_ level: TrimMemoryLevel) {
         trimmed = level >= .background
+        Self.trims += 1
     }
 }
 

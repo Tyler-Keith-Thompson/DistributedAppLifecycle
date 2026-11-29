@@ -3,7 +3,6 @@
 // value tests can take as arguments.
 
 import AndroidListeners
-import LinkerSets
 
 /// The activity callbacks `ActivityListeners` forwards, each with the calls the bridge makes for it.
 enum ActivityEvent: String, CaseIterable, Sendable {
@@ -111,12 +110,9 @@ final class SilentActivityListener: DistributedActivityDelegate {
 }
 
 enum FixtureActivityListenerRecords {
-    @LinkerSetEntry(kind: 0x6474_6163)  // "dtac"
-    static let first: any DistributedActivityDelegate.Type = FirstActivityListener.self
+    #androidListenerRecord(kind: 0x6474_6163, storing: FirstActivityListener.self as any DistributedActivityDelegate.Type)  // "dtac"
 
-    @LinkerSetEntry(kind: 0x6474_6163)  // "dtac"
-    static let second: any DistributedActivityDelegate.Type = SecondActivityListener.self
+    #androidListenerRecord(kind: 0x6474_6163, storing: SecondActivityListener.self as any DistributedActivityDelegate.Type)  // "dtac"
 
-    @LinkerSetEntry(kind: 0x6474_6173)  // "dtas"
-    static let silent: any DistributedActivityDelegate.Type = SilentActivityListener.self
+    #androidListenerRecord(kind: 0x6474_6173, storing: SilentActivityListener.self as any DistributedActivityDelegate.Type)  // "dtas"
 }

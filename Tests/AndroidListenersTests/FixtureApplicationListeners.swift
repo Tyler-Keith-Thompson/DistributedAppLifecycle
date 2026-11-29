@@ -3,7 +3,6 @@
 // take as arguments.
 
 import AndroidListeners
-import LinkerSets
 
 /// The application callbacks `ApplicationListeners` forwards, each with the call the bridge makes.
 enum ApplicationEvent: String, CaseIterable, Sendable {
@@ -67,9 +66,7 @@ struct SecondApplicationListener: DistributedAndroidApplicationDelegate {
 }
 
 enum FixtureApplicationListenerRecords {
-    @LinkerSetEntry(kind: 0x6474_6161)  // "dtaa"
-    static let first: any DistributedAndroidApplicationDelegate.Type = FirstApplicationListener.self
+    #androidListenerRecord(kind: 0x6474_6161, storing: FirstApplicationListener.self as any DistributedAndroidApplicationDelegate.Type)  // "dtaa"
 
-    @LinkerSetEntry(kind: 0x6474_6161)  // "dtaa"
-    static let second: any DistributedAndroidApplicationDelegate.Type = SecondApplicationListener.self
+    #androidListenerRecord(kind: 0x6474_6161, storing: SecondApplicationListener.self as any DistributedAndroidApplicationDelegate.Type)  // "dtaa"
 }

@@ -1,5 +1,11 @@
-// SendableMetatype: a record's accessor is nonisolated, and a type recorded by hand is a
-// `static let` of `any DistributedSceneDelegate.Type`, which must be Sendable to be global.
+// No SendableMetatype, so a type marked in a module built with `-default-isolation MainActor`
+// stays on the main actor: the compiler infers a type conforming to a SendableMetatype protocol
+// nonisolated, members included. A record needs no Sendable metatype: its accessor builds the
+// metatype in whichever isolation reads the set and never sends it, so the set can be read from
+// any of them. The protocol's existential metatype isn't Sendable, though (isolation to the main
+// actor doesn't make it so), so a global or static `let` of it warns, as does generic code sending
+// a conforming `T.self` across isolation: a type is recorded with the protocol's macro, or with
+// `#lifecycleListenerRecord` under a kind of one's own, never as a `static let`.
 //
 // UISceneDelegate rather than UIWindowSceneDelegate: with UIWindowSceneDelegate, a module that
 // imports this one fails to compile with "circular reference" (Swift 6.4, Xcode 27.2) when looking
@@ -17,9 +23,8 @@ import UIKit
 ///
 /// Each recorded conforming type is created with `init()` when a scene connects, one listener per
 /// scene, and released when that scene disconnects. A listener that also conforms to
-/// `UIWindowSceneDelegate` gets the window scene's events too. Its metatype is Sendable, so a
-/// record can hold the type and any thread can read the record.
-public protocol DistributedSceneDelegate: UISceneDelegate, SendableMetatype {
+/// `UIWindowSceneDelegate` gets the window scene's events too.
+public protocol DistributedSceneDelegate: UISceneDelegate {
     /// Creates the listener of one scene, as the scene connects.
     init()
 }

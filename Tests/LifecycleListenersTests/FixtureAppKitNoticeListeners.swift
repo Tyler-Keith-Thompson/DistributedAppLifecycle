@@ -10,7 +10,6 @@
 #if !canImport(UIKit) && canImport(AppKit)
 import AppKit
 import LifecycleListeners
-import LinkerSets
 
 /// The application delegate notices AppKit sends, each with the call that sends it.
 enum AppKitNotice: String, CaseIterable, Sendable {
@@ -131,16 +130,12 @@ final class SecondEmptyAppKitListener: NSObject, DistributedApplicationDelegate 
 }
 
 enum FixtureAppKitNoticeListenerRecords {
-    @LinkerSetEntry(kind: 0x6474_6D6E)  // "dtmn"
-    static let first: any DistributedApplicationDelegate.Type = FirstAppKitNoticeListener.self
+    #lifecycleListenerRecord(kind: 0x6474_6D6E, storing: FirstAppKitNoticeListener.self as any DistributedApplicationDelegate.Type)  // "dtmn"
 
-    @LinkerSetEntry(kind: 0x6474_6D6E)  // "dtmn"
-    static let second: any DistributedApplicationDelegate.Type = SecondAppKitNoticeListener.self
+    #lifecycleListenerRecord(kind: 0x6474_6D6E, storing: SecondAppKitNoticeListener.self as any DistributedApplicationDelegate.Type)  // "dtmn"
 
-    @LinkerSetEntry(kind: 0x6474_6D64)  // "dtmd"
-    static let firstEmpty: any DistributedApplicationDelegate.Type = FirstEmptyAppKitListener.self
+    #lifecycleListenerRecord(kind: 0x6474_6D64, storing: FirstEmptyAppKitListener.self as any DistributedApplicationDelegate.Type)  // "dtmd"
 
-    @LinkerSetEntry(kind: 0x6474_6D64)  // "dtmd"
-    static let secondEmpty: any DistributedApplicationDelegate.Type = SecondEmptyAppKitListener.self
+    #lifecycleListenerRecord(kind: 0x6474_6D64, storing: SecondEmptyAppKitListener.self as any DistributedApplicationDelegate.Type)  // "dtmd"
 }
 #endif

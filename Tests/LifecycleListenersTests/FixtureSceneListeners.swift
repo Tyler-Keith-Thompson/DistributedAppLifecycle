@@ -4,7 +4,6 @@
 
 #if canImport(UIKit) && !os(watchOS)
 import LifecycleListeners
-import LinkerSets
 import UIKit
 
 /// The scene delegate methods `@DistributeSceneDelegates` forwards, each with the call that sends
@@ -151,13 +150,10 @@ final class SilentSceneListener: NSObject, DistributedSceneDelegate {
 }
 
 enum FixtureSceneListenerRecords {
-    @LinkerSetEntry(kind: 0x6474_736E)  // "dtsn"
-    static let first: any DistributedSceneDelegate.Type = FirstSceneListener.self
+    #lifecycleListenerRecord(kind: 0x6474_736E, storing: FirstSceneListener.self as any DistributedSceneDelegate.Type)  // "dtsn"
 
-    @LinkerSetEntry(kind: 0x6474_736E)  // "dtsn"
-    static let second: any DistributedSceneDelegate.Type = SecondSceneListener.self
+    #lifecycleListenerRecord(kind: 0x6474_736E, storing: SecondSceneListener.self as any DistributedSceneDelegate.Type)  // "dtsn"
 
-    @LinkerSetEntry(kind: 0x6474_7364)  // "dtsd"
-    static let silent: any DistributedSceneDelegate.Type = SilentSceneListener.self
+    #lifecycleListenerRecord(kind: 0x6474_7364, storing: SilentSceneListener.self as any DistributedSceneDelegate.Type)  // "dtsd"
 }
 #endif

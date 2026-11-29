@@ -5,7 +5,6 @@
 #if !canImport(UIKit) && canImport(AppKit)
 import AppKit
 import LifecycleListeners
-import LinkerSets
 
 final class FirstTerminatingListener: NSObject, DistributedApplicationDelegate {
     static var reply: NSApplication.TerminateReply = .terminateNow
@@ -32,10 +31,8 @@ final class SecondTerminatingListener: NSObject, DistributedApplicationDelegate 
 }
 
 enum FixtureTerminatingListenerRecords {
-    @LinkerSetEntry(kind: 0x6474_6D74)  // "dtmt"
-    static let first: any DistributedApplicationDelegate.Type = FirstTerminatingListener.self
+    #lifecycleListenerRecord(kind: 0x6474_6D74, storing: FirstTerminatingListener.self as any DistributedApplicationDelegate.Type)  // "dtmt"
 
-    @LinkerSetEntry(kind: 0x6474_6D74)  // "dtmt"
-    static let second: any DistributedApplicationDelegate.Type = SecondTerminatingListener.self
+    #lifecycleListenerRecord(kind: 0x6474_6D74, storing: SecondTerminatingListener.self as any DistributedApplicationDelegate.Type)  // "dtmt"
 }
 #endif

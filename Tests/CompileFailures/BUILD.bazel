@@ -95,6 +95,19 @@ swift_compile_failure_test(
     deps = ["//Sources/LifecycleListeners"],
 )
 
+# Application and scene delegate listeners in a module built with `-default-isolation MainActor`,
+# isolated to the main actor as the module's other types are (each holds a static var).
+swift_compile_failure_test(
+    name = "AcceptedMainActorAppDelegates",
+    size = "small",
+    src = "AcceptedMainActorAppDelegates.swift",
+    copts = ["-default-isolation", "MainActor"],
+    ios_simulator_minimum_os = IOS_MINIMUM_OS,
+    tags = ["debug-only"],
+    target_compatible_with = ["@platforms//os:macos"],
+    deps = ["//Sources/LifecycleListeners"],
+)
+
 # What @DistributeAppDelegates accepts: delegates that declare both launch methods, one or neither.
 swift_compile_failure_test(
     name = "AcceptedForwardingDelegates",
@@ -141,13 +154,27 @@ swift_compile_failure_test(
     deps = ["//Sources/ProcessListeners"],
 )
 
-# Process listeners isolated to the main actor, in a module built with `-default-isolation
-# MainActor`: a struct and a final class that declare init(), and a final class marked @MainActor.
+# Process listeners in a module built with `-default-isolation MainActor`: a struct and a final
+# class that declare init(), nonisolated there, and a final class marked @MainActor with a static var.
 swift_compile_failure_test(
     name = "AcceptedMainActorProcessDelegates",
     size = "small",
     src = "AcceptedMainActorProcessDelegates.swift",
     copts = ["-default-isolation", "MainActor"],
+    tags = ["debug-only"],
+    deps = ["//Sources/ProcessListeners"],
+)
+
+# The compiler's error, not the macro's: under `-default-isolation MainActor`, a type conforming to
+# a protocol that refines SendableMetatype (DistributedProcessDelegate is Sendable) is inferred
+# nonisolated, so an unmarked process listener's `static var` is nonisolated shared state.
+swift_compile_failure_test(
+    name = "ProcessDefaultIsolationStaticVar",
+    size = "small",
+    src = "ProcessDefaultIsolationStaticVar.swift",
+    copts = ["-default-isolation", "MainActor"],
+    error_count = 1,
+    expected_errors = ["error: static property 'stops' is not concurrency-safe because it is nonisolated global shared mutable state"],
     tags = ["debug-only"],
     deps = ["//Sources/ProcessListeners"],
 )
@@ -185,7 +212,8 @@ swift_compile_failure_test(
 )
 
 # Android listeners in a module built with `-default-isolation MainActor`: a struct and a final
-# class for each macro, with and without an init() of their own.
+# class for each macro, with and without an init() of their own, isolated to the main actor as the
+# module's other types are (each holds a static var).
 swift_compile_failure_test(
     name = "AcceptedMainActorAndroidDelegates",
     size = "small",

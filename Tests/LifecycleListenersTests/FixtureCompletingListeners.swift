@@ -4,7 +4,6 @@
 
 #if canImport(UIKit) && !os(watchOS)
 import LifecycleListeners
-import LinkerSets
 import UIKit
 
 final class CompletingListener: NSObject, DistributedApplicationDelegate {
@@ -54,10 +53,8 @@ final class OtherCompletingListener: NSObject, DistributedApplicationDelegate {
 }
 
 enum FixtureCompletingListenerRecords {
-    @LinkerSetEntry(kind: 0x6474_6163)  // "dtac"
-    static let completing: any DistributedApplicationDelegate.Type = CompletingListener.self
+    #lifecycleListenerRecord(kind: 0x6474_6163, storing: CompletingListener.self as any DistributedApplicationDelegate.Type)  // "dtac"
 
-    @LinkerSetEntry(kind: 0x6474_6163)  // "dtac"
-    static let otherCompleting: any DistributedApplicationDelegate.Type = OtherCompletingListener.self
+    #lifecycleListenerRecord(kind: 0x6474_6163, storing: OtherCompletingListener.self as any DistributedApplicationDelegate.Type)  // "dtac"
 }
 #endif

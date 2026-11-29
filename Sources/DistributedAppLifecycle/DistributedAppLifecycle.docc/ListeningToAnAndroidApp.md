@@ -132,7 +132,9 @@ locales.
 
 Android calls every lifecycle callback on the main thread, and the listener protocols are
 isolated to the main actor. A listener marked `@MainActor` can hold main-actor state; one that
-isn't still has its callbacks called there.
+isn't still has its callbacks called there. In a module built with `-default-isolation MainActor`,
+a marked listener is isolated to the main actor like the module's other types, `static var`s
+included.
 
 The order in which an activity's listeners, or the application's, hear one event is unspecified.
 None of the callbacks answers Android, so no answers combine. Saved instance state is the one thing

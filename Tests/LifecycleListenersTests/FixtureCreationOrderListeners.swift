@@ -14,7 +14,6 @@ enum CreationOrderLog {
 
 #if canImport(UIKit) && !os(watchOS)
 import LifecycleListeners
-import LinkerSets
 import UIKit
 
 final class FirstCreationOrderListener: NSObject, DistributedApplicationDelegate {
@@ -50,15 +49,12 @@ final class SecondCreationOrderListener: NSObject, DistributedApplicationDelegat
 }
 
 enum FixtureCreationOrderListenerRecords {
-    @LinkerSetEntry(kind: 0x6474_6169)  // "dtai"
-    static let first: any DistributedApplicationDelegate.Type = FirstCreationOrderListener.self
+    #lifecycleListenerRecord(kind: 0x6474_6169, storing: FirstCreationOrderListener.self as any DistributedApplicationDelegate.Type)  // "dtai"
 
-    @LinkerSetEntry(kind: 0x6474_6169)  // "dtai"
-    static let second: any DistributedApplicationDelegate.Type = SecondCreationOrderListener.self
+    #lifecycleListenerRecord(kind: 0x6474_6169, storing: SecondCreationOrderListener.self as any DistributedApplicationDelegate.Type)  // "dtai"
 }
 #elseif os(watchOS)
 import LifecycleListeners
-import LinkerSets
 import WatchKit
 
 final class FirstCreationOrderListener: NSObject, DistributedApplicationDelegate {
@@ -90,16 +86,13 @@ final class SecondCreationOrderListener: NSObject, DistributedApplicationDelegat
 }
 
 enum FixtureCreationOrderListenerRecords {
-    @LinkerSetEntry(kind: 0x6474_7769)  // "dtwi"
-    static let first: any DistributedApplicationDelegate.Type = FirstCreationOrderListener.self
+    #lifecycleListenerRecord(kind: 0x6474_7769, storing: FirstCreationOrderListener.self as any DistributedApplicationDelegate.Type)  // "dtwi"
 
-    @LinkerSetEntry(kind: 0x6474_7769)  // "dtwi"
-    static let second: any DistributedApplicationDelegate.Type = SecondCreationOrderListener.self
+    #lifecycleListenerRecord(kind: 0x6474_7769, storing: SecondCreationOrderListener.self as any DistributedApplicationDelegate.Type)  // "dtwi"
 }
 #elseif canImport(AppKit)
 import AppKit
 import LifecycleListeners
-import LinkerSets
 
 final class FirstCreationOrderListener: NSObject, DistributedApplicationDelegate {
     override init() {
@@ -130,10 +123,8 @@ final class SecondCreationOrderListener: NSObject, DistributedApplicationDelegat
 }
 
 enum FixtureCreationOrderListenerRecords {
-    @LinkerSetEntry(kind: 0x6474_6D69)  // "dtmi"
-    static let first: any DistributedApplicationDelegate.Type = FirstCreationOrderListener.self
+    #lifecycleListenerRecord(kind: 0x6474_6D69, storing: FirstCreationOrderListener.self as any DistributedApplicationDelegate.Type)  // "dtmi"
 
-    @LinkerSetEntry(kind: 0x6474_6D69)  // "dtmi"
-    static let second: any DistributedApplicationDelegate.Type = SecondCreationOrderListener.self
+    #lifecycleListenerRecord(kind: 0x6474_6D69, storing: SecondCreationOrderListener.self as any DistributedApplicationDelegate.Type)  // "dtmi"
 }
 #endif

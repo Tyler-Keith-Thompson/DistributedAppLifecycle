@@ -8,7 +8,6 @@
 
 #if canImport(UIKit) && !os(watchOS)
 import LifecycleListeners
-import LinkerSets
 import UIKit
 
 /// The application delegate methods whose answer says the event was handled, each with the call
@@ -133,22 +132,16 @@ final class OtherDecliningListener: NSObject, DistributedApplicationDelegate {
 }
 
 enum FixtureHandlingListenerRecords {
-    @LinkerSetEntry(kind: 0x6474_6168)  // "dtah"
-    static let handling: any DistributedApplicationDelegate.Type = HandlingListener.self
+    #lifecycleListenerRecord(kind: 0x6474_6168, storing: HandlingListener.self as any DistributedApplicationDelegate.Type)  // "dtah"
 
-    @LinkerSetEntry(kind: 0x6474_6168)  // "dtah"
-    static let declining: any DistributedApplicationDelegate.Type = DecliningListener.self
+    #lifecycleListenerRecord(kind: 0x6474_6168, storing: DecliningListener.self as any DistributedApplicationDelegate.Type)  // "dtah"
 
-    @LinkerSetEntry(kind: 0x6474_6175)  // "dtau"
-    static let decliningUnhandled: any DistributedApplicationDelegate.Type = DecliningListener.self
+    #lifecycleListenerRecord(kind: 0x6474_6175, storing: DecliningListener.self as any DistributedApplicationDelegate.Type)  // "dtau"
 
-    @LinkerSetEntry(kind: 0x6474_6175)  // "dtau"
-    static let otherDeclining: any DistributedApplicationDelegate.Type = OtherDecliningListener.self
+    #lifecycleListenerRecord(kind: 0x6474_6175, storing: OtherDecliningListener.self as any DistributedApplicationDelegate.Type)  // "dtau"
 
-    @LinkerSetEntry(kind: 0x6474_6161)  // "dtaa"
-    static let handlingAll: any DistributedApplicationDelegate.Type = HandlingListener.self
+    #lifecycleListenerRecord(kind: 0x6474_6161, storing: HandlingListener.self as any DistributedApplicationDelegate.Type)  // "dtaa"
 
-    @LinkerSetEntry(kind: 0x6474_6161)  // "dtaa"
-    static let otherHandling: any DistributedApplicationDelegate.Type = OtherHandlingListener.self
+    #lifecycleListenerRecord(kind: 0x6474_6161, storing: OtherHandlingListener.self as any DistributedApplicationDelegate.Type)  // "dtaa"
 }
 #endif

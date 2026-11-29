@@ -6,7 +6,6 @@
 
 #if canImport(UIKit) && !os(watchOS)
 import LifecycleListeners
-import LinkerSets
 import UIKit
 
 final class RefusingLaunchListener: NSObject, DistributedApplicationDelegate {
@@ -78,16 +77,12 @@ final class SecondAcceptingLaunchListener: NSObject, DistributedApplicationDeleg
 }
 
 enum FixtureLaunchListenerRecords {
-    @LinkerSetEntry(kind: 0x6474_6166)  // "dtaf"
-    static let refusing: any DistributedApplicationDelegate.Type = RefusingLaunchListener.self
+    #lifecycleListenerRecord(kind: 0x6474_6166, storing: RefusingLaunchListener.self as any DistributedApplicationDelegate.Type)  // "dtaf"
 
-    @LinkerSetEntry(kind: 0x6474_6166)  // "dtaf"
-    static let accepting: any DistributedApplicationDelegate.Type = AcceptingLaunchListener.self
+    #lifecycleListenerRecord(kind: 0x6474_6166, storing: AcceptingLaunchListener.self as any DistributedApplicationDelegate.Type)  // "dtaf"
 
-    @LinkerSetEntry(kind: 0x6474_6174)  // "dtat"
-    static let firstAccepting: any DistributedApplicationDelegate.Type = FirstAcceptingLaunchListener.self
+    #lifecycleListenerRecord(kind: 0x6474_6174, storing: FirstAcceptingLaunchListener.self as any DistributedApplicationDelegate.Type)  // "dtat"
 
-    @LinkerSetEntry(kind: 0x6474_6174)  // "dtat"
-    static let secondAccepting: any DistributedApplicationDelegate.Type = SecondAcceptingLaunchListener.self
+    #lifecycleListenerRecord(kind: 0x6474_6174, storing: SecondAcceptingLaunchListener.self as any DistributedApplicationDelegate.Type)  // "dtat"
 }
 #endif

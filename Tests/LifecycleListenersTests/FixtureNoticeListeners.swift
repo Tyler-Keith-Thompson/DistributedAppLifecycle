@@ -3,7 +3,6 @@
 
 #if canImport(UIKit) && !os(watchOS)
 import LifecycleListeners
-import LinkerSets
 import UIKit
 
 /// The application delegate methods that don't answer, each with the call that sends it.
@@ -111,10 +110,8 @@ final class SecondNoticeListener: NSObject, DistributedApplicationDelegate {
 }
 
 enum FixtureNoticeListenerRecords {
-    @LinkerSetEntry(kind: 0x6474_616E)  // "dtan"
-    static let first: any DistributedApplicationDelegate.Type = FirstNoticeListener.self
+    #lifecycleListenerRecord(kind: 0x6474_616E, storing: FirstNoticeListener.self as any DistributedApplicationDelegate.Type)  // "dtan"
 
-    @LinkerSetEntry(kind: 0x6474_616E)  // "dtan"
-    static let second: any DistributedApplicationDelegate.Type = SecondNoticeListener.self
+    #lifecycleListenerRecord(kind: 0x6474_616E, storing: SecondNoticeListener.self as any DistributedApplicationDelegate.Type)  // "dtan"
 }
 #endif

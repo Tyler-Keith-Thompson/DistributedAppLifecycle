@@ -7,7 +7,6 @@
 
 #if canImport(UIKit) && !os(watchOS)
 import LifecycleListeners
-import LinkerSets
 import UIKit
 
 final class HandlerAwaitedListener: NSObject, DistributedApplicationDelegate {
@@ -69,10 +68,8 @@ final class AsyncAwaitedListener: NSObject, DistributedApplicationDelegate {
 }
 
 enum FixtureAwaitedListenerRecords {
-    @LinkerSetEntry(kind: 0x6474_6177)  // "dtaw"
-    static let handler: any DistributedApplicationDelegate.Type = HandlerAwaitedListener.self
+    #lifecycleListenerRecord(kind: 0x6474_6177, storing: HandlerAwaitedListener.self as any DistributedApplicationDelegate.Type)  // "dtaw"
 
-    @LinkerSetEntry(kind: 0x6474_6177)  // "dtaw"
-    static let async: any DistributedApplicationDelegate.Type = AsyncAwaitedListener.self
+    #lifecycleListenerRecord(kind: 0x6474_6177, storing: AsyncAwaitedListener.self as any DistributedApplicationDelegate.Type)  // "dtaw"
 }
 #endif

@@ -3,7 +3,6 @@
 
 #if canImport(UIKit) && !os(watchOS)
 import LifecycleListeners
-import LinkerSets
 import UIKit
 
 final class FirstFixtureApplicationDelegate: NSObject, DistributedApplicationDelegate {
@@ -25,10 +24,8 @@ final class SecondFixtureApplicationDelegate: NSObject, DistributedApplicationDe
 }
 
 enum FixtureApplicationDelegateRecords {
-    @LinkerSetEntry(kind: 0x6474_6164)  // "dtad"
-    static let first: any DistributedApplicationDelegate.Type = FirstFixtureApplicationDelegate.self
+    #lifecycleListenerRecord(kind: 0x6474_6164, storing: FirstFixtureApplicationDelegate.self as any DistributedApplicationDelegate.Type)  // "dtad"
 
-    @LinkerSetEntry(kind: 0x6474_6164)  // "dtad"
-    static let second: any DistributedApplicationDelegate.Type = SecondFixtureApplicationDelegate.self
+    #lifecycleListenerRecord(kind: 0x6474_6164, storing: SecondFixtureApplicationDelegate.self as any DistributedApplicationDelegate.Type)  // "dtad"
 }
 #endif

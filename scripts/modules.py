@@ -42,7 +42,7 @@ PACKAGES = [
     # Tests only: seeded generators and draws that reproduce on every platform.
     ("swiftprng", "https://github.com/Tyler-Keith-Thompson/SwiftPRNG", "0.0.1"),
     # Discovery of the listeners: the records the macros write and the sets the library reads.
-    ("linkersets", "https://github.com/Tyler-Keith-Thompson/LinkerSets", "0.0.35"),
+    ("linkersets", "https://github.com/Tyler-Keith-Thompson/LinkerSets", "0.0.36"),
     # The macros' compiler plugin. Every major LinkerSets' macro support admits from 600 on: 600 is
     # the first with SwiftSyntaxMacrosGenericTestSupport, which the expansion tests use, and no
     # Swift 6.4 toolchain pairs with 509 to 599, so the lower majors would gain nobody. Widen the

@@ -2,7 +2,8 @@
 ///
 /// The type hears the events ``DistributedProcessLifecycle`` sends, through the
 /// ``DistributedProcessDelegate`` methods it implements. One listener is created with `init()`, which
-/// may be `async` or isolated to the main actor, when the lifecycle starts running:
+/// may be `async` or, in a type marked `@MainActor`, isolated to the main actor, when the lifecycle
+/// starts running:
 ///
 /// ```swift
 /// @DistributedProcessDelegate
@@ -16,6 +17,11 @@
 /// The macro conforms the type to ``DistributedProcessDelegate`` and writes a LinkerSets record of
 /// kind `LifecycleKind.processDelegate` holding its type, which the lifecycle reads. Nothing else
 /// registers it.
+///
+/// In a module built with `-default-isolation MainActor`, the marked type is nonisolated unless it
+/// is marked `@MainActor` too, as it would be had it declared the conformance itself: the compiler
+/// infers a type that conforms to a `Sendable` protocol nonisolated there. Its `static var`s are
+/// then refused as shared mutable state.
 ///
 /// It is a compile-time error to apply it to anything but a struct, an actor or a final class, to
 /// one that declares initializers but no `init()` (a failable or throwing one doesn't count), to a

@@ -14,7 +14,6 @@
 
 #if os(watchOS)
 import LifecycleListeners
-import LinkerSets
 import Synchronization
 import WatchKit
 
@@ -318,28 +317,20 @@ final class HoldingAppDelegate: NSObject, DistributedBackgroundTaskHandler {
 }
 
 enum FixtureWatchKitListenerRecords {
-    @LinkerSetEntry(kind: 0x6474_776E)  // "dtwn"
-    static let first: any DistributedApplicationDelegate.Type = FirstWatchKitNoticeListener.self
+    #lifecycleListenerRecord(kind: 0x6474_776E, storing: FirstWatchKitNoticeListener.self as any DistributedApplicationDelegate.Type)  // "dtwn"
 
-    @LinkerSetEntry(kind: 0x6474_776E)  // "dtwn"
-    static let second: any DistributedApplicationDelegate.Type = SecondWatchKitNoticeListener.self
+    #lifecycleListenerRecord(kind: 0x6474_776E, storing: SecondWatchKitNoticeListener.self as any DistributedApplicationDelegate.Type)  // "dtwn"
 
-    @LinkerSetEntry(kind: 0x6474_7764)  // "dtwd"
-    static let firstEmpty: any DistributedApplicationDelegate.Type = FirstEmptyWatchKitListener.self
+    #lifecycleListenerRecord(kind: 0x6474_7764, storing: FirstEmptyWatchKitListener.self as any DistributedApplicationDelegate.Type)  // "dtwd"
 
-    @LinkerSetEntry(kind: 0x6474_7764)  // "dtwd"
-    static let secondEmpty: any DistributedApplicationDelegate.Type = SecondEmptyWatchKitListener.self
+    #lifecycleListenerRecord(kind: 0x6474_7764, storing: SecondEmptyWatchKitListener.self as any DistributedApplicationDelegate.Type)  // "dtwd"
 
-    @LinkerSetEntry(kind: 0x6474_7775)  // "dtwu"
-    static let sessionOwner: any DistributedApplicationDelegate.Type = SessionOwningWatchKitListener.self
+    #lifecycleListenerRecord(kind: 0x6474_7775, storing: SessionOwningWatchKitListener.self as any DistributedApplicationDelegate.Type)  // "dtwu"
 
-    @LinkerSetEntry(kind: 0x6474_7761)  // "dtwa"
-    static let firstHolding: any DistributedApplicationDelegate.Type = FirstHoldingWatchKitListener.self
+    #lifecycleListenerRecord(kind: 0x6474_7761, storing: FirstHoldingWatchKitListener.self as any DistributedApplicationDelegate.Type)  // "dtwa"
 
-    @LinkerSetEntry(kind: 0x6474_7761)  // "dtwa"
-    static let secondHolding: any DistributedApplicationDelegate.Type = SecondHoldingWatchKitListener.self
+    #lifecycleListenerRecord(kind: 0x6474_7761, storing: SecondHoldingWatchKitListener.self as any DistributedApplicationDelegate.Type)  // "dtwa"
 
-    @LinkerSetEntry(kind: 0x6474_7761)  // "dtwa"
-    static let plain: any DistributedApplicationDelegate.Type = PlainWatchKitListener.self
+    #lifecycleListenerRecord(kind: 0x6474_7761, storing: PlainWatchKitListener.self as any DistributedApplicationDelegate.Type)  // "dtwa"
 }
 #endif

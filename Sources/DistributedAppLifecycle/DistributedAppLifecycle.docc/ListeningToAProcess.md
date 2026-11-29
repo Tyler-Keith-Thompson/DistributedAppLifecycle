@@ -49,8 +49,13 @@ actor MetricsLifecycle {
 A listener is `Sendable`, because it hears each event from a task of the lifecycle's own. The
 lifecycle creates one listener of each marked type with `init()` when it starts running, and keeps
 it for that run. Every listener's `init()` runs before any listener hears the start. The lifecycle
-awaits each one, so a listener's `init()` may be `async`, or isolated to the main actor: one
-marked `@MainActor`, or in a module built with `-default-isolation MainActor`.
+awaits each one, so a listener's `init()` may be `async`, or isolated to the main actor in a
+listener marked `@MainActor`.
+
+In a module built with `-default-isolation MainActor`, a listener isn't isolated to the main actor
+the way the module's other types are. The compiler infers a type that conforms to a `Sendable`
+protocol nonisolated there, so an unmarked listener is nonisolated, and a `static var` in it fails
+to compile as shared mutable state. Mark the listener `@MainActor` to keep it on the main actor.
 
 The macro refuses an enum, a protocol or a class that isn't `final`, a type that declares
 initializers but no `init()` (a failable or throwing one doesn't count), a generic type, and a

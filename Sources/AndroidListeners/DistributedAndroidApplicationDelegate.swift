@@ -1,5 +1,12 @@
 // Isolated to the main actor, as Android calls every lifecycle callback on the main thread.
-// SendableMetatype: a record's accessor, which hands out the listener's type, is nonisolated.
+// No SendableMetatype, so a type marked in a module built with `-default-isolation MainActor`
+// stays on the main actor: the compiler infers a type conforming to a SendableMetatype protocol
+// nonisolated, members included. A record needs no Sendable metatype: its accessor builds the
+// metatype in whichever isolation reads the set and never sends it, so the set can be read from
+// any of them. The protocol's existential metatype isn't Sendable, though (isolation to the main
+// actor doesn't make it so), so a global or static `let` of it warns, as does generic code sending
+// a conforming `T.self` across isolation: a type is recorded with the protocol's macro, or with
+// `#androidListenerRecord` under a kind of one's own, never as a `static let`.
 
 /// A listener in a feature module that hears an Android application's own lifecycle: its
 /// creation, requests to trim memory and configuration changes.
@@ -11,7 +18,7 @@
 /// each has an empty default, so a listener implements only the ones it needs. The order in which
 /// listeners hear an event is unspecified.
 @MainActor
-public protocol DistributedAndroidApplicationDelegate: SendableMetatype {
+public protocol DistributedAndroidApplicationDelegate {
     /// Creates the listener, once per process.
     init()
 
