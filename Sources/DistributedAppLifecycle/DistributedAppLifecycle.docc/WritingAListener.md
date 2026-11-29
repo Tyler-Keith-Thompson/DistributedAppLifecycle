@@ -111,10 +111,11 @@ The macros refuse anything else at compile time, each case with its own error. A
 
 - a final class that subclasses `NSObject`, directly or not;
 - one with an `init()` that takes no arguments, which the listener is created with;
-- not generic, and not declared inside a function or in a generic type's body.
+- not generic, and not declared inside a function, in a generic type's body, or in an extension of
+  a generic type that names its arguments (`extension Feature<Int>`) or has a `where` clause.
 
-A class declared in an extension of a generic type fails too, inside the expansion, because the
-extension's syntax doesn't say its type is generic.
+A class declared in a plain extension of a generic type (`extension Feature`) fails too, inside
+the expansion, because that extension's syntax doesn't say its type is generic.
 
 ### Order and answers
 

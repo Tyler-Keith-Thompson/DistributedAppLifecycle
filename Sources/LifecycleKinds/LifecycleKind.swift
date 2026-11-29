@@ -16,4 +16,6 @@ public enum LifecycleKind {
     public static let sceneDelegate: UInt32 = 0x6473_636E
     /// The kind of watchOS application delegate listeners, `"dwkd"`.
     public static let watchAppDelegate: UInt32 = 0x6477_6B64
+    /// The kind of process listeners, `"dprc"`.
+    public static let processDelegate: UInt32 = 0x6470_7263
 }

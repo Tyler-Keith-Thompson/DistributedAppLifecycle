@@ -42,12 +42,17 @@ PACKAGES = [
     # Tests only: seeded generators and draws that reproduce on every platform.
     ("swiftprng", "https://github.com/Tyler-Keith-Thompson/SwiftPRNG", "0.0.1"),
     # Discovery of the listeners: the records the macros write and the sets the library reads.
-    ("linkersets", "https://github.com/Tyler-Keith-Thompson/LinkerSets", "0.0.31"),
+    ("linkersets", "https://github.com/Tyler-Keith-Thompson/LinkerSets", "0.0.35"),
     # The macros' compiler plugin. Every major LinkerSets' macro support admits from 600 on: 600 is
     # the first with SwiftSyntaxMacrosGenericTestSupport, which the expansion tests use, and no
     # Swift 6.4 toolchain pairs with 509 to 599, so the lower majors would gain nobody. Widen the
     # upper bound when a major ships and the plugin passes its tests on it.
     ("swift-syntax", "https://github.com/swiftlang/swift-syntax", "range:600.0.0..<605.0.0"),
+    # The process family's entry point: a Service that a ServiceGroup runs, and the Unix signals it
+    # traps as stop requests.
+    ("swift-service-lifecycle", "https://github.com/swift-server/swift-service-lifecycle", "2.13.0"),
+    # The Logger a ServiceGroup takes, in the process lifecycle's example executable.
+    ("swift-log", "https://github.com/apple/swift-log", "1.17.2"),
     # Mocks generated from protocols (`@Mockable`). Uncomment when a module first needs one; see
     # MOCKING below.
     # ("mockable", "https://github.com/Kolos65/Mockable", "0.6.4"),
@@ -130,6 +135,10 @@ MODULES = [
     # Discovery
     ("LifecycleKinds", "Discovery", "LifecycleKind: the LinkerSets kind of each delegate family's listener records, with no dependencies so the macro plugin and the library both import it.", []),
     ("LifecycleListeners", "Discovery", "ListenerFamily: the listeners of one kind, read through LinkerSets and each created once for the process's life; DistributedApplicationDelegate, the app delegate listeners' protocol; @DistributedAppDelegate, the macro that records one; @DistributeAppDelegates, the macro that makes the app's delegate forward its launch methods, state changes, system notices, URLs, user activities and completion-handler methods to every listener, on UIKit and on AppKit, and on watchOS WatchKit's launch and state notices and background tasks, each completed once every listener has handled it, but for a URL session's or Watch Connectivity's, which the session's owner completes; and for scenes, DistributedSceneDelegate, @DistributedSceneDelegate and @DistributeSceneDelegates, whose SceneDelegateListeners gives each scene listeners of its own, created when it connects and released when it disconnects.", ["LifecycleKinds", "DistributedAppLifecycleMacros", "linkersets/LinkerSetsRuntime"]),
+    # Processes
+    ("ProcessListeners", "Processes", "DistributedProcessDelegate, the protocol of a listener that hears the process start, a request to stop (SIGTERM, SIGINT or SIGHUP, the service group's graceful shutdown, or cancellation) and exit; @DistributedProcessDelegate, the macro that records one; and DistributedProcessLifecycle, the swift-service-lifecycle Service an executable runs, which finds the listeners and tells each of them every event, completing each event once every listener has finished.", ["LifecycleKinds", "DistributedAppLifecycleMacros", "linkersets/LinkerSetsRuntime", "swift-service-lifecycle/ServiceLifecycle", "swift-service-lifecycle/UnixSignals"]),
+    # Examples
+    ("ProcessEventPrinting", "Examples", "ProcessEventPrinter: a process listener that writes each event it hears to standard output, one line each, which ProcessLifecycleExample links without naming it.", ["ProcessListeners"]),
 ]
 
 # Modules only iOS builds: SwiftUI views and what they draw with. Bazel builds them for the
@@ -150,13 +159,15 @@ VISIONOS_MINIMUM = "2.0"
 # so neither they nor their dependencies ship in `import DistributedAppLifecycle`. Only executables, test
 # targets and other example modules may depend on one. A compiler plugin (MACROS) an example module
 # uses is listed here too: plugins ship nothing anyway, and the listing lets only examples use it.
-EXAMPLE_MODULES = []
+EXAMPLE_MODULES = ["ProcessEventPrinting"]
 
 # Modules offered as products of their own but left out of the umbrella, by name from MODULES:
 # ones an adopter imports on purpose rather than with `import DistributedAppLifecycle`, such as a test-support
 # back end (an in-memory store for their tests). Each keeps its library product, its DocC archive
 # and its place in the docs; only the generated umbrella doesn't import it.
-NON_UMBRELLA_MODULES = []
+# ProcessListeners: Apple apps import the umbrella, and would otherwise build swift-service-lifecycle
+# for a family only executables on Linux and Windows use.
+NON_UMBRELLA_MODULES = ["ProcessListeners"]
 
 # Library modules that import Swift Testing, by name from MODULES: test helpers adopters add to
 # their test targets (a custom Trait, an assertion that records an Issue). Bazel finds Testing only
@@ -229,6 +240,7 @@ PLUGINS = []
 # Package.swift and a swift_binary in Bazel (`bazel run //Sources/<name>`). Keep them thin: the
 # code lives in MODULES, where tests can reach it. They are left out of the umbrella and the docs.
 EXECUTABLES = [
+    ("ProcessLifecycleExample", "A server process with nothing to serve: a ServiceGroup running DistributedProcessLifecycle, whose listeners (ProcessEventPrinting's) it links but never names. ProcessListenersTests runs it and sends it signals.", ["ProcessListeners", "ProcessEventPrinting", "swift-service-lifecycle/ServiceLifecycle", "swift-log/Logging"]),
 ]
 
 # Test targets. SwiftPM rejects a target with no sources, so list a target only once its directory
@@ -240,7 +252,17 @@ TEST_TARGETS = [
     # LifecycleListeners as well as the umbrella: under Bazel a module's macro plugin reaches only
     # the targets that depend on that module directly, and the README's example uses its macros.
     (f"{PROJECT}Tests", [PROJECT, "LifecycleListeners"]),
+    ("ProcessListenersTests", ["ProcessListeners", "linkersets/LinkerSets", "swift-service-lifecycle/ServiceLifecycle", "swift-service-lifecycle/ServiceLifecycleTestKit", "swift-service-lifecycle/UnixSignals", "swift-property-based/PropertyBased", TEST_SUPPORT]),
 ]
+
+# Executables a test target runs as child processes, by test target name, each by name from
+# EXECUTABLES: {"<Target>": ["<Executable>"]}. Bazel puts each in the target's swift_test's runfiles
+# (`data`) and sets an environment variable named after it to its path there, relative to the
+# directory the test runs in (`env`). SwiftPM builds every executable with the tests
+# (`swift build --build-tests`), into the directory beside the test bundle, so a test that doesn't
+# find the variable looks there. Not for a simulator or speed-reliant target, which can't start a
+# process of the host.
+TEST_EXECUTABLES = {"ProcessListenersTests": ["ProcessLifecycleExample"]}
 
 # The modules the test-support target depends on (fixtures are usually written against the
 # vocabulary module). Empty is fine.
@@ -703,6 +725,11 @@ def check():
     for name, _, deps in EXECUTABLES:
         for d in deps:
             assert d not in TESTING_MODULES, f"the executable {name} depends on {d}, which imports Testing, a test-only library"
+    for name, launched in TEST_EXECUTABLES.items():
+        assert name in tests, f"TEST_EXECUTABLES names unknown test target {name}"
+        assert not simulator_only(name), f"{name} runs in the simulator alone, which can't start {', '.join(launched)}"
+        for e in launched:
+            assert e in executables, f"TEST_EXECUTABLES gives {name} the unknown executable {e}"
     check_resources(names)
     check_generated_sources(names, tests)
 
@@ -1274,6 +1301,17 @@ def env_inherit_attr(name):
     return "    env_inherit = [" + ", ".join(f'"{v}"' for v in variables) + "],\n"
 
 
+def test_executables_attrs(name):
+    """The `data` and `env` lines that hand test target `name`'s swift_test the executables it runs
+    (TEST_EXECUTABLES), each found through a variable of its name, or nothing."""
+    executables = TEST_EXECUTABLES.get(name)
+    if not executables:
+        return ""
+    data = ", ".join(f'"//Sources/{e}"' for e in executables)
+    env = "".join(f'        "{e}": "$(rootpath //Sources/{e})",\n' for e in executables)
+    return f"    data = [{data}],\n    env = {{\n{env}    }},\n"
+
+
 def test_targets_bazel(name, deps, size, srcs, tags, simulator=False, environment=None, platforms=()):
     """One test module: its library, the swift_test that `bazel test` runs, and the Xcode bundle; with
     `simulator`, the ios_unit_test that runs the same library in the simulator too (SIMULATOR_TESTS);
@@ -1315,6 +1353,7 @@ def test_targets_bazel(name, deps, size, srcs, tags, simulator=False, environmen
         "swift_test(\n"
         f'    name = "{name}",\n'
         f"{env_attr}"
+        f"{test_executables_attrs(name)}"
         f'    size = "{size}",\n'
         f"{tags_attr}"
         f"{compatible_attr}"

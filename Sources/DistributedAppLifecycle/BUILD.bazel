@@ -23,6 +23,7 @@ docc_archive(
     deps = [
         "//Sources/LifecycleKinds:LifecycleKindsDocumentation",
         "//Sources/LifecycleListeners:LifecycleListenersDocumentation",
+        "//Sources/ProcessListeners:ProcessListenersDocumentation",
     ],
     tags = ["manual"],
     visibility = ["//visibility:public"],

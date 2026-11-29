@@ -1,13 +1,40 @@
 {
-  "originHash" : "6b3620ff023e93c8777a73967bb982d2b93dfa567931188b46c4755b3f1bd883",
+  "originHash" : "a597b831c52f1a977919396a00fe0977146acc1a24a3b11c6241e57efb55df45",
   "pins" : [
     {
       "identity" : "linkersets",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/Tyler-Keith-Thompson/LinkerSets",
       "state" : {
-        "revision" : "0474da375798c51facec7af54d90bf4fff22c4c9",
-        "version" : "0.0.31"
+        "revision" : "80e941243756f82582d594b8230e4bc30733174e",
+        "version" : "0.0.35"
+      }
+    },
+    {
+      "identity" : "swift-async-algorithms",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/apple/swift-async-algorithms.git",
+      "state" : {
+        "revision" : "13713a4ffdee8abd929f92568ee9462a46ae26e0",
+        "version" : "1.1.7"
+      }
+    },
+    {
+      "identity" : "swift-collections",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/apple/swift-collections.git",
+      "state" : {
+        "revision" : "88754449ab766a739610b660e117762115fabc9c",
+        "version" : "1.7.6"
+      }
+    },
+    {
+      "identity" : "swift-log",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/apple/swift-log",
+      "state" : {
+        "revision" : "c7413d967b97aae67c46452bf7645bdb7b200e8e",
+        "version" : "1.17.2"
       }
     },
     {
@@ -17,6 +44,15 @@
       "state" : {
         "revision" : "7d405e77a7b729390ed1d9a66e1f80a707fd03c4",
         "version" : "2.0.1"
+      }
+    },
+    {
+      "identity" : "swift-service-lifecycle",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/swift-server/swift-service-lifecycle",
+      "state" : {
+        "revision" : "a18ee16b8039866fd919bdb4e8e906882d4ecc75",
+        "version" : "2.13.0"
       }
     },
     {

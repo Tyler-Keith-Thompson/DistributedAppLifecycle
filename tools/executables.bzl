@@ -3,4 +3,5 @@
 # The source packages that hold a swift_binary rather than a library: the root BUILD.bazel
 # leaves them out of the docs and launches them from the Xcode project.
 EXECUTABLE_PACKAGES = [
+    "Sources/ProcessLifecycleExample",
 ]

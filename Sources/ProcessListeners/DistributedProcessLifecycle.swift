@@ -1,0 +1,154 @@
+import LifecycleKinds
+import LinkerSetsRuntime
+import ServiceLifecycle
+import UnixSignals
+
+/// The process lifecycle's entry point: a service that tells every process listener the process
+/// started, was asked to stop, and is exiting.
+///
+/// Add it to the executable's `ServiceGroup`; nothing names the listeners, which it finds through
+/// their records:
+///
+/// ```swift
+/// let group = ServiceGroup(configuration: ServiceGroupConfiguration(
+///     services: [
+///         .init(service: DistributedProcessLifecycle(), successTerminationBehavior: .gracefullyShutdownGroup),
+///         .init(service: server),
+///     ],
+///     logger: logger
+/// ))
+/// try await group.run()
+/// ```
+///
+/// ``run()`` traps `SIGTERM`, `SIGINT` and `SIGHUP`, then creates every listener and tells each one
+/// the process started. It then waits for the first request to stop: one of those signals, the
+/// group's graceful shutdown, or cancellation. It tells every listener the request, then that the
+/// process is exiting, and returns. Each event goes to every listener at once, and the next one
+/// follows only after every listener has returned, so a stop request is complete once every
+/// listener has finished handling it. The exit is the last event, heard every run, and always
+/// after the stop request.
+///
+/// Leave the three signals out of the group's `gracefulShutdownSignals`: the lifecycle traps them
+/// itself to tell listeners which one arrived, and a group that trapped them too would race it to
+/// the stop request, which could then read ``StopRequest/gracefulShutdown``. With
+/// `successTerminationBehavior: .gracefullyShutdownGroup`, the group shuts its other services down
+/// gracefully once the lifecycle returns.
+///
+/// Run one lifecycle per process, and no other handler of those signals: a signal has one handler,
+/// so two `UnixSignalsSequence`s trapping it (two lifecycles, or a lifecycle and a group's
+/// `gracefulShutdownSignals`) don't both hear it. After the first stop request the lifecycle no
+/// longer listens, and the signals stay trapped for the rest of the process, after ``run()``
+/// returns too, on Linux as on Darwin: a second `SIGTERM` or `SIGINT` while the group shuts its
+/// other services down does nothing. Bound that shutdown with the group's
+/// `maximumGracefulShutdownDuration` rather than relying on a second signal to end the process.
+public struct DistributedProcessLifecycle: Service {
+    /// The LinkerSets kind of the listeners' records.
+    let kind: LinkerSetKind
+    /// The signals the lifecycle traps as stop requests.
+    let stopSignals: [UnixSignal]
+
+    /// The lifecycle of every process listener in the program, whose records carry
+    /// `LifecycleKind.processDelegate`, stopping on `SIGTERM`, `SIGINT` or `SIGHUP`.
+    public init() {
+        self.init(kind: LinkerSetKind(rawValue: LifecycleKind.processDelegate), stopSignals: [.sigterm, .sigint, .sighup])
+    }
+
+    /// The lifecycle of the process listeners whose records carry `kind`, each record storing
+    /// `any DistributedProcessDelegate.Type`, stopping on one of `stopSignals`.
+    ///
+    /// - Parameters:
+    ///   - kind: The kind the listeners' records carry.
+    ///   - stopSignals: The signals trapped as stop requests: `.sigterm`, `.sigint` or `.sighup`,
+    ///     or none, to stop only on the group's graceful shutdown or cancellation.
+    package init(kind: LinkerSetKind, stopSignals: [UnixSignal]) {
+        self.kind = kind
+        self.stopSignals = stopSignals
+    }
+
+    /// The types of every process listener in the program: those whose records carry
+    /// `LifecycleKind.processDelegate`, one of which ``run()`` creates for each.
+    ///
+    /// A test in the executable's test target, which links the same modules, can check that a
+    /// module's listener is among them, and so that its module is linked. The order is the
+    /// linker's, so compare with `contains` rather than against a whole list.
+    ///
+    /// - Complexity: O(*n*) in the program's LinkerSets records, read anew on every access.
+    public static var listenerTypes: [any DistributedProcessDelegate.Type] {
+        LinkerSet<any DistributedProcessDelegate.Type>(kind: LinkerSetKind(rawValue: LifecycleKind.processDelegate)).values
+    }
+
+    /// Tells every listener the process started, waits for a request to stop, tells every listener
+    /// the request and then the exit, and returns once every listener has heard the exit.
+    ///
+    /// It never throws: a cancelled run is a stop request like any other, and listeners hear it as
+    /// ``StopRequest/cancellation``.
+    public func run() async {
+        // Trapped before any listener hears the start, so a signal sent once a listener has
+        // started is a stop request rather than the signal's default action, which ends the
+        // process at once. The dispositions aren't restored when the run ends: UnixSignals has no
+        // API for it, Dispatch keeps its own handler installed on Linux, and a default action
+        // restored mid-shutdown would let a second signal end the process before the group's
+        // other services have shut down.
+        let signals = await UnixSignalsSequence(trapping: stopSignals)
+        // Read once per run: the records are linked into the program and don't change, and a run
+        // is the process's whole life. Every listener is created before any hears an event.
+        var listeners: [any DistributedProcessDelegate] = []
+        for listenerType in LinkerSet<any DistributedProcessDelegate.Type>(kind: kind).values {
+            listeners.append(await listenerType.init())
+        }
+        await listeners.tellEach { await $0.processDidStart() }
+        let request = await Self.firstStopRequest(trapped: signals)
+        await listeners.tellEach { await $0.processDidReceiveStopRequest(request) }
+        await listeners.tellEach { await $0.processWillExit() }
+    }
+
+    /// The first of a trapped signal, the group's graceful shutdown and cancellation.
+    private static func firstStopRequest(trapped signals: UnixSignalsSequence) async -> StopRequest {
+        await withTaskGroup(of: StopRequest?.self) { group in
+            group.addTask {
+                for await signal in signals {
+                    if let request = StopRequest(signal) { return request }
+                }
+                // No signal trapped, or the wait was cancelled: the other task's answer stands.
+                return nil
+            }
+            group.addTask {
+                do {
+                    try await gracefulShutdown()
+                    return .gracefulShutdown
+                } catch {
+                    return .cancellation
+                }
+            }
+            for await case let request? in group {
+                group.cancelAll()
+                return request
+            }
+            // Not reached: the graceful shutdown task always answers. The compiler can't see that.
+            return .cancellation
+        }
+    }
+}
+
+extension StopRequest {
+    /// The stop request a trapped signal makes, or `nil` for a signal that isn't one.
+    fileprivate init?(_ signal: UnixSignal) {
+        switch signal {
+        case .sigterm: self = .sigterm
+        case .sigint: self = .sigint
+        case .sighup: self = .sighup
+        default: return nil
+        }
+    }
+}
+
+extension Array where Element == any DistributedProcessDelegate {
+    /// Tells every listener one event at once, returning once every listener has returned.
+    fileprivate func tellEach(_ event: @escaping @Sendable (any DistributedProcessDelegate) async -> Void) async {
+        await withDiscardingTaskGroup { group in
+            for listener in self {
+                group.addTask { await event(listener) }
+            }
+        }
+    }
+}

@@ -10,9 +10,10 @@ import SwiftSyntaxMacros
 ///
 /// It refuses, each with an error of its own, a declaration that isn't a class, a class that
 /// isn't final, one with no superclass, one that declares initializers but no `init()`, and
-/// whatever LinkerSets refuses (a generic class, a class inside a function or declared in a generic
-/// type's body). A class in an extension of a generic type isn't seen as generic, so it fails
-/// inside the expansion instead.
+/// whatever LinkerSets refuses (a generic class, a class inside a function, or one declared in a
+/// generic type's body or in an extension of one that names generic arguments or has a `where`
+/// clause). A class in a plain extension of a generic type (`extension Feature`) isn't seen as
+/// generic, so it fails inside the expansion instead.
 public protocol DelegateListenerMacro: LinkerSetMacro, ExtensionMacro {
     /// The kind of the listener records the macro writes, one per delegate family and platform.
     static var listenerKind: UInt32 { get }
@@ -85,24 +86,33 @@ extension DelegateListenerMacro {
         guard listener.inheritanceClause != nil else {
             return DelegateListenerDiagnostic(.noSuperclass, macroName: macroName, delegate: delegate, at: listener.name)
         }
-        guard listener.hasInitializerWithoutArguments else {
+        guard listener.hasInitializerWithoutArguments(mayBeAsync: false) else {
             return DelegateListenerDiagnostic(.noInitializer, macroName: macroName, delegate: delegate, at: listener.name)
         }
         return nil
     }
 }
 
+// Internal rather than fileprivate: the process listener macro, whose listeners are structs and
+// actors as well as classes, refuses by the same rules.
+
 extension ClassDeclSyntax {
     /// Whether the class is marked `final`.
-    fileprivate var isFinal: Bool {
+    var isFinal: Bool {
         modifiers.contains { $0.name.tokenKind == .keyword(.final) }
     }
+}
 
-    /// Whether the class has an `init()` that neither fails, throws nor suspends: one it declares,
-    /// or NSObject's, which it inherits while it declares no designated initializer.
-    fileprivate var hasInitializerWithoutArguments: Bool {
+extension DeclGroupSyntax {
+    /// Whether the type has an `init()` that neither fails nor throws, and suspends only when
+    /// `mayBeAsync`: one it declares, or one it gets without declaring any designated initializer
+    /// (a class's inherited from its superclass, a struct's or an actor's implicit one).
+    ///
+    /// - Parameter mayBeAsync: Whether an `init() async` counts, as it does where the protocol's
+    ///   requirement is `init() async`.
+    func hasInitializerWithoutArguments(mayBeAsync: Bool) -> Bool {
         let initializers = memberBlock.members.initializers
-        return !initializers.contains(where: \.isDesignated) || initializers.contains(where: \.takesNoArguments)
+        return !initializers.contains(where: \.isDesignated) || initializers.contains { $0.takesNoArguments(mayBeAsync: mayBeAsync) }
     }
 }
 
@@ -126,8 +136,12 @@ extension InitializerDeclSyntax {
         !modifiers.contains { $0.name.tokenKind == .keyword(.convenience) }
     }
 
-    /// Whether the initializer is `init()`: no parameters, not failable, not throwing or async.
-    fileprivate var takesNoArguments: Bool {
-        optionalMark == nil && signature.effectSpecifiers == nil && signature.parameterClause.parameters.isEmpty
+    /// Whether the initializer is `init()`: no parameters, not failable or throwing, and async
+    /// only when `mayBeAsync`.
+    fileprivate func takesNoArguments(mayBeAsync: Bool) -> Bool {
+        optionalMark == nil
+            && signature.effectSpecifiers?.throwsClause == nil
+            && (mayBeAsync || signature.effectSpecifiers?.asyncSpecifier == nil)
+            && signature.parameterClause.parameters.isEmpty
     }
 }

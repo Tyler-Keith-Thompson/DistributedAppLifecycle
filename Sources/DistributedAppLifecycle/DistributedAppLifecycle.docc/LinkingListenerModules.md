@@ -4,21 +4,23 @@ Make sure the linker keeps a module whose listeners nothing names.
 
 ## Overview
 
-The app finds its listeners at run time, by reading the LinkerSets records the listener macros
-write. Each record sits in the object file of the source that declares the listener. If the linker
-leaves that object file out of the app, the record goes with it, and the listener never gets an
-event. Nothing fails to build: the app runs with one listener fewer.
+An app or an executable finds its listeners at run time, by reading the LinkerSets records the
+listener macros write: `@DistributedAppDelegate` and `@DistributedSceneDelegate` for an app's
+listeners, `@DistributedProcessDelegate` for a process's. Each record sits in the object file of
+the source that declares the listener. If the linker leaves that object file out of the program,
+the record goes with it, and the listener never gets an event. Nothing fails to build: the program
+runs with one listener fewer.
 
 A linker leaves out an object file from a static library when nothing in the program refers to a
-symbol in it. A module whose only job is a listener is that case, because the app never
-names its listener. So the module has to be linked whole. A module that the app also calls into
-isn't safe either: the unit the linker keeps is the object file, not the module, and a listener in
-a file nothing calls into can still be dropped.
+symbol in it. A module whose only job is a listener is that case, because the program never
+names its listener. So the module has to be linked whole. A module that the program also calls
+into isn't safe either: the unit the linker keeps is the object file, not the module, and a
+listener in a file nothing calls into can still be dropped.
 
 ### SwiftPM
 
 SwiftPM links every object file of every target a product depends on, so a listener's module is
-linked whole with nothing to set.
+linked whole with nothing to set, for an app and an executable alike.
 
 ### Bazel
 
@@ -38,21 +40,41 @@ swift_library(
 )
 ```
 
+A module of process listeners is the same target, depending on `ProcessListeners` instead:
+
+```python
+swift_library(
+    name = "Metrics",
+    srcs = glob(["**/*.swift"]),
+    alwayslink = True,
+    module_name = "Metrics",
+    deps = ["@swiftpkg_distributedapplifecycle//:ProcessListeners"],
+)
+```
+
+`cc_library` and `objc_library` default to `alwayslink = False`, so a listener in a mixed-language
+target built with either needs the attribute set.
+
 ### Static libraries and frameworks
 
-A static library linked on demand, such as a static framework, a static XCFramework or a CocoaPods
-pod built statically, keeps only the object files the program refers to. Link it whole with
-`-force_load <path>` (or `-all_load`) on Apple platforms, or `--whole-archive` with GNU-style
-linkers. `-ObjC` also keeps every object file that defines an Objective-C class, which a listener's
-file does, since every listener subclasses `NSObject`.
+A static library linked on demand, such as a static framework, a static XCFramework, a CocoaPods
+pod built statically or a static archive on Linux, keeps only the object files the program refers
+to. Link it whole with `-force_load <path>` (or `-all_load`) on Apple platforms, or
+`--whole-archive` with GNU-style linkers, as on Linux.
 
-A dynamic framework built from the module's own sources links all of them, so the listeners in it
-are found once the app loads it.
+On Apple platforms, `-ObjC` also keeps every object file that defines an Objective-C class, Swift
+type metadata or a protocol conformance. An app listener's file defines all three, since every app
+listener subclasses `NSObject`. A process listener's file defines the struct's, actor's or class's
+type metadata and the conformance the macro adds. Linux has no `-ObjC`, so a process listener in a
+static archive there needs `--whole-archive`.
+
+A dynamic framework or shared library built from the module's own sources links all of them, so
+the listeners in it are found once the program loads it.
 
 ### Checking that a listener is found
 
-Read the listeners from the app's tests, which link the same modules the app does, and check that
-the module's listener is among them:
+Read the listeners from the program's tests, which link the same modules the program does, and
+check that the module's listener is among them. For an app's listeners:
 
 ```swift
 @Test("The program's application delegates include the analytics listener")
@@ -62,6 +84,19 @@ func applicationDelegatesIncludeTheAnalyticsListener() {
     let sut = ListenerFamily<any DistributedApplicationDelegate>.applicationDelegates
 
     let actual = sut.listeners.map { ObjectIdentifier(type(of: $0)) }
+
+    #expect(actual.contains(expected))
+}
+```
+
+For a process's listeners, read the types the lifecycle creates, without running it:
+
+```swift
+@Test("The program's process listeners include the metrics listener")
+func processListenersIncludeTheMetricsListener() {
+    let expected = ObjectIdentifier(MetricsLifecycle.self)
+
+    let actual = DistributedProcessLifecycle.listenerTypes.map(ObjectIdentifier.init)
 
     #expect(actual.contains(expected))
 }

@@ -24,8 +24,9 @@ FAILURES = [
         "error: '@DistributedAppDelegate' applies at file scope or in a type, not inside a function, closure or accessor: a record is a global",
         "error: local type cannot have attached extension macro",
     ], 2),
-    # The macro can't see that an extension's type is generic, so the record is written and the
-    # compiler refuses it inside the expansion.
+    # The macro can't see that a plain extension's type is generic (one naming its arguments or with
+    # a `where` clause gets LinkerSets' error), so the record is written and the compiler refuses it
+    # inside the expansion.
     ("ClassInGenericExtension", ["error: static stored properties not supported in generic types"], 0),
     # The compiler's error, not the macro's: the syntax doesn't say whether a superclass is an
     # NSObject, so this class has only the protocol, and the conformance the macro adds fails.
@@ -103,4 +104,50 @@ swift_compile_failure_test(
     tags = ["debug-only"],
     target_compatible_with = ["@platforms//os:macos"],
     deps = ["//Sources/LifecycleListeners"],
+)
+
+# What @DistributedProcessDelegate refuses, type-checked for the host against modules built for it:
+# process listeners are for executables on Linux and Windows as much as on macOS.
+PROCESS_FAILURES = [
+    ("ProcessNotAType", ["error: '@DistributedProcessDelegate' applies to a struct, an actor or a final class: each listener is created with 'init()'"], 1),
+    ("ProcessNonFinalClass", ["error: '@DistributedProcessDelegate' applies to a struct, an actor or a final class: mark the class 'final'"], 1),
+    ("ProcessNoInitializer", ["error: '@DistributedProcessDelegate' needs the type to have an 'init()': each listener is created with it"], 1),
+    ("ProcessGenericStruct", ["error: '@DistributedProcessDelegate' cannot apply to a generic type: a record holds one concrete type"], 1),
+    # The compiler's error, not the macro's: whether a stored property is Sendable isn't in the
+    # syntax, so the conformance the macro adds fails.
+    ("ProcessNotSendable", ["error: stored property 'counter' of 'Sendable'-conforming struct 'MetricsLifecycle' has non-Sendable type 'Counter'"], 0),
+]
+
+[
+    swift_compile_failure_test(
+        name = name,
+        size = "small",
+        src = name + ".swift",
+        error_count = error_count,
+        expected_errors = errors,
+        tags = ["debug-only"],
+        deps = ["//Sources/ProcessListeners"],
+    )
+    for name, errors, error_count in PROCESS_FAILURES
+]
+
+# What @DistributedProcessDelegate accepts: a struct, an actor and final classes, with the listener
+# module depending on ProcessListeners alone.
+swift_compile_failure_test(
+    name = "AcceptedProcessDelegates",
+    size = "small",
+    src = "AcceptedProcessDelegates.swift",
+    tags = ["debug-only"],
+    deps = ["//Sources/ProcessListeners"],
+)
+
+# Process listeners isolated to the main actor, in a module built with `-default-isolation
+# MainActor`: a struct and a final class that declare init(), and a final class marked @MainActor.
+swift_compile_failure_test(
+    name = "AcceptedMainActorProcessDelegates",
+    size = "small",
+    src = "AcceptedMainActorProcessDelegates.swift",
+    copts = ["-default-isolation", "MainActor"],
+    tags = ["debug-only"],
+    deps = ["//Sources/ProcessListeners"],
 )

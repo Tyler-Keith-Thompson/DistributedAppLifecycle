@@ -201,6 +201,32 @@ struct DistributedAppDelegateDiagnosticTests {
         )
     }
 
+    @Test("An async init() doesn't count as init(): an application delegate listener is created synchronously")
+    func asyncInitRefused() {
+        let source = """
+            @DistributedAppDelegate
+            final class AnalyticsLifecycle: NSObject, UIApplicationDelegate {
+                init() async {}
+            }
+            """
+        let expected = """
+            final class AnalyticsLifecycle: NSObject, UIApplicationDelegate {
+                init() async {}
+            }
+            """
+        let expectedMessage: String = "'@DistributedAppDelegate' needs the class to have an 'init()': each listener is created with it"
+        let expectedLine: Int = 2
+        let expectedColumn: Int = 13
+
+        assertMacroExpansion(
+            source,
+            expandedSource: expected,
+            diagnostics: [DiagnosticSpec(message: expectedMessage, line: expectedLine, column: expectedColumn)],
+            macroSpecs: ["DistributedAppDelegate": MacroSpec(type: DistributedAppDelegateMacro.self, conformances: ["DistributedApplicationDelegate"])],
+            failureHandler: { Issue.record("\($0.message)") }
+        )
+    }
+
     @Test("An init() that takes a parameter with a default doesn't count as init()")
     func defaultedParameterInitRefused() {
         let source = """

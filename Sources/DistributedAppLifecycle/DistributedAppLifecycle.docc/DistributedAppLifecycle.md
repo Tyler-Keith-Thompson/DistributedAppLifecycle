@@ -30,8 +30,9 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
 }
 ```
 
-`import DistributedAppLifecycle` imports every module. Each module also has its own documentation
-and can be imported on its own.
+`import DistributedAppLifecycle` imports every module but `ProcessListeners`, the lifecycle of
+executables on Linux and Windows, which is imported on its own. Each module also has its own
+documentation and can be imported on its own.
 
 ## Topics
 
@@ -45,7 +46,18 @@ and can be imported on its own.
 
 - <doc:ForwardedMethods>
 
+### Processes
+
+- <doc:ListeningToAProcess>
+
 ### Modules
 
 - ``/LifecycleKinds``
 - ``/LifecycleListeners``
+
+### Process listeners
+
+Executables on Linux and Windows import this module on its own; `import DistributedAppLifecycle`
+leaves it out.
+
+- ``/ProcessListeners``

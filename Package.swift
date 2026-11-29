@@ -16,20 +16,31 @@ let products: [Product] = [
     .library(name: "DistributedAppLifecycle", targets: ["DistributedAppLifecycle"]),
     .library(name: "LifecycleKinds", targets: ["LifecycleKinds"]),
     .library(name: "LifecycleListeners", targets: ["LifecycleListeners"]),
+    .library(name: "ProcessListeners", targets: ["ProcessListeners"]),
+    .executable(name: "ProcessLifecycleExample", targets: ["ProcessLifecycleExample"]),
 ]
 
 let dependencies: [Package.Dependency] = [
     .package(url: "https://github.com/x-sheep/swift-property-based", from: "2.0.1"),
-    .package(url: "https://github.com/Tyler-Keith-Thompson/LinkerSets", from: "0.0.31"),
+    .package(url: "https://github.com/Tyler-Keith-Thompson/LinkerSets", from: "0.0.35"),
     .package(url: "https://github.com/swiftlang/swift-syntax", "600.0.0"..<"605.0.0"),
+    .package(url: "https://github.com/swift-server/swift-service-lifecycle", from: "2.13.0"),
+    .package(url: "https://github.com/apple/swift-log", from: "1.17.2"),
 ]
 
 let targets: [Target] = [
     // Discovery
     .target(name: "LifecycleKinds", exclude: bazelFiles),
     .target(name: "LifecycleListeners", dependencies: ["LifecycleKinds", "DistributedAppLifecycleMacros", .product(name: "LinkerSetsRuntime", package: "linkersets")], exclude: bazelFiles),
+    // Processes
+    .target(name: "ProcessListeners", dependencies: ["LifecycleKinds", "DistributedAppLifecycleMacros", .product(name: "LinkerSetsRuntime", package: "linkersets"), .product(name: "ServiceLifecycle", package: "swift-service-lifecycle"), .product(name: "UnixSignals", package: "swift-service-lifecycle")], exclude: bazelFiles),
+    // Examples
+    .target(name: "ProcessEventPrinting", dependencies: ["ProcessListeners"], exclude: bazelFiles),
     // Macros: compiler plugin
     .macro(name: "DistributedAppLifecycleMacros", dependencies: ["LifecycleKinds", .product(name: "LinkerSetsMacroSupport", package: "linkersets"), .product(name: "SwiftCompilerPlugin", package: "swift-syntax"), .product(name: "SwiftDiagnostics", package: "swift-syntax"), .product(name: "SwiftSyntax", package: "swift-syntax"), .product(name: "SwiftSyntaxBuilder", package: "swift-syntax"), .product(name: "SwiftSyntaxMacros", package: "swift-syntax")], exclude: bazelFiles),
+
+    // Executables
+    .executableTarget(name: "ProcessLifecycleExample", dependencies: ["ProcessListeners", "ProcessEventPrinting", .product(name: "ServiceLifecycle", package: "swift-service-lifecycle"), .product(name: "Logging", package: "swift-log")], exclude: bazelFiles),
 
     // Umbrella: `import DistributedAppLifecycle` imports every module.
     .target(name: "DistributedAppLifecycle", dependencies: ["LifecycleKinds", "LifecycleListeners"], exclude: bazelFiles),
@@ -41,6 +52,7 @@ let targets: [Target] = [
     .testTarget(name: "DistributedAppLifecycleMacrosTests", dependencies: ["DistributedAppLifecycleMacros", .product(name: "SwiftSyntax", package: "swift-syntax"), .product(name: "SwiftSyntaxMacroExpansion", package: "swift-syntax"), .product(name: "SwiftSyntaxMacrosGenericTestSupport", package: "swift-syntax")], exclude: bazelFiles),
     .testTarget(name: "LifecycleListenersTests", dependencies: ["LifecycleListeners", .product(name: "LinkerSets", package: "linkersets"), .product(name: "PropertyBased", package: "swift-property-based"), "DistributedAppLifecycleTestSupport"], exclude: bazelFiles),
     .testTarget(name: "DistributedAppLifecycleTests", dependencies: ["DistributedAppLifecycle", "LifecycleListeners"], exclude: bazelFiles),
+    .testTarget(name: "ProcessListenersTests", dependencies: ["ProcessListeners", .product(name: "LinkerSets", package: "linkersets"), .product(name: "ServiceLifecycle", package: "swift-service-lifecycle"), .product(name: "ServiceLifecycleTestKit", package: "swift-service-lifecycle"), .product(name: "UnixSignals", package: "swift-service-lifecycle"), .product(name: "PropertyBased", package: "swift-property-based"), "DistributedAppLifecycleTestSupport"], exclude: bazelFiles),
 ]
 
 let package = Package(

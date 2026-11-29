@@ -16,6 +16,7 @@ struct DistributedAppLifecycleMacrosPlugin: CompilerPlugin {
         DistributedSceneDelegateMacro.self,
         DistributeSceneDelegatesMacro.self,
         ForwardedToSceneDelegatesMacro.self,
+        DistributedProcessDelegateMacro.self,
         LifecycleListenerRecordMacro.self,
     ]
 }

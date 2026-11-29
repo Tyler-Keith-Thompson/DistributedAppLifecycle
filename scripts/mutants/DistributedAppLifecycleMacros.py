@@ -32,6 +32,8 @@ SM = "DistributedSceneDelegateMacro.swift"
 SA = "DistributeSceneDelegatesMacro.swift"
 SB = "ForwardedToSceneDelegatesMacro.swift"
 WK = "ForwardedDelegateMethod+WatchKit.swift"
+P = "DistributedProcessDelegateMacro.swift"
+PD = "ProcessListenerDiagnostic.swift"
 
 MUTANTS = [
     # AppKit: the listener records another kind, or the tables swap.
@@ -70,7 +72,9 @@ MUTANTS = [
     Mutant("notaclass", L, "declaration.as(ClassDeclSyntax.self)", 'declaration.as(ClassDeclSyntax.self) ?? ClassDeclSyntax(DeclSyntax("final class Stand: NSObject {}"))'),
     Mutant("notfinal", L, "listener.isFinal", "true"),
     Mutant("nosuperclass", L, "listener.inheritanceClause != nil", "true"),
-    Mutant("noinitializer", L, "listener.hasInitializerWithoutArguments", "true"),
+    Mutant("noinitializer", L, "listener.hasInitializerWithoutArguments(mayBeAsync: false)", "true"),
+    # An application delegate listener created with an async init(), which it can't be.
+    Mutant("asyncinit", L, "listener.hasInitializerWithoutArguments(mayBeAsync: false)", "listener.hasInitializerWithoutArguments(mayBeAsync: true)"),
     # Refusals reported at the wrong node.
     Mutant("notfinalnode", L, "listener.classKeyword", "listener.name"),
     Mutant("notaclassnode", L, "DelegateListenerDiagnostic(.notAClass, macroName: macroName, delegate: delegate, at: declaration)", "DelegateListenerDiagnostic(.notAClass, macroName: macroName, delegate: delegate, at: attribute.attributeName)"),
@@ -79,15 +83,16 @@ MUTANTS = [
     # `final` read as another modifier.
     Mutant("finalkeyword", L, "$0.name.tokenKind == .keyword(.final)", "$0.name.tokenKind == .keyword(.public)"),
     # A class with no initializers of its own is refused, or one with designated ones all accepted.
-    Mutant("inheritsinit", L, "!initializers.contains(where: \\.isDesignated) || initializers.contains(where: \\.takesNoArguments)", "initializers.contains(where: \\.takesNoArguments)"),
-    Mutant("declaresinit", L, "!initializers.contains(where: \\.isDesignated) || initializers.contains(where: \\.takesNoArguments)", "!initializers.contains(where: \\.isDesignated)"),
+    Mutant("inheritsinit", L, "!initializers.contains(where: \\.isDesignated) || initializers.contains { $0.takesNoArguments(mayBeAsync: mayBeAsync) }", "initializers.contains { $0.takesNoArguments(mayBeAsync: mayBeAsync) }"),
+    Mutant("declaresinit", L, "!initializers.contains(where: \\.isDesignated) || initializers.contains { $0.takesNoArguments(mayBeAsync: mayBeAsync) }", "!initializers.contains(where: \\.isDesignated)"),
     # Initializers inside `#if` go unseen.
     Mutant("ifconfig", L, "return members.initializers", "return []", mode="stmt"),
     # A convenience initializer counts as designated.
     Mutant("convenience", L, "$0.name.tokenKind == .keyword(.convenience)", "false"),
-    # init?(), init() throws and init(name:) count as init().
+    # init?(), init() throws, init() async where it mustn't be, and init(name:) count as init().
     Mutant("failable", L, "optionalMark == nil", "true"),
-    Mutant("effects", L, "signature.effectSpecifiers == nil", "true"),
+    Mutant("throwing", L, "signature.effectSpecifiers?.throwsClause == nil", "true"),
+    Mutant("async", L, "(mayBeAsync || signature.effectSpecifiers?.asyncSpecifier == nil)", "true"),
     Mutant("parameters", L, "signature.parameterClause.parameters.isEmpty", "true"),
     # A refusal's message names the macro other than as written, or says another refusal's words.
     Mutant("macroname", L, '"@" + attribute.attributeName.trimmedDescription', '"@" + attribute.attributeName.trimmedDescription + "()"'),
@@ -149,7 +154,7 @@ MUTANTS = [
     # The added method loses its return type, or the call loses the app's answer or its labels.
     Mutant("synthesizedreturn", FM, '" -> \\(answer.type)"', '""'),
     Mutant("forwardingappanswer", FM, r'["appAnswer: \(appAnswer.text)"]', "[]"),
-    Mutant("forwardingterminateparty", FM, r'["appAnswer: \(appAnswer.text)", "from: self"]', r'["appAnswer: \(appAnswer.text)"]'),
+    Mutant("forwardingterminateparty", FM, 'passesDelegate ? ["from: self"] : []', "[]"),
     Mutant("forwardingappbody", FM, r'["appBody: \(appBody.text)"]', "[]"),
     Mutant("forwardinglabels", FM, 'parameter.label == "_"', "true"),
     # The body drops the app's own body, answers false for a method with none, or ignores the
@@ -251,8 +256,33 @@ MUTANTS = [
     Mutant("watchnoticetakesapplication", WK, "[]", '[Parameter(label: "_", name: "application", type: "WatchKit.WKApplication")]'),
     # watchOS: the other handle(_:) methods taken for the background tasks' one, or a spelling of it
     # with its modules not.
-    Mutant("watchhandlenotoverloaded", WK, "true", "false"),
+    Mutant("watchhandlenotoverloaded", WK, "true", "false", nth=0),  # the second is passesDelegate
     Mutant("overloadignorestypes", FM, r"(!method.isOverloaded || method.parameters.map(\.unqualifiedType) == types)", "true"),
     Mutant("unqualifiedkeepsqualifiers", FM, "!kinds.isQualifier(at: $0)", "true"),
     Mutant("unqualifiedkeepsperiods", FM, "!kinds.isQualifier(at: $0 - 1)", "true"),
+    # @DistributedProcessDelegate: another kind, protocol or record macro.
+    Mutant("processkind", P, "LifecycleKind.processDelegate", "LifecycleKind.appDelegate", nth=1),  # the first is in the doc comment
+    Mutant("processprotocol", P, '"ProcessListeners.DistributedProcessDelegate"', '"DistributedProcessDelegate"'),
+    Mutant("processrecordmacro", P, '"processListenerRecord"', '"lifecycleListenerRecord"'),
+    # Its refusals skipped, or the extension added to a refused declaration.
+    Mutant("processpeerchecks", P, "if let refusal = refusal(ofListener: declaration, attribute: node) { throw refusal.error }", "_ = node", mode="stmt"),
+    Mutant("processextensionprotocols", P, "!protocols.isEmpty", "true"),
+    Mutant("processextensionchecks", P, "refusal(ofListener: declaration, attribute: node) == nil", "true"),
+    Mutant("processextensionlinkersetschecks", P, "refusal(of: node, providingPeersOf: declaration, in: context) == nil", "true"),
+    # A kind of declaration refused or let through.
+    Mutant("processrefusesstruct", P, "if let structure = self.as(StructDeclSyntax.self) { return structure }", "_ = self", mode="stmt"),
+    Mutant("processrefusesactor", P, "if let actor = self.as(ActorDeclSyntax.self) { return actor }", "_ = self", mode="stmt"),
+    Mutant("processrefusesclass", P, "return self.as(ClassDeclSyntax.self)", "return nil", mode="stmt"),
+    Mutant("processnotfinal", P, "!listener.isFinal", "false"),
+    Mutant("processnoinitializer", P, "listener.hasInitializerWithoutArguments(mayBeAsync: true)", "true"),
+    # An init() async refused, though it meets the requirement.
+    Mutant("processasyncinit", P, "listener.hasInitializerWithoutArguments(mayBeAsync: true)", "listener.hasInitializerWithoutArguments(mayBeAsync: false)"),
+    # A refusal pointing elsewhere.
+    Mutant("processnotfinalnode", P, "listener.classKeyword", "listener.name"),
+    Mutant("processnoinitializernode", P, "ProcessListenerDiagnostic(.noInitializer, macroName: macroName, at: listener.name)", "ProcessListenerDiagnostic(.noInitializer, macroName: macroName, at: declaration)"),
+    # The messages.
+    Mutant("processnotatypemessage", PD, '"\'\\(macroName)\' applies to a struct, an actor or a final class: each listener is created with \'init()\'"', '"\'\\(macroName)\' applies to a struct, an actor or a final class"'),
+    Mutant("processnotfinalmessage", PD, '"\'\\(macroName)\' applies to a struct, an actor or a final class: mark the class \'final\'"', '"\'\\(macroName)\' applies to a struct, an actor or a final class"'),
+    Mutant("processnoinitializermessage", PD, '"\'\\(macroName)\' needs the type to have an \'init()\': each listener is created with it"', '"\'\\(macroName)\' needs the type to have an \'init()\'"'),
+    Mutant("processseverity", PD, ".error", ".warning"),
 ]
