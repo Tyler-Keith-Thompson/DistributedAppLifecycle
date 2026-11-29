@@ -6,7 +6,7 @@ app's delegate or from a SwiftUI app.
 ## Overview
 
 Listeners get events only from a delegate marked to forward them. Mark the app's real delegate
-with ``/LifecycleListeners/DistributeAppDelegates()``, and in a UIKit app that uses scenes, its
+with `@DistributeAppDelegates`, and in a UIKit app that uses scenes, its
 scene delegate with `@DistributeSceneDelegates`. The delegates keep their own code: each forwarded
 method runs the delegate's body first, then every listener's. The macro adds each forwarded method
 the delegate doesn't declare, so the listeners get it either way. <doc:ForwardedMethods> lists the

@@ -11,7 +11,7 @@ listener in the program, so the module only has to be linked into the app. See
 
 ### An application delegate listener
 
-Mark the class with ``/LifecycleListeners/DistributedAppDelegate()`` and adopt the platform's
+Mark the class with `@DistributedAppDelegate` and adopt the platform's
 application delegate protocol. On iOS, iPadOS, tvOS, visionOS and Mac Catalyst that is
 `UIApplicationDelegate`:
 
@@ -44,11 +44,11 @@ final class AnalyticsLifecycle: NSObject, NSApplicationDelegate {
 }
 ```
 
-The macro conforms the class to ``/LifecycleListeners/DistributedApplicationDelegate`` and writes a
+The macro conforms the class to `DistributedApplicationDelegate` and writes a
 LinkerSets record holding its type. The first time the app's delegate forwards an event, it reads
 every such record and creates one listener of each type with `init()`. That listener gets every
 later event and lives for the rest of the process, so it can hold state from one event to the next.
-``/LifecycleListeners/ListenerFamily/applicationDelegates`` returns the same instances.
+`ListenerFamily.applicationDelegates` returns the same instances.
 
 On watchOS a listener's `handle(_:)` doesn't complete the background tasks it's given. The app's
 delegate completes each one after every listener has handled it, except a URL-session or Watch
