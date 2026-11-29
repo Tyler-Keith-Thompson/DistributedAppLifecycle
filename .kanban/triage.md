@@ -15,6 +15,8 @@ else has to register it.
   (iOS, iPadOS, tvOS, visionOS, Mac Catalyst), `NSApplicationDelegate` (macOS),
   `UIWindowSceneDelegate` / `UISceneDelegate`, `WKApplicationDelegate` (watchOS), and the
   equivalents a SwiftUI `App` reaches through its delegate adaptors.
+- The lifecycles of the other platforms Swift runs on (D6): process start, stop requests and exit
+  on Linux, Windows and WASI, Windows session end, and Android's Activity lifecycle.
 - How several listeners' answers combine into the one answer the system wants (a `Bool`, a
   completion handler, a scene configuration), documented per method.
 - Discovery of listeners through LinkerSets: the kinds, the record shapes, reading them once.
@@ -77,11 +79,20 @@ else has to register it.
 - D5. Kinds are four ASCII letters per delegate family (`"dapd"` app delegate, `"dscn"` scene
   delegate, `"dwkd"` watch app delegate), written once in a dependency-free module the plugin and
   library both import.
+- D6. Non-Apple platforms are covered (Q1, answered on DAL-14). Each platform's lifecycle gets
+  a listener family of its own, discovered the same way, with the combine rules of D3:
+  - Linux, Windows and WASI: a process family. A listener hears the process start, a request to
+    stop (SIGTERM, SIGINT and SIGHUP on Linux; console control events on Windows) and exit; WASI,
+    which has no signals, gets start and exit only. With no system-called delegate to mark, the
+    executable forwards through one entry point it runs (a swift-service-lifecycle `Service`),
+    which reads the listeners itself, so N1 still holds. Graceful shutdown completes once every
+    listener has finished, as D3's completion-handler rule says.
+  - Windows GUI session end (`WM_QUERYENDSESSION`) combines by D3's should-continue rule.
+  - Android: `Application.ActivityLifecycleCallbacks`, forwarded from a Kotlin shim through JNI,
+    with listeners per Activity the way scene listeners are per scene. It waits on the template
+    building and testing an Android app.
 
 ## Open questions
-- Q1. Non-Apple platforms: what "lifecycle" means on Linux, Windows, Android and WASI (process
-  start and exit, signals such as SIGTERM, Android's Activity lifecycle), and whether the library
-  should cover any of them.
 - Q2. Whether listeners need an order or priority (a crash reporter that must see launch first).
 - Q3. Modules loaded later with `dlopen`: should they get events already sent (launch), or only
   events after they load?
