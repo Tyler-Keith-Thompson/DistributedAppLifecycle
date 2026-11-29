@@ -50,6 +50,23 @@ every such record and creates one listener of each type with `init()`. That list
 later event and lives for the rest of the process, so it can hold state from one event to the next.
 `ListenerFamily.applicationDelegates` returns the same instances.
 
+Each listener's `init()` runs once per process, before that listener or any other gets its first
+event. Setup that the lifecycle methods depend on can go there, in an
+`override init()`, since the class subclasses `NSObject`:
+
+```swift
+@DistributedAppDelegate
+final class AnalyticsLifecycle: NSObject, UIApplicationDelegate {
+    override init() {
+        Analytics.start()
+    }
+
+    func applicationDidEnterBackground(_ application: UIApplication) {
+        Analytics.flush()
+    }
+}
+```
+
 On watchOS a listener's `handle(_:)` doesn't complete the background tasks it's given. The app's
 delegate completes each one after every listener has handled it, except a URL-session or Watch
 Connectivity task, which the listener that owns the session completes once its events are in.

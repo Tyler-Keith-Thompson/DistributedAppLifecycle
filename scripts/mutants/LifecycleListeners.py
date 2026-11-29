@@ -105,6 +105,14 @@ MUTANTS = [
         "listeners.map { $0.application?(application, didFinishLaunchingWithOptions: launchOptions) ?? true }",
         "[listeners.allSatisfy { $0.application?(application, didFinishLaunchingWithOptions: launchOptions) != false }]",
     ),
+    # The first listener gets will-finish-launching before the family's listeners are created.
+    # `!= false` keeps the call's text apart from the unimplemented mutant's, as above.
+    Mutant(
+        "willfinishbeforecreation", L,
+        "listeners.map { $0.application?(application, willFinishLaunchingWithOptions: launchOptions) ?? true }",
+        "[makeListeners().first?.application?(application, willFinishLaunchingWithOptions: launchOptions) != false]"
+        " + listeners.dropFirst().map { $0.application?(application, willFinishLaunchingWithOptions: launchOptions) != false }",
+    ),
     # A listener that doesn't implement the method counts as refusing.
     Mutant("willfinishunimplemented", L, "$0.application?(application, willFinishLaunchingWithOptions: launchOptions) ?? true", "$0.application?(application, willFinishLaunchingWithOptions: launchOptions) ?? false"),
     Mutant("didfinishunimplemented", L, "$0.application?(application, didFinishLaunchingWithOptions: launchOptions) ?? true", "$0.application?(application, didFinishLaunchingWithOptions: launchOptions) ?? false"),
@@ -260,5 +268,19 @@ MUTANTS = [
         "self.init(kind: kind, reading: (any DistributedApplicationDelegate.Type).self) { $0.init() }",
         "self.init(kind: LinkerSetKind(rawValue: LifecycleKind.watchAppDelegate), reading: (any DistributedApplicationDelegate.Type).self) { $0.init() }",
         mode="stmt", nth=1,
+    ),
+    # macOS and watchOS: the first listener gets the first event before the family's listeners are
+    # created.
+    Mutant(
+        "appkitwillfinishbeforecreation", K,
+        "for listener in listeners { listener.applicationWillFinishLaunching?(notification) }",
+        "makeListeners().first?.applicationWillFinishLaunching?(notification); for listener in listeners.dropFirst() { listener.applicationWillFinishLaunching?(notification) }",
+        mode="stmt",
+    ),
+    Mutant(
+        "watchdidfinishbeforecreation", W,
+        "for listener in listeners { listener.applicationDidFinishLaunching?() }",
+        "makeListeners().first?.applicationDidFinishLaunching?(); for listener in listeners.dropFirst() { listener.applicationDidFinishLaunching?() }",
+        mode="stmt",
     ),
 ]

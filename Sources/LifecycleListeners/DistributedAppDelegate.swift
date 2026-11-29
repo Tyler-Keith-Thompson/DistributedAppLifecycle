@@ -15,6 +15,9 @@
 /// }
 /// ```
 ///
+/// Every listener's `init()` runs before any listener gets the first event, so setup the lifecycle
+/// methods rely on can go there.
+///
 /// The macro conforms the class to ``DistributedApplicationDelegate`` and writes a LinkerSets record
 /// of kind `LifecycleKind.appDelegate` holding its type, which
 /// ``ListenerFamily/applicationDelegates`` reads. Nothing else registers it.
@@ -50,6 +53,9 @@ public macro DistributedAppDelegate() = #externalMacro(module: "DistributedAppLi
 /// has handled them. A URL-session or Watch Connectivity task is the exception, which the listener
 /// that owns the session keeps and completes once the session's events have arrived.
 ///
+/// Every listener's `init()` runs before any listener gets the first event, so setup the lifecycle
+/// methods rely on can go there.
+///
 /// The macro conforms the class to ``DistributedApplicationDelegate`` and writes a LinkerSets record
 /// of kind `LifecycleKind.watchAppDelegate` holding its type, which
 /// ``ListenerFamily/applicationDelegates`` reads. Nothing else registers it.
@@ -80,6 +86,9 @@ public macro DistributedAppDelegate() = #externalMacro(module: "DistributedAppLi
 ///     }
 /// }
 /// ```
+///
+/// Every listener's `init()` runs before any listener gets the first event, so setup the lifecycle
+/// methods rely on can go there.
 ///
 /// The macro conforms the class to ``DistributedApplicationDelegate`` and writes a LinkerSets record
 /// of kind `LifecycleKind.macAppDelegate` holding its type, which
