@@ -15,10 +15,9 @@
 .swiftpm/
 # The root package is a library, so its resolution is not committed; swift/Package.resolved
 # pins Bazel's dependencies and is. The examples' package takes its versions from the library's
-# ranges in the same way, as does the Android app's Swift package.
+# ranges in the same way.
 /Package.resolved
 /Examples/Package.resolved
-/Android/Swift/Package.resolved
 
 # Xcode (generated from the Bazel graph by `just generate`)
 /xcode/
@@ -31,6 +30,9 @@ xcuserdata/
 /Android/build/
 /Android/app/build/
 /Android/local.properties
+# The Swift half resolves the library's ranges itself; committed, its pins would drift from
+# swift/Package.resolved.
+/Android/Swift/Package.resolved
 
 # macOS
 .DS_Store

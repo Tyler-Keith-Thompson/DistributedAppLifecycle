@@ -65,9 +65,10 @@ SDK; keep them in step.
   `scripts/android.py` build one ABI; building several means one Swift build per triple, and
   `abiFilters` in `build.gradle.kts` listing each.
 - **The package name** `com.example.distributedapplifecycle` is `namespace` and `applicationId` in
-  `build.gradle.kts`, the Kotlin sources' `package` and directories, and every `@_cdecl` name.
-  Change them together before publishing to a store. The `@_cdecl` names
-  `Java_io_github_tylerkeiththompson_distributedapplifecycle_DistributedAppLifecycle_*` aren't
-  among them: they belong to the library's shim (`DistributedAppLifecycle.kt`, in the package
-  `io.github.tylerkeiththompson.distributedapplifecycle`) and stay as they are whatever the app's
-  package is.
+  `build.gradle.kts`, the Kotlin sources' `package` and directories, and the `@_cdecl` names in
+  `Android/Swift/Sources/DistributedAppLifecycleAndroid`. Change them together before publishing to a store. A
+  JNI function the library itself ships keeps its own name, since it names the library's Java class:
+  the library's shim (`DistributedAppLifecycle.kt`, in the package
+  `io.github.tylerkeiththompson.distributedapplifecycle`) calls
+  `Java_io_github_tylerkeiththompson_distributedapplifecycle_DistributedAppLifecycle_*`, which stay
+  as they are whatever the app's package is.
