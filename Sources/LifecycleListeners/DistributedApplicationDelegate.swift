@@ -12,16 +12,17 @@ import UIKit
 /// An application delegate in a feature module that receives the app's lifecycle events.
 ///
 /// Each recorded conforming type is created once, with `init()`, the first time its family's
-/// ``ListenerFamily/listeners`` are read, and kept for the rest of the process's life. Its metatype is Sendable, so a
-/// record can hold the type and any thread can read the record.
+/// ``ListenerFamily/listeners`` are read, and kept for the rest of the process's life. Its
+/// metatype is Sendable, so a record can hold the type and any thread can read the record.
 public protocol DistributedApplicationDelegate: UIApplicationDelegate, SendableMetatype {
     /// Creates the listener, once per process.
     init()
 }
 
 extension ListenerFamily where Listener == any DistributedApplicationDelegate {
-    /// Every application delegate listener in the program, whose records carry
-    /// `LifecycleKind.appDelegate`.
+    /// Every application delegate listener in the program, whose records carry the platform's
+    /// kind: `LifecycleKind.appDelegate` for UIKit, `LifecycleKind.watchAppDelegate` on watchOS and
+    /// `LifecycleKind.macAppDelegate` on macOS.
     public static var applicationDelegates: Self {
         Self(applicationDelegatesOf: LinkerSetKind(rawValue: LifecycleKind.appDelegate))
     }
@@ -52,8 +53,9 @@ public protocol DistributedApplicationDelegate: WKApplicationDelegate, SendableM
 }
 
 extension ListenerFamily where Listener == any DistributedApplicationDelegate {
-    /// Every application delegate listener in the program, whose records carry
-    /// `LifecycleKind.watchAppDelegate`.
+    /// Every application delegate listener in the program, whose records carry the platform's
+    /// kind: `LifecycleKind.appDelegate` for UIKit, `LifecycleKind.watchAppDelegate` on watchOS and
+    /// `LifecycleKind.macAppDelegate` on macOS.
     public static var applicationDelegates: Self {
         Self(applicationDelegatesOf: LinkerSetKind(rawValue: LifecycleKind.watchAppDelegate))
     }
@@ -86,8 +88,9 @@ public protocol DistributedApplicationDelegate: NSApplicationDelegate, SendableM
 }
 
 extension ListenerFamily where Listener == any DistributedApplicationDelegate {
-    /// Every application delegate listener in the program, whose records carry
-    /// `LifecycleKind.macAppDelegate`.
+    /// Every application delegate listener in the program, whose records carry the platform's
+    /// kind: `LifecycleKind.appDelegate` for UIKit, `LifecycleKind.watchAppDelegate` on watchOS and
+    /// `LifecycleKind.macAppDelegate` on macOS.
     public static var applicationDelegates: Self {
         Self(applicationDelegatesOf: LinkerSetKind(rawValue: LifecycleKind.macAppDelegate))
     }

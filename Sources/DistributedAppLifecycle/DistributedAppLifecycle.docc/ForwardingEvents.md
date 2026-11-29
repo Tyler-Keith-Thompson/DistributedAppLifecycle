@@ -6,8 +6,8 @@ app's delegate or from a SwiftUI app.
 ## Overview
 
 Listeners get events only from a delegate marked to forward them. Mark the app's real delegate
-with `@DistributeAppDelegates`, and in a UIKit app that uses scenes, its
-scene delegate with `@DistributeSceneDelegates`. The delegates keep their own code: each forwarded
+with ``/LifecycleListeners/DistributeAppDelegates()``, and in a UIKit app that uses scenes, its
+scene delegate with ``/LifecycleListeners/DistributeSceneDelegates()``. The delegates keep their own code: each forwarded
 method runs the delegate's body first, then every listener's. The macro adds each forwarded method
 the delegate doesn't declare, so the listeners get it either way. <doc:ForwardedMethods> lists the
 methods and how their answers combine.
@@ -125,7 +125,7 @@ listeners as the scene connects and releases them once it has disconnected.
   The forwarding completes each task once every listener has handled it, and a task completed
   twice is reported to WatchKit twice. URL-session and Watch Connectivity tasks are the exception:
   whoever owns the session completes them once the session's events have arrived. A delegate whose
-  work outlasts `handle(_:)` conforms to `DistributedBackgroundTaskHandler` and does it in
-  `handleBackgroundTasks(_:)`, which holds the tasks open until it returns.
+  work outlasts `handle(_:)` conforms to ``/LifecycleListeners/DistributedBackgroundTaskHandler`` and does it in
+  ``/LifecycleListeners/DistributedBackgroundTaskHandler/handleBackgroundTasks(_:)``, which holds the tasks open until it returns.
 - On macOS, declare `application(_:open:)` to have it forwarded. Adding it would change how AppKit
   opens files and URLs, so the macro doesn't.

@@ -2,7 +2,9 @@ name: DocC
 
 # Builds one combined DocC site for every library module and publishes it to GitHub Pages
 # (the gh-pages branch) at https://tyler-keith-thompson.github.io/DistributedAppLifecycle/documentation/.
-# Linux, not macOS: Linux runners cost less. Needs Pages set to deploy from gh-pages.
+# macOS, not Linux: only Xcode has the SDKs that the iOS, watchOS, tvOS and visionOS symbol graphs
+# are built with, so Linux would document the host's API alone.
+# Needs Pages set to deploy from gh-pages.
 #
 # The site is Bazel's //:docs (see tools/docc.bzl), built against the BuildBuddy remote cache, so
 # a push rebuilds only the modules it changed and the modules that depend on them.
@@ -22,19 +24,16 @@ permissions:
 
 jobs:
   docs:
-    runs-on: ubuntu-26.04-arm
-    # Swift with Bazel already in it (ci-image/ in the project template): rules_swift's Linux
-    # toolchain is whatever swiftc is on the PATH, docc comes from beside it, and Bazelisk runs
-    # the Bazel in .bazelversion.
-    container:
-      image: ghcr.io/tyler-keith-thompson/swift-bazel:6.4-9.3.1
-      # The image is a private package that grants this repository access (Actions access in
-      # the package's settings); the job's token pulls it.
-      credentials:
-        username: ${{ github.actor }}
-        password: ${{ secrets.GITHUB_TOKEN }}
+    # The runner image has Bazelisk, which runs the Bazel in .bazelversion, and Xcode, whose
+    # toolchain and docc rules_swift uses. The rest of CI stays on Linux.
+    runs-on: macos-26
     steps:
       - uses: actions/checkout@v7
+      - name: Select Xcode
+        # The newest stable Xcode on the runner: the project needs Swift 6.4 or later.
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
       - name: Restore Bazel's downloads
         # The repository cache: rules, toolchains and packages Bazel fetched, by content hash.
         uses: actions/cache@v6

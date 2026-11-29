@@ -1,6 +1,6 @@
 # Forwarded methods
 
-The delegate methods `@DistributeAppDelegates` and `@DistributeSceneDelegates` forward, and how the answers and completion handlers combine.
+The delegate methods ``/LifecycleListeners/DistributeAppDelegates()`` and ``/LifecycleListeners/DistributeSceneDelegates()`` forward, and how the answers and completion handlers combine.
 
 ## Overview
 
@@ -47,7 +47,7 @@ too.
 
 ## UIKit
 
-On iOS, iPadOS, tvOS, visionOS and Mac Catalyst, `@DistributeAppDelegates` forwards these
+On iOS, iPadOS, tvOS, visionOS and Mac Catalyst, ``/LifecycleListeners/DistributeAppDelegates()`` forwards these
 `UIApplicationDelegate` methods.
 
 | Method | Answer |
@@ -84,8 +84,8 @@ scene delegate with `@DistributeSceneDelegates` to forward them.
 
 ## Scenes
 
-`@DistributeSceneDelegates` forwards these `UIWindowSceneDelegate` methods the same way, to the
-listeners marked `@DistributedSceneDelegate`. None of them answers or takes a completion handler,
+``/LifecycleListeners/DistributeSceneDelegates()`` forwards these `UIWindowSceneDelegate` methods the same way, to the
+listeners marked ``/LifecycleListeners/DistributedSceneDelegate()``. None of them answers or takes a completion handler,
 so the macro adds each one the scene delegate doesn't declare.
 
 UIKit makes a scene delegate for each scene, and each scene gets listeners of its own. When a
@@ -169,12 +169,13 @@ snapshot. The delegate's body and the listeners don't complete those tasks thems
 that already completes its tasks in `handle(_:)` has to remove those calls when it adopts the
 macro, or each task is completed twice.
 
-When the tasks are completed depends on who conforms to `DistributedBackgroundTaskHandler`:
+When the tasks are completed depends on who conforms to ``/LifecycleListeners/DistributedBackgroundTaskHandler``:
 
 - Nobody: each task is completed as soon as every listener's `handle(_:)` has returned, so the
   work for a task is done by then.
 - The app's delegate or any listener: after every `handle(_:)` has returned, each party that
-  conforms gets the same set through `handleBackgroundTasks(_:) async`, all of them at once on the
+  conforms gets the same set through
+  ``/LifecycleListeners/DistributedBackgroundTaskHandler/handleBackgroundTasks(_:)``, all of them at once on the
   main actor. Each task is completed once, after the last of those calls returns, whichever
   party that is. A party that never returns keeps the tasks open.
 

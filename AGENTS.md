@@ -28,6 +28,7 @@ tools/watchos/                   The watchOS simulator tests' runner (WATCH_SIMU
 tools/tvos/                      The tvOS simulator tests' runner (TVOS_SIMULATOR_TESTS) and the hosted ones' app
 tools/visionos/                  The visionOS simulator tests' runner (VISIONOS_SIMULATOR_TESTS) and the hosted ones' app
 tools/apple_simulator/           The runner rule those take, the host apps' code, and the rule that builds the tests for devices
+tools/docc_platforms/            The DocC rules' test: a UIKit-only type reaches an archive through its iOS symbol graph
 Tests/DistributedAppLifecycleTests/          The README examples, verbatim
 Tests/DistributedAppLifecycleTestSupport/    Shared test fixtures (data only)
 scripts/modules.py               The module graph
@@ -104,6 +105,11 @@ Every shell command gets a timeout. macOS has no `timeout`; use
 - Run suites through Bazel, not `swift test --filter`.
 - First-party warnings are errors (`tools/swift_rules.bzl`); dependencies build quietly. Fix the
   warning, never suppress it. DocC's are too: `just docs` fails on a link that doesn't resolve.
+- On a Mac, each module's DocC archive also takes its symbol graph for every platform in
+  `DOCS_PLATFORMS` (`scripts/modules.py`), built for that platform's devices, so code under
+  `#if canImport(UIKit)` or `#if os(watchOS)` gets a page and links to it resolve. Linux documents
+  the host's API alone.
+  That's why the DocC workflow runs on macOS.
 - CI's Bazel jobs run in the project template's `swift-bazel` image: a new `.bazelversion` or
   Swift needs a new tag of it (`docs/agents/swift-version.md`).
 - Exit tests (`#expect(processExitsWith:)`) go in files of their own, apart from the other tests.
@@ -162,6 +168,7 @@ Watch for these:
 | Any library code | `bazel test` for every target in `bazel query 'rdeps(//Tests/..., //Sources/X)'`, then `just test-release` |
 | `scripts/modules.py` | `just modules`, `just test` (which runs `//:package_swift_test`), `just spm` |
 | Code under `#if os(watchOS)`, `os(tvOS)` or `os(visionOS)`, or `tools/apple_simulator` | `bazel test` the target's `<Target><Stem>Simulator` and `<Target><Stem>Device` (`WATCH_SIMULATOR_TESTS`, `TVOS_SIMULATOR_TESTS`, `VISIONOS_SIMULATOR_TESTS`) |
+| Public API under `#if` for a platform, `DOCS_PLATFORMS`, or `tools/docc.bzl` | `just docs` on a Mac, which builds every platform's symbol graph |
 | `Examples/`, or an API the examples call | `just examples-test`, then each `just example-*` the change touches (`just examples` for all) |
 
 ### Pushing

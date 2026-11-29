@@ -11,7 +11,7 @@ listener in the program, so the module only has to be linked into the app. See
 
 ### An application delegate listener
 
-Mark the class with `@DistributedAppDelegate` and adopt the platform's
+Mark the class with ``/LifecycleListeners/DistributedAppDelegate()`` and adopt the platform's
 application delegate protocol. On iOS, iPadOS, tvOS, visionOS and Mac Catalyst that is
 `UIApplicationDelegate`:
 
@@ -44,11 +44,11 @@ final class AnalyticsLifecycle: NSObject, NSApplicationDelegate {
 }
 ```
 
-The macro conforms the class to `DistributedApplicationDelegate` and writes a
+The macro conforms the class to ``/LifecycleListeners/DistributedApplicationDelegate`` and writes a
 LinkerSets record holding its type. The first time the app's delegate forwards an event, it reads
 every such record and creates one listener of each type with `init()`. That listener gets every
 later event and lives for the rest of the process, so it can hold state from one event to the next.
-`ListenerFamily.applicationDelegates` returns the same instances.
+``/LifecycleListeners/ListenerFamily/applicationDelegates`` returns the same instances.
 
 Each listener's `init()` runs once per process, before that listener or any other gets its first
 event. Setup that the lifecycle methods depend on can go there, in an
@@ -71,7 +71,8 @@ On watchOS a listener's `handle(_:)` doesn't complete the background tasks it's 
 delegate completes each one after every listener has handled it, except a URL-session or Watch
 Connectivity task, which the listener that owns the session completes once its events are in.
 A listener whose work for a task outlasts `handle(_:)` conforms to
-`DistributedBackgroundTaskHandler` as well, and does that work in `handleBackgroundTasks(_:)`. The
+``/LifecycleListeners/DistributedBackgroundTaskHandler`` as well, and does that work in
+``/LifecycleListeners/DistributedBackgroundTaskHandler/handleBackgroundTasks(_:)``. The
 tasks stay open until it and every other such listener have returned:
 
 ```swift
@@ -89,7 +90,7 @@ final class SyncListener: NSObject, WKApplicationDelegate, DistributedBackground
 
 In a UIKit app that uses scenes, the state changes, URLs and user activities go to the scene
 delegate rather than the app's. A module that needs them writes a scene delegate listener, marked
-`@DistributedSceneDelegate`, adopting `UIWindowSceneDelegate`:
+``/LifecycleListeners/DistributedSceneDelegate()``, adopting `UIWindowSceneDelegate`:
 
 ```swift
 @DistributedSceneDelegate
