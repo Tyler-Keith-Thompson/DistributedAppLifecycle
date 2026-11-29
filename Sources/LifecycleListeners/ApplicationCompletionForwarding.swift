@@ -137,9 +137,13 @@ extension ListenerFamily where Listener == any DistributedApplicationDelegate {
         }
     }
 
+    // tvOS has no home screen quick actions: UIApplicationShortcutItem and the delegate method are
+    // unavailable there.
     #if !os(tvOS)
     /// Hands a home screen quick action to the app and every listener, and calls the system's
     /// handler once all of them have called theirs, with `true` if any of them succeeded.
+    ///
+    /// Not on tvOS, which has no quick actions.
     ///
     /// The app's body and each listener that implements
     /// `application(_:performActionFor:completionHandler:)` get a handler of their own; one that

@@ -1,5 +1,5 @@
 {
-  "commit": "7cac2db7aa549a6b1bad48d8efc2ddf67c716cf6",
+  "commit": "26631d5c08280a620e071dc6f01f05887ddf28ed",
   "name": "DistributedAppLifecycle",
   "type": "library",
   "benchmarks": false,
@@ -16,5 +16,8 @@
   "fly": false,
   "database": false,
   "ci": true,
-  "trunk": false
+  "trunk": false,
+  "watchos": true,
+  "tvos": true,
+  "visionos": true
 }

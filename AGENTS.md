@@ -22,18 +22,20 @@ Sources/<Module>/                One directory per module, each with a generated
 Sources/DistributedAppLifecycle/             Umbrella module (@_exported imports) and the landing DocC catalog
 Plugins/<Plugin>/                SwiftPM command plugins (PLUGINS in scripts/modules.py); Bazel builds none
 Tests/<Module>Tests/             One test target per module; Performance/ holds speed-reliant tests
-tools/test_host/                 The empty app every simulator test runs inside, so windows get a scene
+tools/test_host/                 The empty app every simulator test runs inside, so windows get a scene, and their runner
 tools/ui_test/                   The runner every UI test (`ios_ui_test`) takes, or its pre-action for one's own: it uninstalls the app first
-tools/watchos/                   The watchOS simulator tests' runner and the device build test's rule (WATCH_SIMULATOR_TESTS)
+tools/watchos/                   The watchOS simulator tests' runner (WATCH_SIMULATOR_TESTS)
+tools/tvos/                      The tvOS simulator tests' runner (TVOS_SIMULATOR_TESTS) and the hosted ones' app
+tools/visionos/                  The visionOS simulator tests' runner (VISIONOS_SIMULATOR_TESTS) and the hosted ones' app
+tools/apple_simulator/           The runner rule those take, the host apps' code, and the rule that builds the tests for devices
 Tests/DistributedAppLifecycleTests/          The README examples, verbatim
 Tests/DistributedAppLifecycleTestSupport/    Shared test fixtures (data only)
 scripts/modules.py               The module graph
 scripts/mutants/<Module>.py      Planted bugs for `just mutate <Module>` (scripts/mutate.py)
 Examples/                        The example apps, a SwiftPM package of their own; Apps/ExampleApp the Apple apps Bazel builds
 tools/                           Bazel rule wrappers (warnings as errors, Swift 6 mode), DocC rules;
-                                 tools/bazel turns BuildBuddy on when the Keychain holds its key, and
-                                 on macOS sweeps stale output bases once a day (tools/sweep-output-bases):
-                                 a deleted workspace's, or one idle 7 days
+                                 tools/bazel (BuildBuddy, sweeping stale output bases)
+docs/agents/                     How-tos for one kind of change each, linked from below
 ```
 
 `Examples/` is a separate SwiftPM package of example apps that depends on the library by path, so
@@ -44,7 +46,7 @@ iPad, Mac, visionOS, watchOS), every target `manual`, so `just test` never build
 or on Linux. The root BUILD.bazel lists them in `APP_TARGETS`, so `just generate` gives each an
 Xcode scheme. rules_apple has no Mac Catalyst rule: the Mac app stands in for it, and a
 Catalyst build would have to come from SwiftPM (`--triple arm64-apple-ios18.0-macabi`) outside
-Bazel. See `Examples/README.md`.
+Bazel, as `just catalyst` builds the library. See `Examples/README.md`.
 
 ### Module graph
 
@@ -52,177 +54,25 @@ Bazel. See `Examples/README.md`.
 external packages and platforms. `just modules` regenerates `Package.swift`, every `BUILD.bazel`,
 the umbrella module and `swift/Package.swift` from it. Never edit the generated files by hand;
 `//:package_swift_test` fails when `Package.swift` disagrees with the Bazel graph.
-`just modules` refuses a table or function defined twice in it, which a template update can merge
-in beside the project's own: keep one definition, holding the project's rows, and delete the other.
+`just modules` refuses a table or function defined twice, as a template update can leave one:
+keep the definition holding the project's rows.
 
-- Add a module: a row in `MODULES` (name, group, description, dependencies), then `just modules`.
-- Add a test target: a row in `TEST_TARGETS`. A target with a `Performance/` directory of Swift
-  sources must be listed in `PERFORMANCE_TESTS`, and the reverse.
-- Run a test target in the iOS simulator as well (the tests of a module every platform builds that
-  holds code under `#if canImport(UIKit)`): its name in `SIMULATOR_TESTS`, then `just modules`. It
-  stays in Package.swift and keeps its run on the Mac and Linux, and gains
-  `//Tests/<Target>:<Target>Simulator`, an `ios_unit_test` of the same tests inside
-  `tools/test_host`, which `just test` runs on a Mac and Linux skips. Its UIKit tests sit under
-  `#if canImport(UIKit)`, and its exit tests under `#if !os(iOS)`, as iOS has none. At least one
-  test must run on the Mac, since Bazel's runner fails a run of none; a target whose Mac tests are
-  Apple's alone goes in `APPLE_ONLY_TESTS` too. A target that depends on an iOS module or a Bazel
-  label runs in the simulator alone already, so it isn't listed. A target in `PERFORMANCE_TESTS`
-  too takes only its debug tests into the simulator; its `Performance/` tests stay on the Mac and
-  Linux. A target that runs in the simulator alone can't be in `PERFORMANCE_TESTS`.
-  `just mutate` runs a spec's simulator targets through Bazel (`scripts/mutate.py`).
-- Run a test target in the watchOS simulator as well (tests of code under `#if os(watchOS)`): its
-  name in `WATCH_SIMULATOR_TESTS`, then `just modules`. It gains
-  `//Tests/<Target>:<Target>WatchSimulator`, a hostless `watchos_unit_test` run by
-  `tools/watchos`'s runner (rules_apple's own watchOS runner only fails), and
-  `<Target>WatchDevice`, a build of the same tests for watchOS devices (arm64_32), linked into a
-  test bundle there. `just test` runs both on a Mac; Linux skips them. The simulator runs the
-  watchOS of the Xcode Bazel builds with, on the device type `tools/watchos/BUILD.bazel` sets, and
-  is left booted for the next run. That watchOS simulator runtime must be installed
-  (`xcodebuild -downloadPlatform watchOS`); the runner fails naming it when it isn't.
-  `--test_filter` takes `Module.Suite`, `Module.Suite/test()` or an XCTest `Class/test`, comma-separated;
-  the simulator can't skip, so a `-` entry is ignored. watchOS has no exit tests either: an exit
-  test in such a target goes under `#if !os(iOS) && !os(watchOS)`. `just mutate` runs the watch
-  target too, for the mutants the Mac tests let through.
-- Add an iOS app to this project: from the project template's checkout,
-  `./template.py add <project> --ios` (after `just template-update`, if the stamp predates the
-  option). It brings `Apps/DistributedAppLifecycle`, whose screens are iOS modules; the test host, the
-  simulator settings and `tools/ios.bzl` are here already (`--simulator`).
-- Give a test target an environment variable under `bazel test` (an integration test that runs
-  only when `TEST_DATABASE_URL` is set, say): its name and the variables in `TEST_ENVIRONMENT`
-  (`{"<Target>Tests": ["TEST_DATABASE_URL"]}`), then `just modules`. Bazel strips the test
-  environment; the generator writes the names as `env_inherit` on that target's `swift_test`, its
-  Performance one and its simulator `ios_unit_test`, so only those targets see the variable and
-  only their cached results depend on it. Not `--test_env` in `.bazelrc`, which hands it to every
-  test. SwiftPM passes the whole environment already. `check()` refuses a name that isn't a test
-  target.
-- Compile a target with a Swift language feature (`@_extern(c)` needs `Extern` on Swift 6.4): the
-  module or test target's name and the features in `EXPERIMENTAL_FEATURES` or `UPCOMING_FEATURES`
-  (`{"<Module>": ["Extern"]}`), then `just modules`. Package.swift gets
-  `.enableExperimentalFeature` or `.enableUpcomingFeature` in the target's `swiftSettings`, beside
-  MOCKING's define, and never `unsafeFlags`, which would stop other packages depending on this
-  one. Bazel gets the matching `-enable-experimental-feature` or `-enable-upcoming-feature` in
-  `copts`,
-  and `//:package_swift_test` fails while the two disagree. A test target's speed-reliant target
-  takes its features. Only the target named compiles with them, so a module that uses one in its
-  implementation alone asks nothing of its dependents. `check()` refuses a name that isn't a module
-  or test target, and a feature listed twice or under both tables. A release compiler refuses an
-  experimental feature that isn't available in production, so build with Xcode's toolchain after
-  adding one.
-- Add an executable: a row in `EXECUTABLES` (name, description, dependencies). It holds only
-  `@main`; its code lives in a module, where tests reach it.
-- Add an example module (a demo app's views, a sample server's routes): a row in `MODULES` and its
-  name in `EXAMPLE_MODULES`, then `just modules`. It builds and tests like any module, but has no
-  library product, umbrella import or DocC archive, so neither it nor its dependencies ship. Only
-  executables, test targets and other example modules may depend on it (`check()` enforces it).
-- Offer a module on its own but not through `import DistributedAppLifecycle` (a test-support back end, such as
-  an in-memory store adopters use in their tests): its name in `NON_UMBRELLA_MODULES` too, then
-  `just modules`. It keeps its library product and DocC archive; only the umbrella leaves it out.
-  The umbrella catalog's topic list is hand-written: list it there under a heading of its own, not
-  among the production modules.
-- A library module that imports Swift Testing (a helper adopters add to their test targets: a
-  custom `Trait`, an assertion that records an `Issue`): its name in `TESTING_MODULES` and
-  `NON_UMBRELLA_MODULES` too, then `just modules`. Bazel finds Testing only on the developer search
-  paths, which rules_swift gives testonly targets alone; the generator gives them to its
-  `swift_library` and its docs' symbol graph. A module that depends on it must be listed too, and no
-  executable may (`check()` enforces both).
-- Give a module resources (data files, Apple's privacy manifest): put them under `Sources/<Module>/`
-  and list each in `RESOURCES` (`{"<Module>": [("process", "Data/x.json"), ("copy", "Fixtures")]}`,
-  paths relative to the module, rules as SwiftPM's `.process` and `.copy`), then `just modules`.
-  Package.swift gets `resources:`, and Bazel the same `DistributedAppLifecycle_<Module>.bundle`
-  (`tools/resources.bzl`): nested in an app's or test bundle's resources on Apple platforms, in the
-  runfiles of `bazel test` and `bazel run` on macOS and Linux, found by a generated `Bundle.module`.
-  The module reads them through `Bundle.module` under either build system, and its tests read them
-  through the module. Bazel processes `process` files only inside Apple bundles (strings, asset
-  catalogs); elsewhere they are copied as they are, as SwiftPM does off Apple platforms. A module
-  that calls a required-reason API or collects data ships `PrivacyInfo.xcprivacy`, listed as
-  `("copy", "PrivacyInfo.xcprivacy")` so it sits at the bundle's root; `check()` refuses one left
-  out, a listed path that doesn't exist, and one inside another listed directory.
-- Give a test target fixture files (JSON to compare byte for byte, a sample input): put them under
-  `Tests/<Target>/` and list them in `RESOURCES` under the target's name
-  (`{"<Target>": [("copy", "Fixtures")]}`, paths relative to `Tests/<Target>`), then `just modules`.
-  The target gets its own `DistributedAppLifecycle_<Target>.bundle` the same way, in its swift_test, its
-  simulator ios_unit_test and its SwiftPM test target, and its tests read the files through
-  `Bundle.module`. Not under `Performance/`, which the target leaves out: the speed-reliant tests
-  of a `PERFORMANCE_TESTS` target list theirs under `<X>PerformanceTests`, paths relative to
-  `Tests/<X>/Performance`, and read them through `Bundle.module` in debug and release alike.
-- Generate a Swift source at build time (overloads for each arity, tables from a data file): the
-  generator is a Bazel executable that writes the source to standard output, or, given output
-  names, gets their paths before a `--`. List it in `GENERATED_SOURCES` under the module or test
-  target (`{"<Module>": [("<Name>", "//tools/<generator>", [<input labels>], [])]}`), create an
-  empty `Generated/<Name>.swift` in the target's directory, then `just modules` and `just sources`.
-  Bazel compiles the generator's output; SwiftPM compiles the copy under `Generated/`, which
-  `just sources` rewrites and `<Name>_test` fails on while it differs from what the generator
-  writes. Commit the copy, and run `just sources` after a change to the generator or its inputs.
-  `check()` refuses a copy that doesn't exist, and a speed-reliant, iOS or firmware target.
-- Add a macro: its compiler plugin is a row in `MACROS` (name, group, description, and as
-  dependencies swift-syntax's products, with `swift-syntax` in `PACKAGES`, and modules), its sources
-  in `Sources/<Plugin>/` (an `@main` `CompilerPlugin` listing the macro types), then `just modules`
-  and `just resolve`. The module that declares the macros (`#externalMacro(module: "<Plugin>",
-  type: ...)`) lists the plugin among its dependencies: Package.swift gets a `.macro` target, Bazel
-  a `swift_compiler_plugin` in that module's `plugins`. The plugin has no product, docs or umbrella
-  import; adopters import the declaring module, and build swift-syntax with it (seconds in debug,
-  minutes in release). Unless the macro is the package's main job, the declaring module is its own
-  module in `NON_UMBRELLA_MODULES`, so adopters who don't use the macro never build swift-syntax.
-  A macro takes swift-syntax as a range of majors, `range:<lower>..<<upper>` in `PACKAGES`
-  (`range:602.0.0..<604.0.0`). A plain minimum admits one major, and two packages that need
-  different majors can't be used together in one graph, so list every major the plugin builds
-  with. When a new major ships and the plugin builds and passes its tests on it, widen the upper
-  bound and release. Where the API differs between majors, keep the older one and branch on the
-  empty marker module swift-syntax ships for each release up to its own
-  (`#if canImport(SwiftSyntax603)`); a feature only a newer major supports sits under that check.
-  Bazel and CI build only the version `swift/Package.resolved` pins (usually the newest in range),
-  so test the lower bound after a change to the plugin and before raising it: set the row to
-  `exact:<lower>`, run `just modules`, `just resolve` and `just test`, then restore the range and
-  resolve again. A test target that lists the plugin tests
-  its expansions (`assertMacroExpansion` from `SwiftSyntaxMacrosGenericTestSupport`, with
-  `Issue.record` as its failure handler); one that lists the declaring module tests the expanded
-  code. A source that must not compile (a macro's diagnostic as the compiler reports it) is a
-  `swift_compile_failure_test` (`tools/compile_failure_test.bzl`) in `Tests/CompileFailures`, a
-  hand-written BUILD.bazel no Package.swift target holds, with a control that compiles.
-  `copts` type-checks a fixture under the flags of the target it stands for
-  (`["-default-isolation", "MainActor"]`), and `error_count` pins how many errors it reports.
-  Expansion code that several plugins share (the package's own and adopters' `.macro` targets)
-  lives in a library module in `MODULES` that the plugins list among their dependencies; it keeps
-  its product, so adopters' plugins can depend on it. It runs inside the compiler (SwiftPM builds it
-  for the host as well, Bazel in the exec configuration), so `check()` refuses one that is an iOS
-  module, in `TESTING_MODULES`, or reaches a plugin through its own dependencies, and a plugin that
-  depends on another plugin. A plugin that an example module uses, or that depends on one, goes
-  in `EXAMPLE_MODULES` too.
-  A plugin takes planted bugs like a module (`scripts/mutants/<Plugin>.py`), with its expansion
-  tests as the spec's `TESTS`.
-- Add a command plugin (`swift package <verb>`): a row in `PLUGINS` (name, verb, description, and
-  the reason it writes to the package directory, or `None` when it writes nothing there), its
-  sources in `Plugins/<name>/` (an `@main` `CommandPlugin`), then `just modules`. Package.swift gets
-  a `.plugin` target and product; Bazel builds none of it, so no test reaches the plugin. Keep it
-  thin, its logic in a module or an executable it builds and runs, and run it on the package
-  (`swift package --allow-writing-to-package-directory <verb>`) after a change to it.
-- Add an external package: a row in `PACKAGES`, its `swiftpkg_<identity>` repository in
-  `MODULE.bazel`'s `use_repo`, then `just modules` and `just resolve`.
-- Generate mocks: uncomment the Mockable row in `PACKAGES`, add `mockable/Mockable` to the
-  module that declares the protocol and to its test target, add `swiftpkg_mockable` to
-  `use_repo`, then `just modules` and `just resolve`. The generator defines `MOCKING` for that
-  module in debug builds only, in both build systems.
-- A package whose main module takes the project's name (`import DistributedAppLifecycle` is the library
-  itself) lists it in `MODULES`; the generator then writes no umbrella.
-- A package only Apple platforms build (Objective-C, a wrapper of an Apple framework) goes in
-  `APPLE_ONLY_PACKAGES` too: its products are linked on Apple platforms only, so the targets still
-  build on Linux, and the code that uses them sits under `#if canImport(...)`.
-- Raise the Swift floor (a dependency's manifest needs a newer Swift): set `SWIFT` (every
-  manifest's tools version, CI's and the Docker image's Swift, the minimum the docs state) and
-  `SWIFT_TOOLCHAIN` (the swift.org release swiftly installs where Xcode's toolchain falls short)
-  in `scripts/modules.py`, then `just modules`. It writes them into the generated manifests and
-  replaces the previous ones in every other file that names them (`SWIFT_SITES`), from the record
-  in `tools/swift_version.bzl`. Never edit a version in those files by hand. `just template-update`
-  keeps the project's versions, and says when the template's have passed them.
-  CI needs a `swift-bazel` image of the new version, published from the project template's
-  `ci-image/build.sh`.
 - A module name takes a `Module` suffix only when it would otherwise equal its main type's name
   (`GreetingModule` would hold `Greeting`). No catch-all modules ("Core", "Utilities").
+
+Before a change to the graph, read its how-to in `docs/agents/`:
+
+- `module-graph.md`: modules, test targets, executables, external packages and mocks.
+- `resources.md`: a module's resources, a test target's fixtures.
+- `generated-sources.md`: Swift sources generated at build time.
+- `macros.md`: macros and their compiler plugins, which a compile-failure fixture loads from its deps.
+- `plugins.md`: SwiftPM command plugins.
+- `swift-version.md`: raising the Swift floor.
 
 ## Commands
 
 Every shell command gets a timeout. macOS has no `timeout`; use
-`perl -e 'alarm 1800; exec @ARGV' <command>`. A bug can make a loop run forever.
+`perl -e 'alarm 1800; exec @ARGV' <command>`.
 
 | Command | Does |
 |---|---|
@@ -233,11 +83,12 @@ Every shell command gets a timeout. macOS has no `timeout`; use
 | `just examples-test`, `just example-ios` / `-mac` / `-visionos` / `-watchos`, `just examples` | The examples' tests (SwiftPM, in `Examples/`); build one Apple example app; every app, then the tests |
 | `just test-release` | `--config=release`: builds and runs only the `XPerformanceTests` targets |
 | `just spm-test`, `just verify` | SwiftPM tests; both build systems |
+| `just catalyst` | Build the library for Mac Catalyst (SwiftPM, `arm64-apple-ios18.0-macabi`, in `.build/catalyst`); rules_apple has no Catalyst rule, and CI doesn't run it |
 | `just modules` | Regenerate build files from `scripts/modules.py` |
 | `just sources` | Rewrite the checked-in copies of generated sources (`GENERATED_SOURCES`) that SwiftPM compiles |
 | `just resolve` | Re-resolve Bazel's SwiftPM dependencies after editing `PACKAGES` |
 | `just docs` | Combined DocC site into `.build/docs` |
-| `just generate` | Xcode project from the Bazel graph, in `xcode/` (out of the root, where `xcodebuild` would pick it over `Package.swift`) |
+| `just generate` | Xcode project from the Bazel graph, in `xcode/` |
 | `just buildbuddy-key`, `just ci-secrets` | Store the BuildBuddy key in the Keychain (once per Mac; builds then use the remote cache); set it as this repository's Actions secret with `gh` |
 | `just template-update` | Merge the project template's changes since `.template.json`'s commit; resolve conflicts, then `just modules`, `just test` |
 | `bazel query 'rdeps(//Tests/..., //Sources/X)'` | Test targets affected by a change to X |
@@ -248,35 +99,29 @@ Every shell command gets a timeout. macOS has no `timeout`; use
   `Tests/X/Performance/`.
 - Release builds use their own output base (see the justfile). Don't create other output bases
   or copies of the repo, and shut down any extra Bazel server you start.
-- Before a Bash command that builds or tests, Claude Code runs `tools/load-gate` (a hook in
-  `.claude/settings.json`). While the machine is busy (a one-minute load average above one per
-  core) the command waits, up to 10 minutes, and two heavy commands start at least 20 seconds
-  apart, so agents in other worktrees don't all build at once. A held command says how long it
-  waited. `LOAD_GATE=off` turns it off; the script's docstring lists the other settings.
+- `tools/load-gate` (a Claude Code hook) holds a command that builds or tests while the machine
+  is busy, and says how long it waited. `LOAD_GATE=off` turns it off; its docstring has the rest.
 - Run suites through Bazel, not `swift test --filter`.
 - First-party warnings are errors (`tools/swift_rules.bzl`); dependencies build quietly. Fix the
   warning, never suppress it. DocC's are too: `just docs` fails on a link that doesn't resolve.
-- CI's Bazel jobs run in `ghcr.io/tyler-keith-thompson/swift-bazel:<swift>-<bazel>`, Swift with
-  the Bazel in `.bazelversion` already in it, built by the project template's `ci-image/build.sh`.
-  Changing `.bazelversion` or the workflows' Swift version means a new tag from there.
-  The package is private; a repository pulls it once added under its Manage Actions access.
+- CI's Bazel jobs run in the project template's `swift-bazel` image: a new `.bazelversion` or
+  Swift needs a new tag of it (`docs/agents/swift-version.md`).
 - Exit tests (`#expect(processExitsWith:)`) go in files of their own, apart from the other tests.
+- A test target in `WATCH_SIMULATOR_TESTS`, `TVOS_SIMULATOR_TESTS` or `VISIONOS_SIMULATOR_TESTS`
+  (`scripts/modules.py`) runs in that simulator (`<Target>WatchSimulator`, `TVSimulator`,
+  `VisionSimulator`) and is built and linked for its devices (`<Target>WatchDevice`, ...), under
+  `just test` on a Mac with the runtime of Xcode's SDK for it installed; Linux skips both. Its exit
+  tests sit under `#if !os(iOS) && !os(watchOS) && !os(tvOS) && !os(visionOS)`. A tvOS or
+  visionOS test of code that needs a running app or a scene goes in `HOSTED_SIMULATOR_TESTS` too,
+  and runs inside `tools/<platform>:test_host`. `docs/agents/module-graph.md` has the rest.
 
 ## Building blocks
 
-The owner's own libraries, first in line under "Don't reinvent the wheel" (House rules). Reach
-for them before writing a graph, a container or an operator chain by hand, and before adding a
-third-party package for the same job. Add one as a row in `PACKAGES` (`scripts/modules.py`) under its
-identity, the repository's name in lowercase (`swiftprng`), and list a product among a module's
-dependencies as `"<identity>/<Product>"` (`"swiftprng/Generators"`), as the rows below spell them.
-
-| Library | What it is | Use it for |
-|---|---|---|
-| [Grafluent](https://github.com/Tyler-Keith-Thompson/Grafluent) | A generic, high-performance graph library: copy-on-write representations (`AdjacencyList`, `CompressedSparseRow`, `AdjacencyMatrix`, pseudographs, stable graphs), graph classes with invariants (`DirectedAcyclicGraph`, `BipartiteGraph`, `Tree`) and algorithms (traversal, shortest paths, flows, matching, connectivity, isomorphism, layout) | Anything shaped like a graph or DAG: dependency orderings, scheduling, routing, state machines, reachability. Products are per module (`"grafluent/ShortestPaths"`); the umbrella is `grafluent/Grafluent`. |
-| [GrafluentCollections](https://github.com/Tyler-Keith-Thompson/GrafluentCollections) | Graph-shaped collections as copy-on-write values with the standard library's and swift-collections' API shape: balanced search trees (`AVLTree`/`AVLDictionary`, `RedBlackTree`, `Treap`, `SplayTree`) and `FenwickTree` so far; tries, suffix structures, decision diagrams, B-trees, segment, interval and spatial trees, ropes, persistent trees and an LRU cache planned. Tree- and graph-shaped ones convert to the matching Grafluent type | Sorted sets and dictionaries that take inserts and removals, prefix and range sums with updates; check its backlog before hand-writing a planned structure. Products are per module (`"grafluentcollections/BinarySearchTrees"`); the umbrella is `grafluentcollections/GrafluentCollections`. |
-| [SwiftPRNG](https://github.com/Tyler-Keith-Thompson/SwiftPRNG) | Seeded random numbers that reproduce bit for bit on every platform and Swift release: generators as values (`Xoshiro256StarStar`, `Xoroshiro128Plus`, `SplitMix64`, with `jump()` for streams that never overlap), platform-stable draws (`uniform(in:)`, `integer(in:)`, `bernoulli(_:)`, with `checked` spellings), `SeedTree` (a seed per named decision, so adding a draw shifts nothing elsewhere, with overrides and `fitting` to search one subtree for a seed that meets a predicate) and `SeedSearch` (the smallest matching seed, concurrently) | Every seeded test, and any program whose randomness must replay: simulations, procedural generation, games, sampling. Never hand-write a generator. `Xoroshiro128Plus(seed:)` gives the same numbers as a hand-written `SeededRandomNumberGenerator` (xoroshiro128+ seeded by SplitMix64), so replacing one changes no pinned value. Products are per module (`"swiftprng/Generators"`: `Generators`, `Sampling`, `SeedTrees`, `SeedDiscovery`); the umbrella is `swiftprng/SwiftPRNG`. |
-| [DependencyInjection](https://github.com/Tyler-Keith-Thompson/DependencyInjection) | Swift 6 dependency injection: `Factory` values on `Container`, `@Injected` / `@LazyInjected` / `@ConstructorInjected`, unique, cached and shared scopes, hierarchical containers, and `withTestContainer` so concurrent tests never share state | Any seam a test needs to replace (clocks, network, storage). Tests wrap their body in `withTestContainer { }` and register doubles there. Product `"dependencyinjection/DependencyInjection"`. |
-| [Afluent](https://github.com/Tyler-Keith-Thompson/Afluent) | Reactive operators over async/await: `DeferredTask` (a unit of work that yields one value) and `AsyncSequence` extensions with Combine's names (`map`, `flatMap`, `catch`, `retry`, `debounce`, `share`, …), plus `AfluentTesting` | Pipelines over async work where Combine would once have been used; a Combine replacement in new code. Products `"afluent/Afluent"` and, for test targets, `"afluent/AfluentTesting"`. |
+The owner's own libraries come first under "Don't reinvent the wheel" (House rules), before
+hand-written code or a third-party package for the same job: Grafluent (graphs and their
+algorithms), GrafluentCollections (sorted and prefix-sum collections), SwiftPRNG (seeded
+randomness), DependencyInjection and Afluent (async pipelines).
+`docs/agents/building-blocks.md` says what each holds, its products and how to add one.
 
 Their conventions carry over: value types, typed errors, tests with Swift Testing.
 
@@ -316,6 +161,7 @@ Watch for these:
 |---|---|
 | Any library code | `bazel test` for every target in `bazel query 'rdeps(//Tests/..., //Sources/X)'`, then `just test-release` |
 | `scripts/modules.py` | `just modules`, `just test` (which runs `//:package_swift_test`), `just spm` |
+| Code under `#if os(watchOS)`, `os(tvOS)` or `os(visionOS)`, or `tools/apple_simulator` | `bazel test` the target's `<Target><Stem>Simulator` and `<Target><Stem>Device` (`WATCH_SIMULATOR_TESTS`, `TVOS_SIMULATOR_TESTS`, `VISIONOS_SIMULATOR_TESTS`) |
 | `Examples/`, or an API the examples call | `just examples-test`, then each `just example-*` the change touches (`just examples` for all) |
 
 ### Pushing
@@ -343,8 +189,7 @@ produced together.
   data structure, algorithm, parser, concurrency primitive or test tool, look in this order:
   1. The owner's libraries (Building blocks above).
   2. Apple: the standard library and Foundation, then Apple's open-source packages
-     (swift-collections, swift-algorithms, swift-async-algorithms, swift-numerics, swift-atomics,
-     swift-system, swift-argument-parser, swift-log, swift-crypto, swift-nio), then
+     (swift-collections, swift-algorithms, swift-async-algorithms, swift-log, swift-nio, …), then
      the platform frameworks where every target, Linux CI included, has them.
   3. Well-maintained community packages (Mockable and swift-property-based are already the
      picks for mocks and property tests).
@@ -364,8 +209,8 @@ produced together.
   so the body reads as a sentence.
 - No hooks or SPI added only for tests.
 - Underscored Swift features (`@_spi`, `_modify`, `@_effects`, `@_exported`) are fine where they
-  help. Apple private API is not: undocumented framework symbols, private selectors, private
-  frameworks, anything App Review rejects.
+  help. Apple private API is not (undocumented symbols, private selectors or frameworks, anything
+  App Review rejects).
 
 ### Seams and composition (*default*)
 
@@ -387,9 +232,8 @@ library with none of that can skip this section.
 - **The executable is the composition root.** Modules ship working defaults (an in-memory store);
   the executable registers what production swaps in (the store on disk) at startup.
 - **Async work is a pipeline of values.** With Afluent, a call returns a lazy unit of work
-  (`DeferredTask`, `AsynchronousUnitOfWork`) built from operators: `flatMap` to the next step,
-  `tryMap` to validate, `decode`, `handleEvents` for side effects (caching, logging), `tryCatch`
-  for a fallback, `shareFromCache` so simultaneous identical requests make one call. Nothing runs
+  (`DeferredTask`) built from operators (`flatMap`, `tryMap`, `decode`, `handleEvents`,
+  `tryCatch`, and `shareFromCache` so identical simultaneous requests make one call). Nothing runs
   until `execute()`, so callers compose, retry and cancel it freely.
 - **Time is a dependency.** Code that waits, debounces or times out takes a clock registered on
   `Container` (`AnyClock<Duration>`), never an inline `Task.sleep` or `ContinuousClock()`. Tests
@@ -403,11 +247,10 @@ library with none of that can skip this section.
   `URL(string:)!`. A force unwrap or trap that remains has a comment proving it can't fire and
   why a crash beats a thrown error no caller could handle.
 - **Logging.** A type that logs has one `private static let logger`: swift-log's
-  `Logger(label: "<module>.<Type>")`, or `os.Logger(subsystem:category:)` in Apple-only code, where
-  every interpolation of user data stays private. Levels mean something: `debug` for a path taken,
-  `info` for a notable event, `notice` for a degraded result (cached data served), `error` for a
-  failure. Cancellation is not a failure; don't log it as one. Logs are for developers; tests
-  don't pin them.
+  `Logger(label: "<module>.<Type>")`, or `os.Logger(subsystem:category:)` in Apple-only code,
+  keeping user data private. Levels: `debug` a path taken, `info` a notable event, `notice` a
+  degraded result (cached data served), `error` a failure; cancellation is not a failure. Tests
+  don't pin logs.
 
 ### Tests (*default*)
 
@@ -431,15 +274,13 @@ library with none of that can skip this section.
   response, a missing resource) has a test of what the caller sees.
 - Tests may call underscored and `package` API.
 - Test doubles come from [Mockable](https://github.com/Kolos65/Mockable): mark the protocol at the
-  seam `@Mockable` and use the generated `Mock<Protocol>` with `given`, `when` and `verify`
-  inside the test, rather than hand-writing doubles. With DependencyInjection, register the mock
-  inside the test's `withTestContainer { }`. Mocks exist only in debug builds, so a
-  `PerformanceTests` target never uses one.
+  seam `@Mockable` and use the generated `Mock<Protocol>` (`given`, `when`, `verify`), registered
+  in the test's `withTestContainer { }`, never a hand-written double. Mocks exist only in debug
+  builds, so a `PerformanceTests` target never uses one.
 - Property tests use swift-property-based (`import PropertyBased`, `propertyCheck`).
 - Randomized tests are seeded so a failure reproduces from its seed alone: a SwiftPRNG generator
-  (`Xoshiro256StarStar(seed:)`), drawn through its platform-stable `uniform(in:)`, `integer(in:)`
-  and `bernoulli(_:)` rather than the standard library's `random(in:using:)`, whose answers may
-  change between Swift releases.
+  drawn through its platform-stable `uniform(in:)`, `integer(in:)` and `bernoulli(_:)`, never the
+  standard library's `random(in:using:)`, whose answers may change between Swift releases.
 
 ### Docs (*default*)
 
@@ -455,12 +296,10 @@ library with none of that can skip this section.
 - The README's examples are tests (`Tests/DistributedAppLifecycleTests`).
 - The README is the front page: what the project is, how to install or run it, one short example,
   and links. Everything else (guides, every option, reference) goes in the DocC catalogs, which
-  the README links to. When a section grows past a screen, move it out rather than trim the
-  README's other sections to make room.
-- Run prose docs through the `humanizer` skill (`/humanizer`) before committing them: READMEs, DocC
-  articles, doc comments and this file. It removes the tells of generated text (inflated claims,
-  stock phrases, forced lists of three) without changing what the text says. Docs only: not code,
-  `//` comments, commit messages or backlog items.
+  the README links to. A section that grows past a screen moves out there.
+- Run prose docs (READMEs, DocC articles, doc comments, this file and `docs/agents/`) through the
+  `humanizer` skill (`/humanizer`) before committing them; not code, `//` comments, commit
+  messages or backlog items.
 
 ### Git (*default*)
 

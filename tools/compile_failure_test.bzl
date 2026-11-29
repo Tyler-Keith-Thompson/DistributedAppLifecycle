@@ -10,9 +10,11 @@ failure, keeps a fixture that fails for another reason (a missing module, a typo
 With no `expected_errors` it passes only when the source compiles: a control, which shows that
 the search paths and the plugins work.
 
-`ios_simulator_minimum_os`, when set (`"18.0"`), type-checks the fixture for the iOS simulator,
-against `deps` built for it, so a fixture can use code under `#if canImport(UIKit)`. Such a test
-runs on macOS alone: give it `target_compatible_with = ["@platforms//os:macos"]`.
+`ios_simulator_minimum_os`, when set (`"18.0"`), type-checks the fixture for the arm64 iOS
+simulator (`xcrun --sdk iphonesimulator swiftc -target arm64-apple-ios<version>-simulator`),
+against `deps` built for it with that minimum OS, so a fixture can use code under
+`#if canImport(UIKit)`: a swiftmodule built for the Mac can't be imported there. Such a test runs
+on macOS alone, so give it `target_compatible_with = ["@platforms//os:macos"]`.
 
 `copts` are compiler flags, passed after the search paths in both modes, so a fixture type-checks
 under the settings of the target it stands for (`["-default-isolation", "MainActor"]`,
@@ -119,8 +121,8 @@ def _swift_compile_failure_test_impl(ctx):
 
     # The plugins rules_swift loads for a swift_library on these deps (swift_common.compile: those
     # of its transitive modules), built for the host by the library that lists them, so they run
-    # here whatever platform the deps were built for. The executable is all the compiler needs,
-    # which is all rules_swift gives its action as well.
+    # here whatever platform the deps were built for. Once each, sorted, so the command is stable.
+    # The executable is all the compiler needs, which is all rules_swift gives its action as well.
     plugins = {}
     for module in modules:
         if module.swift:
@@ -150,13 +152,10 @@ def _swift_compile_failure_test_impl(ctx):
     runfiles = ctx.runfiles(files = files + [ctx.file.src], transitive_files = depset(transitive = transitive_files))
     return [DefaultInfo(executable = script, runfiles = runfiles)]
 
-# The simulator's platform, for a fixture type-checked against the simulator's SDK: its deps must
-# be built for it, as a swiftmodule built for macOS can't be imported there.
+# The simulator's platform, which a fixture type-checked for the simulator builds its deps for.
 _IOS_SIMULATOR_PLATFORM = str(Label("@build_bazel_apple_support//platforms:ios_sim_arm64"))
 
 def _deps_platform_impl(settings, attr):
-    # The deps take the fixture's minimum too, so the two can't drift apart: Swift refuses to
-    # import a module built for a newer deployment target than its importer's.
     if attr.ios_simulator_minimum_os:
         return {
             "//command_line_option:platforms": [_IOS_SIMULATOR_PLATFORM],
@@ -167,6 +166,7 @@ def _deps_platform_impl(settings, attr):
         "//command_line_option:ios_minimum_os": settings["//command_line_option:ios_minimum_os"],
     }
 
+# Builds deps for the simulator when the fixture type-checks for it, else leaves them as they are.
 _deps_platform = transition(
     implementation = _deps_platform_impl,
     inputs = ["//command_line_option:platforms", "//command_line_option:ios_minimum_os"],
@@ -181,7 +181,7 @@ swift_compile_failure_test = rule(
         "deps": attr.label_list(providers = [SwiftInfo], cfg = _deps_platform),
         "expected_errors": attr.string_list(doc = "Text the compiler's output must hold; none for a source that must compile."),
         "copts": attr.string_list(doc = "Compiler flags, passed after the search paths whether the source must fail or compile."),
-        "ios_simulator_minimum_os": attr.string(doc = "The iOS version to type-check for in the simulator, against `deps` built for it, or empty for the host."),
+        "ios_simulator_minimum_os": attr.string(doc = "The iOS version to type-check for in the arm64 simulator, against `deps` built for it, or empty for the host."),
         "error_count": attr.int(doc = "How many `error:` lines the compiler's output must hold, or 0 to leave the count unchecked."),
     },
     test = True,

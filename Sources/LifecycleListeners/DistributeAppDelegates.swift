@@ -53,6 +53,11 @@
 ///   on the same terms. The forwarding awaits the delegate's body, then hands the event to every
 ///   listener, and returns once all of them are done, with the result combined the same way.
 ///
+/// It forwards the same methods on iOS, iPadOS, tvOS, visionOS and Mac Catalyst, except
+/// `application(_:performActionFor:completionHandler:)` on tvOS, which has no quick actions. A
+/// delegate that builds for tvOS too declares that method under `#if !os(tvOS)`, and it is
+/// forwarded wherever it compiles.
+///
 /// In an app that uses scenes, UIKit sends the state changes, URLs and user activities to the
 /// scene delegate rather than the app's, so the app delegate's methods for them aren't called.
 /// Mark the scene delegate with ``DistributeSceneDelegates()`` to forward them.

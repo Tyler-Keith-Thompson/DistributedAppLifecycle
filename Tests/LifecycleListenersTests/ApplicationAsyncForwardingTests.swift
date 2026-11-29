@@ -61,6 +61,8 @@ struct ApplicationAsyncForwardingTests {
         #expect(actual == expected)
     }
 
+    // tvOS has no home screen quick actions: UIApplicationShortcutItem is unavailable there.
+    #if !os(tvOS)
     @Test(
         "The async quick action answer is true if the app or either listener performed it",
         arguments: [true, false], [[true, true], [true, false], [false, true], [false, false]]
@@ -83,6 +85,7 @@ struct ApplicationAsyncForwardingTests {
 
         #expect(actual == expected)
     }
+    #endif
 
     @Test("Listeners that implement neither spelling leave the app's async fetch result as it is", arguments: [UIBackgroundFetchResult.newData, .failed, .noData])
     func fetchWithoutListeners(app: UIBackgroundFetchResult) async {
@@ -95,6 +98,8 @@ struct ApplicationAsyncForwardingTests {
         #expect(actual == expected)
     }
 
+    // tvOS has no home screen quick actions: UIApplicationShortcutItem is unavailable there.
+    #if !os(tvOS)
     @Test("Listeners that implement neither spelling leave the app's async quick action answer as it is", arguments: [true, false])
     func shortcutWithoutListeners(app: Bool) async {
         // "dtad": listeners that implement no method at all.
@@ -105,6 +110,7 @@ struct ApplicationAsyncForwardingTests {
 
         #expect(actual == expected)
     }
+    #endif
 }
 
 @Suite("@DistributeAppDelegates: forwarding the async spellings at run time", .timeLimit(.minutes(1)))
@@ -148,6 +154,8 @@ struct DistributeAppDelegatesAsyncTests {
         #expect(actual == expectedEvents)
     }
 
+    // tvOS has no home screen quick actions: UIApplicationShortcutItem is unavailable there.
+    #if !os(tvOS)
     @Test("A declared async quick action method awaits the app's body and returns true if it or the listener performed the action", arguments: [true, false], [true, false])
     func declaredShortcut(app: Bool, listener: Bool) async {
         let fixture = AwaitingFixtureAppDelegate(fetchResult: .noData, performs: app)
@@ -163,5 +171,6 @@ struct DistributeAppDelegatesAsyncTests {
         #expect(fixture.events == expectedEvents)
         #expect(actual == expected)
     }
+    #endif
 }
 #endif

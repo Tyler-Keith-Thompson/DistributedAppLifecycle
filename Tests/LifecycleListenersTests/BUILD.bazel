@@ -2,9 +2,11 @@
 
 load("@rules_apple//apple:ios.bzl", "ios_unit_test")
 load("@rules_apple//apple:macos.bzl", "macos_unit_test")
+load("@rules_apple//apple:tvos.bzl", "tvos_unit_test")
+load("@rules_apple//apple:visionos.bzl", "visionos_unit_test")
 load("@rules_apple//apple:watchos.bzl", "watchos_unit_test")
 load("//tools:swift_rules.bzl", "swift_library", "swift_test")
-load("//tools/watchos:device_build_test.bzl", "watchos_device_build_test")
+load("//tools/apple_simulator:device_build_test.bzl", "apple_device_build_test")
 
 # The tests, built once and linked into two runners.
 # Tagged `debug-only`: none of these relies on speed, so
@@ -69,12 +71,16 @@ swift_library(
     ],
 )
 
-# Run inside the test host (tools/test_host), which gives windows a scene.
-# `resources:simulator:1` runs one simulator test at a time (.bazelrc).
+# Run inside the test host (tools/test_host), which gives windows a scene, by its runner, which
+# filters Swift Testing's tests too. PRODUCT_MODULE_NAME is the runner's, not the tests': the
+# module a --test_filter's suites are matched against. `resources:simulator:1` runs one simulator test
+# at a time (.bazelrc).
 ios_unit_test(
     name = "LifecycleListenersTestsSimulator",
+    env = {"PRODUCT_MODULE_NAME": "LifecycleListenersTests"},
     size = "medium",
     minimum_os_version = "18.0",
+    runner = "//tools/test_host:runner",
     tags = [
         "debug-only",
         "resources:simulator:1",
@@ -109,9 +115,12 @@ swift_library(
 )
 
 # A hostless bundle in the watchOS simulator, run by tools/watchos's runner: rules_apple's own
-# watchOS runner only fails. `resources:simulator:1` runs one simulator test at a time (.bazelrc).
+# watchOS runner only fails.
+# `resources:simulator:1` runs one simulator test at a time (.bazelrc). PRODUCT_MODULE_NAME is the
+# runner's, not the tests': the module a --test_filter's Swift Testing suites are matched against.
 watchos_unit_test(
     name = "LifecycleListenersTestsWatchSimulator",
+    env = {"PRODUCT_MODULE_NAME": "LifecycleListenersTests"},
     size = "medium",
     minimum_os_version = "11.0",
     runner = "//tools/watchos:runner",
@@ -119,28 +128,165 @@ watchos_unit_test(
         "debug-only",
         "resources:simulator:1",
     ],
-    # The simulator and the device SDK are the Mac's alone, so elsewhere `bazel test //...` skips it.
+    # The simulator is the Mac's alone, so elsewhere `bazel test //...` skips the bundle.
+    # watchOS is the device build's, which builds it for the device below.
     target_compatible_with = select({
         "@platforms//os:macos": [],
+        "@platforms//os:watchos": [],
         "//conditions:default": ["@platforms//:incompatible"],
     }),
     deps = [":LifecycleListenersTestsWatchLibrary"],
 )
 
-# The same tests, and so the modules they test, built for watchOS devices (arm64_32), which no
-# simulator runs: the library, and the bundle above, so the device's link is tested too.
-watchos_device_build_test(
+# The same bundle built and linked for watchOS devices, which no simulator runs: the build is the
+# test.
+apple_device_build_test(
     name = "LifecycleListenersTestsWatchDevice",
     size = "small",
-    minimum_os_version = "11.0",
+    platform = "watchos",
     tags = ["debug-only"],
-    # The simulator and the device SDK are the Mac's alone, so elsewhere `bazel test //...` skips it.
+    # The device SDK is the Mac's alone.
     target_compatible_with = select({
         "@platforms//os:macos": [],
         "//conditions:default": ["@platforms//:incompatible"],
     }),
-    targets = [
-        ":LifecycleListenersTestsWatchLibrary",
-        ":LifecycleListenersTestsWatchSimulator.__internal__.__test_bundle",
+    targets = [":LifecycleListenersTestsWatchSimulator"],
+)
+
+# The same tests on tvOS (TVOS_SIMULATOR_TESTS in scripts/modules.py), where the code under
+# `#if os(tvOS)` compiles. tvOS only, so `bazel build //...` builds it through the tests
+# below alone.
+swift_library(
+    name = "LifecycleListenersTestsTVLibrary",
+    testonly = True,
+    alwayslink = True,
+    srcs = glob(["**/*.swift"]),
+    module_name = "LifecycleListenersTests",
+    tags = ["debug-only"],
+    target_compatible_with = ["@platforms//os:tvos"],
+    deps = [
+        "//Sources/LifecycleListeners",
+        "@swiftpkg_linkersets//:LinkerSets",
+        "@swiftpkg_swift_property_based//:PropertyBased",
+        "//Tests/DistributedAppLifecycleTestSupport",
     ],
+)
+
+# A bundle in the tvOS simulator, inside tools/tvos's host app (HOSTED_SIMULATOR_TESTS),
+# run by tools/tvos's runner: rules_apple's own tvOS runner only fails.
+# `resources:simulator:1` runs one simulator test at a time (.bazelrc). PRODUCT_MODULE_NAME is the
+# runner's, not the tests': the module a --test_filter's Swift Testing suites are matched against.
+tvos_unit_test(
+    name = "LifecycleListenersTestsTVSimulator",
+    env = {"PRODUCT_MODULE_NAME": "LifecycleListenersTests"},
+    size = "medium",
+    minimum_os_version = "18.0",
+    runner = "//tools/tvos:runner",
+    tags = [
+        "debug-only",
+        "resources:simulator:1",
+    ],
+    test_host = "//tools/tvos:test_host",
+    # The simulator is the Mac's alone, so elsewhere `bazel test //...` skips the bundle.
+    # tvOS is the device build's, which builds it for the device below.
+    target_compatible_with = select({
+        "@platforms//os:macos": [],
+        "@platforms//os:tvos": [],
+        "//conditions:default": ["@platforms//:incompatible"],
+    }),
+    deps = [":LifecycleListenersTestsTVLibrary"],
+)
+
+# The bundle without its host, which only the device build below builds: a hosted bundle needs a
+# provisioning profile to build for a device. `manual`, so nothing else builds it.
+tvos_unit_test(
+    name = "LifecycleListenersTestsTVDeviceBundle",
+    minimum_os_version = "18.0",
+    tags = ["manual"],
+    target_compatible_with = ["@platforms//os:tvos"],
+    deps = [":LifecycleListenersTestsTVLibrary"],
+)
+
+# The same bundle built and linked for tvOS devices, which no simulator runs: the build is the
+# test.
+apple_device_build_test(
+    name = "LifecycleListenersTestsTVDevice",
+    size = "small",
+    platform = "tvos",
+    tags = ["debug-only"],
+    # The device SDK is the Mac's alone.
+    target_compatible_with = select({
+        "@platforms//os:macos": [],
+        "//conditions:default": ["@platforms//:incompatible"],
+    }),
+    targets = [":LifecycleListenersTestsTVDeviceBundle"],
+)
+
+# The same tests on visionOS (VISIONOS_SIMULATOR_TESTS in scripts/modules.py), where the code under
+# `#if os(visionOS)` compiles. visionOS only, so `bazel build //...` builds it through the tests
+# below alone.
+swift_library(
+    name = "LifecycleListenersTestsVisionLibrary",
+    testonly = True,
+    alwayslink = True,
+    srcs = glob(["**/*.swift"]),
+    module_name = "LifecycleListenersTests",
+    tags = ["debug-only"],
+    target_compatible_with = ["@platforms//os:visionos"],
+    deps = [
+        "//Sources/LifecycleListeners",
+        "@swiftpkg_linkersets//:LinkerSets",
+        "@swiftpkg_swift_property_based//:PropertyBased",
+        "//Tests/DistributedAppLifecycleTestSupport",
+    ],
+)
+
+# A bundle in the visionOS simulator, inside tools/visionos's host app (HOSTED_SIMULATOR_TESTS),
+# run by tools/visionos's runner: rules_apple's own visionOS runner only fails.
+# `resources:simulator:1` runs one simulator test at a time (.bazelrc). PRODUCT_MODULE_NAME is the
+# runner's, not the tests': the module a --test_filter's Swift Testing suites are matched against.
+visionos_unit_test(
+    name = "LifecycleListenersTestsVisionSimulator",
+    env = {"PRODUCT_MODULE_NAME": "LifecycleListenersTests"},
+    size = "medium",
+    minimum_os_version = "2.0",
+    runner = "//tools/visionos:runner",
+    tags = [
+        "debug-only",
+        "resources:simulator:1",
+    ],
+    test_host = "//tools/visionos:test_host",
+    # The simulator is the Mac's alone, so elsewhere `bazel test //...` skips the bundle.
+    # visionOS is the device build's, which builds it for the device below.
+    target_compatible_with = select({
+        "@platforms//os:macos": [],
+        "@platforms//os:visionos": [],
+        "//conditions:default": ["@platforms//:incompatible"],
+    }),
+    deps = [":LifecycleListenersTestsVisionLibrary"],
+)
+
+# The bundle without its host, which only the device build below builds: a hosted bundle needs a
+# provisioning profile to build for a device. `manual`, so nothing else builds it.
+visionos_unit_test(
+    name = "LifecycleListenersTestsVisionDeviceBundle",
+    minimum_os_version = "2.0",
+    tags = ["manual"],
+    target_compatible_with = ["@platforms//os:visionos"],
+    deps = [":LifecycleListenersTestsVisionLibrary"],
+)
+
+# The same bundle built and linked for visionOS devices, which no simulator runs: the build is the
+# test.
+apple_device_build_test(
+    name = "LifecycleListenersTestsVisionDevice",
+    size = "small",
+    platform = "visionos",
+    tags = ["debug-only"],
+    # The device SDK is the Mac's alone.
+    target_compatible_with = select({
+        "@platforms//os:macos": [],
+        "//conditions:default": ["@platforms//:incompatible"],
+    }),
+    targets = [":LifecycleListenersTestsVisionDeviceBundle"],
 )

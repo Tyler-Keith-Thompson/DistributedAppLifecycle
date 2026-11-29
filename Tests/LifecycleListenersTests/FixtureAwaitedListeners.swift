@@ -32,6 +32,8 @@ final class HandlerAwaitedListener: NSObject, DistributedApplicationDelegate {
         }
     }
 
+    // tvOS has no home screen quick actions.
+    #if !os(tvOS)
     func application(_ application: UIApplication, performActionFor shortcutItem: UIApplicationShortcutItem, completionHandler: @escaping (Bool) -> Void) {
         let performed = shortcutItem.userInfo?["handler"] as? Bool ?? false
         Task { @MainActor in
@@ -39,6 +41,7 @@ final class HandlerAwaitedListener: NSObject, DistributedApplicationDelegate {
             completionHandler(performed)
         }
     }
+    #endif
 }
 
 final class AsyncAwaitedListener: NSObject, DistributedApplicationDelegate {
@@ -55,11 +58,14 @@ final class AsyncAwaitedListener: NSObject, DistributedApplicationDelegate {
         HandlerAwaitedListener.sessions[identifier, default: []].append("async listener")
     }
 
+    // tvOS has no home screen quick actions.
+    #if !os(tvOS)
     func application(_ application: UIApplication, performActionFor shortcutItem: UIApplicationShortcutItem) async -> Bool {
         let performed = shortcutItem.userInfo?["async"] as? Bool ?? false
         await Task.yield()
         return performed
     }
+    #endif
 }
 
 enum FixtureAwaitedListenerRecords {
