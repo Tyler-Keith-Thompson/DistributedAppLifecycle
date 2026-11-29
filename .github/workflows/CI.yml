@@ -8,6 +8,7 @@ on:
     branches:
       - '**'
       - '!main'
+      - '!windows-check/**'
   workflow_dispatch:
   workflow_call:
     secrets:
@@ -81,3 +82,8 @@ jobs:
             swiftpm-${{ runner.arch }}-
       - name: Test
         run: swift test
+
+  # SwiftPM on Windows (Windows.yml), which `just windows` also runs alone.
+  windows:
+    name: Windows
+    uses: ./.github/workflows/Windows.yml

@@ -119,6 +119,10 @@ android:
 android-test *args="":
     python3 -u {{PROJECT_ROOT}}/scripts/android.py test {{args}}
 
+[doc('Run the Windows CI job (.github/workflows/Windows.yml) on the committed HEAD and wait for it: Bazel builds nothing for Windows (docs/agents/windows.md)')]
+windows *args="":
+    python3 -u {{PROJECT_ROOT}}/scripts/windows_ci.py {{args}}
+
 [doc('Generate an Xcode project from the Bazel graph and open it')]
 generate *args="":
     @bash scripts/generate-xcodeproj.sh {{args}}

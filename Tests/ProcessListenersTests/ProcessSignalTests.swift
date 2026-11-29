@@ -2,7 +2,10 @@
 // naming it, sends it a signal once its listener has heard the start, and reads what the listener
 // wrote. Bazel hands the test the executable's path in the variable named after it
 // (TEST_EXECUTABLES in scripts/modules.py); SwiftPM builds it beside the test bundle.
+//
+// Not on Windows, which has no signals to send.
 
+#if !os(Windows)
 import Foundation
 import Testing
 
@@ -91,3 +94,4 @@ extension ProcessSignalTests {
 
 /// A class of the tests' own, which `Bundle(for:)` finds the tests' bundle by.
 private final class BundleMarker {}
+#endif

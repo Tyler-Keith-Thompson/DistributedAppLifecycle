@@ -38,6 +38,7 @@ Android/                         The Android app: a Gradle and Kotlin shell; Swi
 tools/                           Bazel rule wrappers (warnings as errors, Swift 6 mode), DocC rules;
                                  tools/bazel (BuildBuddy, sweeping stale output bases)
 docs/agents/                     How-tos for one kind of change each, linked from below
+.github/workflows/Windows.yml    SwiftPM's tests on Windows, a job CI calls; `just windows` runs it alone
 ```
 
 `Examples/` is a separate SwiftPM package of example apps that depends on the library by path, so
@@ -59,6 +60,13 @@ emulator. Neither runs under `just test`. `docs/agents/android.md` says how to i
 make the emulator. Here it is the Android example app: `Android/Swift` holds its feature module and
 links `AndroidListeners`, whose JNI functions its Kotlin shim calls, and `just examples` builds it
 (`Examples/README.md`).
+Windows builds and tests the package with SwiftPM alone, in `.github/workflows/Windows.yml`, a job
+CI runs on every branch but main and Release runs before it releases. Bazel never builds for
+Windows, since rules_swift's Windows support doesn't cover what the Bazel graph uses (the DocC
+rules, the mocks' build settings, the test runners), so `just test` checks nothing under
+`#if os(Windows)`. `just windows` runs the job on the committed HEAD from a Mac or Linux and waits
+for it. `NON_WINDOWS_PACKAGES` and `NON_WINDOWS_TARGETS` (`scripts/modules.py`) leave out what
+can't build there. `docs/agents/windows.md` has the rest.
 
 ### Module graph
 
@@ -94,6 +102,7 @@ Every shell command gets a timeout. macOS has no `timeout`; use
 | `just mutate <Module> [--all]` | Mutation testing: every planted bug in `scripts/mutants/<Module>.py` must be caught |
 | `just examples-test`, `just example-ios` / `-mac` / `-visionos` / `-watchos`, `just examples` | The examples' tests (SwiftPM, in `Examples/`); build one Apple example app; every app, then the tests |
 | `just android`, `just android-test [--avd X]` | The Android app's debug APK; its instrumented tests on the one device `adb` lists, else on an emulator booted without a window |
+| `just windows` | The Windows CI job on the committed HEAD, through a `windows-check/` branch it deletes afterwards; its log when it fails |
 | `just test-release` | `--config=release`: builds and runs only the `XPerformanceTests` targets |
 | `just spm-test`, `just verify` | SwiftPM tests; both build systems |
 | `just catalyst` | Build the library for Mac Catalyst (SwiftPM, `arm64-apple-ios18.0-macabi`, in `.build/catalyst`); rules_apple has no Catalyst rule, and CI doesn't run it |
@@ -183,6 +192,7 @@ Watch for these:
 | Public API under `#if` for a platform, `DOCS_PLATFORMS`, or `tools/docc.bzl` | `just docs` on a Mac, which builds every platform's symbol graph |
 | `Examples/`, or an API the examples call | `just examples-test`, then each `just example-*` the change touches (`just examples` for all, which builds the Android app too and so needs the Android toolchain, `docs/agents/android.md`; `just examples-test` and the `example-*` recipes cover an Apple-only change without it) |
 | `Android/`, `scripts/android.py`, or an API the app calls | `just android-test` (needs the Android SDK and an emulator; say so when they aren't installed) |
+| Code under `#if os(Windows)`, `NON_WINDOWS_PACKAGES`, `NON_WINDOWS_TARGETS` or `.github/workflows/Windows.yml` | `just windows`, after committing |
 
 ### Pushing
 

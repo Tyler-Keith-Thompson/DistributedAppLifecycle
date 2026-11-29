@@ -64,6 +64,24 @@ PACKAGES = [
 # `#if canImport`. //:package_swift_test leaves their products out of its comparison.
 APPLE_ONLY_PACKAGES = []
 
+# What the Windows job (.github/workflows/Windows.yml) leaves out. SwiftPM builds and tests the
+# package there; Bazel never builds for Windows, so neither table changes a BUILD.bazel.
+#
+# Packages that build everywhere but Windows, by identity. SwiftPM links their products on every
+# other platform (`.when(platforms:)`), so the package still builds on Windows, where the code using
+# them is left out by `#if canImport`. //:package_swift_test leaves their products out of its
+# comparison.
+NON_WINDOWS_PACKAGES = []
+
+# Modules, executables and test targets Windows doesn't build, by name: on Windows, Package.swift
+# leaves them out with their products and performance tests, and the umbrella doesn't import them.
+# Anything that depends on one must be listed too.
+# Both empty: every module, package and test target builds and passes there. LinkerSets reads its
+# records from each module's PE sections, swift-service-lifecycle's UnixSignals builds and traps
+# nothing, and the Apple and Android code sits under `#if`. ProcessSignalTests, which sends POSIX
+# signals, is under `#if !os(Windows)`.
+NON_WINDOWS_TARGETS = []
+
 # Test targets with nothing to run off Apple platforms (all their tests under `#if os(macOS)`), by
 # name. Bazel runs them on macOS alone: elsewhere they are incompatible, so `bazel test //...` skips
 # them, where a test binary that ran no tests would fail. SwiftPM still builds them, empty, on Linux.
@@ -663,6 +681,20 @@ def check():
                 "such as range:603.0.0..<605.0.0")
             assert semantic_version(lower) < semantic_version(upper), \
                 f"PACKAGES gives {name} {version!r}, whose lower bound isn't below its upper"
+    for name in NON_WINDOWS_PACKAGES:
+        assert name in packages, f"NON_WINDOWS_PACKAGES names unknown package {name}"
+        assert name not in APPLE_ONLY_PACKAGES, f"{name} is Apple-only, which already leaves Windows out"
+    windows_targets = [m[0] for m in package_modules()] + [e[0] for e in EXECUTABLES] + [t[0] for t in package_tests()]
+    for name in NON_WINDOWS_TARGETS:
+        assert name in windows_targets, \
+            f"NON_WINDOWS_TARGETS names {name}, which is no module, executable or test target Package.swift declares"
+    for name, deps in ([(m[0], m[3]) for m in package_modules() + MACROS] + [(e[0], e[2]) for e in EXECUTABLES]
+                       + package_tests() + [(TEST_SUPPORT, TEST_SUPPORT_DEPENDENCIES)]):
+        if name in NON_WINDOWS_TARGETS:
+            continue
+        for d in deps:
+            assert d not in NON_WINDOWS_TARGETS, \
+                f"{name} depends on {d}, which NON_WINDOWS_TARGETS leaves out of Windows: list {name} there too"
     for name, deps in [(m[0], m[3]) for m in MODULES + MACROS] + [(e[0], e[2]) for e in EXECUTABLES]:
         for d in deps:
             if "/" in d:
@@ -825,6 +857,8 @@ def spm_dep(d):
     if "/" in d:
         package, product = d.split("/")
         condition = ", condition: .when(platforms: applePlatforms)" if package in APPLE_ONLY_PACKAGES else ""
+        if package in NON_WINDOWS_PACKAGES:
+            condition = ", condition: .when(platforms: nonWindowsPlatforms)"
         return f'.product(name: "{product}", package: "{package}"{condition})'
     return f'"{d}"'
 
@@ -854,6 +888,13 @@ def semantic_version(text):
     allowed), else None."""
     match = re.fullmatch(r"(\d+)\.(\d+)\.(\d+)(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?", text)
     return tuple(int(part) for part in match.groups()) if match else None
+
+
+def umbrella_import(name):
+    """The umbrella's import of module `name`, left out on Windows when NON_WINDOWS_TARGETS lists it."""
+    if name in NON_WINDOWS_TARGETS:
+        return f"#if !os(Windows)\n@_exported import {name}\n#endif\n"
+    return f"@_exported import {name}\n"
 
 
 def umbrella():
@@ -1023,6 +1064,28 @@ def package_swift():
             "let applePlatforms: [Platform] = [.macOS, .macCatalyst, .iOS, .tvOS, .watchOS, .visionOS]",
             "",
         ]
+    if NON_WINDOWS_PACKAGES:
+        lines += [
+            "// Where the packages that don't build for Windows have their products linked: every platform",
+            "// but Windows (NON_WINDOWS_PACKAGES in scripts/modules.py).",
+            "let nonWindowsPlatforms: [Platform] = [",
+            "    .macOS, .macCatalyst, .iOS, .tvOS, .watchOS, .visionOS, .driverKit,",
+            "    .linux, .android, .wasi, .openbsd,",
+            "]",
+            "",
+        ]
+    if NON_WINDOWS_TARGETS:
+        left_out = NON_WINDOWS_TARGETS + [performance_target(t) for t in NON_WINDOWS_TARGETS if t in PERFORMANCE_TESTS]
+        lines += [
+            "// The targets Windows doesn't build (NON_WINDOWS_TARGETS in scripts/modules.py): there the",
+            "// package leaves them out, with their products.",
+            "#if os(Windows)",
+            "let nonWindowsTargets: Set<String> = [" + ", ".join(f'"{t}"' for t in left_out) + "]",
+            "#else",
+            "let nonWindowsTargets: Set<String> = []",
+            "#endif",
+            "",
+        ]
     lines += [
         "// Typed arrays of their own: as one `Package(...)` expression, a large manifest is too big for",
         "// the type checker.",
@@ -1067,11 +1130,14 @@ def package_swift():
     all_deps = ", ".join(f'"{m[0]}"' for m in umbrella_modules())
     support_deps = ", ".join(spm_dep(d) for d in TEST_SUPPORT_DEPENDENCIES)
     support_deps_arg = f"dependencies: [{support_deps}], " if TEST_SUPPORT_DEPENDENCIES else ""
+    umbrella_deps = f"[{all_deps}]"
+    if set(NON_WINDOWS_TARGETS) & {m[0] for m in umbrella_modules()}:
+        umbrella_deps += ".filter { !nonWindowsTargets.contains($0) }.map { Target.Dependency.target(name: $0) }"
     if umbrella():
         lines += [
             "",
             f"    // Umbrella: `import {PROJECT}` imports every module.",
-            f'    .target(name: "{PROJECT}", dependencies: [{all_deps}], exclude: bazelFiles),',
+            f'    .target(name: "{PROJECT}", dependencies: {umbrella_deps}, exclude: bazelFiles),',
         ]
     lines += [
         "",
@@ -1100,13 +1166,30 @@ def package_swift():
         f'    name: "{PROJECT}",',
         "    // Keep in step with .bazelrc's --macos_minimum_os.",
         f"    platforms: {PLATFORMS},",
-        "    products: products,",
+        f"    products: {product_list()},",
         "    dependencies: dependencies,",
-        "    targets: targets",
+        f"    targets: {target_list()}",
         ")",
         "",
     ]
     return "\n".join(lines)
+
+
+def product_list():
+    """The manifest's expression for the products it offers: `products`, less those of the targets
+    Windows leaves out (NON_WINDOWS_TARGETS)."""
+    return "products.filter { !nonWindowsTargets.contains($0.name) }" if NON_WINDOWS_TARGETS else "products"
+
+
+def target_list():
+    """The manifest's expression for the targets it declares: `targets`, filtered for each build that
+    declares fewer (the WebAssembly tests' and Windows')."""
+    filters = []
+    if NON_WINDOWS_TARGETS:
+        filters.append("!nonWindowsTargets.contains($0.name)")
+    if len(filters) > 1:
+        return "targets.filter { " + " && ".join(f"({f})" for f in filters) + " }"
+    return f"targets.filter {{ {filters[0]} }}" if filters else "targets"
 
 
 def dependency_manifest():
@@ -1759,7 +1842,7 @@ def main():
                                                              linked=NON_UMBRELLA_MODULES))
         write(os.path.join(directory, f"{PROJECT}.swift"),
               f"// GENERATED by scripts/modules.py.\n//\n// Umbrella: `import {PROJECT}` imports every module.\n\n"
-              + "".join(f"@_exported import {n}\n" for n in names))
+              + "".join(umbrella_import(n) for n in names))
     write(os.path.join(ROOT, "swift", "Package.swift"), dependency_manifest())
     write(os.path.join(ROOT, "tools", "ios.bzl"), ios_bzl())
     # Written last: which files each target must exclude depends on the BUILD files above.

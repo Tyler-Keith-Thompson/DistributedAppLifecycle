@@ -20,5 +20,6 @@
   "watchos": true,
   "tvos": true,
   "visionos": true,
-  "android": true
+  "android": true,
+  "windows": true
 }
