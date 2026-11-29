@@ -118,40 +118,38 @@ struct ApplicationAsyncForwardingTests {
 struct DistributeAppDelegatesAsyncTests {
     // The listener these reach is recorded under the production kind and reports the result under
     // the payload's "listener" key, so the answer shows both the app's body and the listener ran.
-    // Each calls the delegate as UIKit does, through the selector that takes a completion handler.
-    // Not the async requirement itself: calling it (`await (delegate as any UIApplicationDelegate)
-    // .application?(app, didReceiveRemoteNotification: payload)`) trips SILGen's isLegalSILType
-    // assertion in Swift 6.4.2 (DAL-22). Switch once a release compiles it.
+    // Each calls the async requirement with `!` after a #require that the delegate responds to it,
+    // so the unwrap can't trap. Not `?`: optional chaining on an async optional requirement trips
+    // SILGen's isLegalSILType assertion or segfaults in Swift 6.4.2 and 6.4.3, through `any`, a
+    // generic or AnyObject alike (DAL-22).
 
     @Test(
         "A declared async fetch method awaits the app's body and returns the strongest of its result and the listener's",
         arguments: [UIBackgroundFetchResult.newData, .failed, .noData], [UIBackgroundFetchResult.newData, .failed, .noData]
     )
-    func declaredFetch(app: UIBackgroundFetchResult, listener: UIBackgroundFetchResult) async {
+    func declaredFetch(app: UIBackgroundFetchResult, listener: UIBackgroundFetchResult) async throws {
         // The reference: each result's rank, highest first, as a lookup rather than a comparison.
         let rank: [UIBackgroundFetchResult: Int] = [.newData: 2, .failed: 1, .noData: 0]
         let fixture = AwaitingFixtureAppDelegate(fetchResult: app, performs: false)
         let sut: any UIApplicationDelegate = fixture
         let expectedEvents = ["app: fetch"]
         let expected = [app, listener].max { rank[$0, default: 0] < rank[$1, default: 0] }
+        try #require(sut.responds(to: #selector(UIApplicationDelegate.application(_:didReceiveRemoteNotification:))))
 
-        let actual = await withCheckedContinuation { continuation in
-            sut.application?(UIApplication.shared, didReceiveRemoteNotification: ["listener": listener.rawValue], fetchCompletionHandler: { continuation.resume(returning: $0) })
-        }
+        let actual = await sut.application!(UIApplication.shared, didReceiveRemoteNotification: ["listener": listener.rawValue])
 
         #expect(fixture.events == expectedEvents)
         #expect(actual == expected)
     }
 
     @Test("A declared async background session method awaits the app's body and returns")
-    func declaredSession() async {
+    func declaredSession() async throws {
         let fixture = AwaitingFixtureAppDelegate(fetchResult: .noData, performs: false)
         let sut: any UIApplicationDelegate = fixture
         let expectedEvents = ["app: session"]
+        try #require(sut.responds(to: #selector(UIApplicationDelegate.application(_:handleEventsForBackgroundURLSession:))))
 
-        await withCheckedContinuation { continuation in
-            sut.application?(UIApplication.shared, handleEventsForBackgroundURLSession: "fixture", completionHandler: { continuation.resume() })
-        }
+        await sut.application!(UIApplication.shared, handleEventsForBackgroundURLSession: "fixture")
         let actual = fixture.events
 
         #expect(actual == expectedEvents)
@@ -160,16 +158,15 @@ struct DistributeAppDelegatesAsyncTests {
     // tvOS has no home screen quick actions: UIApplicationShortcutItem is unavailable there.
     #if !os(tvOS)
     @Test("A declared async quick action method awaits the app's body and returns true if it or the listener performed the action", arguments: [true, false], [true, false])
-    func declaredShortcut(app: Bool, listener: Bool) async {
+    func declaredShortcut(app: Bool, listener: Bool) async throws {
         let fixture = AwaitingFixtureAppDelegate(fetchResult: .noData, performs: app)
         let sut: any UIApplicationDelegate = fixture
         let shortcut = UIApplicationShortcutItem(type: "fixture", localizedTitle: "Fixture", localizedSubtitle: nil, icon: nil, userInfo: ["listener": listener as NSNumber])
         let expectedEvents = ["app: shortcut"]
         let expected = app || listener
+        try #require(sut.responds(to: #selector(UIApplicationDelegate.application(_:performActionFor:))))
 
-        let actual = await withCheckedContinuation { continuation in
-            sut.application?(UIApplication.shared, performActionFor: shortcut, completionHandler: { continuation.resume(returning: $0) })
-        }
+        let actual = await sut.application!(UIApplication.shared, performActionFor: shortcut)
 
         #expect(fixture.events == expectedEvents)
         #expect(actual == expected)
