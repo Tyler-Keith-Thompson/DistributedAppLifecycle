@@ -4,15 +4,22 @@ import LinkerSetsRuntime
 /// The Windows session listeners: one of each recorded type, created when the window procedure
 /// forwards its first session message and kept for the rest of the process's life.
 ///
+/// A listener module loaded with `dlopen` after that joins at the next session message: its
+/// listeners are created then, and hear that message and the ones after, never the ones before.
+/// Such a module must link the module declaring ``DistributedWindowsSessionDelegate`` dynamically,
+/// sharing the program's copy: a module that links a copy of its own records that copy's
+/// protocol's metatypes, which are never matched, so its listeners are never created.
+///
 /// The order the listeners are called in is the linker's, which nobody chooses: don't rely on it.
 public struct SessionListeners {
     /// How far the listeners are made: an enum, so "being created" and "created" can't both hold.
     private enum State {
         case uncreated
         // The window procedure marks its listeners as being created before any init() runs, so a
-        // message an init() pumps finds them so and makes no second set.
-        case creating
-        case created([any DistributedWindowsSessionDelegate])
+        // message an init() pumps finds them so and makes no second set. They keep the listeners
+        // created before, none the first time.
+        case creating(CreatedListeners<any DistributedWindowsSessionDelegate.Type, any DistributedWindowsSessionDelegate>?)
+        case created(CreatedListeners<any DistributedWindowsSessionDelegate.Type, any DistributedWindowsSessionDelegate>)
     }
 
     private let kind: LinkerSetKind
@@ -44,40 +51,48 @@ public struct SessionListeners {
         self.kind = kind
     }
 
-    /// Whether the listeners are yet to be created: neither created nor being created.
-    package var isUncreated: Bool {
-        guard case .uncreated = state else { return false }
+    /// Whether the listeners are marked as being created (``creating``), until the created value
+    /// replaces them.
+    package var isCreating: Bool {
+        guard case .creating = state else { return false }
         return true
     }
 
-    /// These listeners, marked as being created: until the created value replaces it, it has no
-    /// listeners, so a query is allowed and asks no one, and an end reaches none.
+    /// These listeners, marked as being created: until the created value replaces it, it has the
+    /// listeners created before and no others, none the first time, so a query before the first
+    /// creation is allowed and asks no one, and an end reaches none.
     package var creating: SessionListeners {
         var marked = self
-        marked.state = .creating
+        marked.state = .creating(createdListeners)
         return marked
     }
 
-    /// These listeners with one listener of each recorded type created, or these listeners if
-    /// they're created already.
+    /// These listeners with one listener of each recorded type created, and one of each type a
+    /// module loaded since they were created records, after the others, which it keeps. A listener
+    /// whose module was unloaded since is left out.
     ///
-    /// The window procedure calls this before the first message it forwards.
+    /// The window procedure calls this before each session message it forwards.
     ///
     /// - Returns: The listeners, created.
-    /// - Complexity: O(*n*) in the records of every kind if not yet created, O(1) otherwise.
+    /// - Complexity: O(*n*) in the records of every kind if not yet created. After it, O(*m*) in the
+    ///   loaded images when nothing was loaded or unloaded, as Windows' loader counts no loads;
+    ///   otherwise O(*m* + *n* + *k*) for *n* records of every kind in the newly loaded images and
+    ///   *k* listeners.
     @MainActor
     package func created() -> SessionListeners {
-        if case .created = state { return self }
+        let set = LinkerSet<any DistributedWindowsSessionDelegate.Type>(kind: kind)
+        let listeners = createdListeners.map { created in created.followingLoads(of: set) { $0.init() } ?? created }
+            ?? CreatedListeners(set) { $0.init() }
         var made = self
-        made.state = .created(LinkerSet<any DistributedWindowsSessionDelegate.Type>(kind: kind).values.map { $0.init() })
+        made.state = .created(listeners)
         return made
     }
 
     /// Asks every listener whether the session may end, and answers whether all of them allow it.
     ///
     /// Every listener is asked, those after a refusal too: a listener only listens, and can't keep
-    /// another from hearing the question. With no listeners, or none created yet (being created
-    /// included), the answer is `true`.
+    /// another from hearing the question. With no listeners, or none created yet (being created for
+    /// the first time included), the answer is `true`.
     ///
     /// - Parameter reasons: Why the session is ending.
     /// - Returns: Whether every listener allows the session to end.
@@ -105,9 +120,17 @@ public struct SessionListeners {
 }
 
 extension SessionListeners {
-    /// The listeners created so far: none before they're created, or while they're being created.
+    /// The listeners created so far: none before they're first created.
     fileprivate var listeners: [any DistributedWindowsSessionDelegate] {
-        guard case .created(let listeners) = state else { return [] }
-        return listeners
+        createdListeners?.listeners ?? []
+    }
+
+    /// The listeners created so far, with their records, or `nil` before they're first created.
+    fileprivate var createdListeners: CreatedListeners<any DistributedWindowsSessionDelegate.Type, any DistributedWindowsSessionDelegate>? {
+        switch state {
+        case .uncreated: nil
+        case .creating(let listeners): listeners
+        case .created(let listeners): listeners
+        }
     }
 }

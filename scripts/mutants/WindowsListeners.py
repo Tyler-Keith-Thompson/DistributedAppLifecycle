@@ -8,11 +8,20 @@
 # WindowProcedure.swift is under `#if os(Windows)`, which no Mac or Linux build compiles: its mutants
 # would all survive, so it has none here. The Windows job's tests (`just windows`) cover it.
 #
+# A listener module loaded with dlopen joins the listeners (the added records in
+# CreatedListeners.swift), but only LifecycleListenersDynamicTests opens one: the family here reads
+# its own module's protocol's metatypes, which a separately linked fixture library would hold its own
+# copy of, so its records would never match. Nor can any test unmap an image holding Swift records
+# (dyld keeps it mapped, and on Linux the Swift runtime crashes once one is unmapped). So the lines
+# adding a new image's listeners and dropping an unmapped image's have no mutants; they would survive
+# every test. The mutants below pin that an event with nothing loaded since reads no record again.
+#
 # Known equivalent mutants (they survive by design): none.
 
 TESTS = ["WindowsListenersTests"]
 
 S = "SessionListeners.swift"
+CL = "CreatedListeners.swift"
 R = "EndSessionReasons.swift"
 D = "DistributedWindowsSessionDelegate.swift"
 
@@ -20,20 +29,23 @@ MUTANTS = [
     # The production kind, and listenerTypes reading another.
     Mutant("productionkind", S, "LifecycleKind.windowsSessionDelegate", "LifecycleKind.androidApplicationDelegate", nth=3),  # the init's; before it, two doc comments and listenerTypes
     Mutant("listenertypeskind", S, "LinkerSet<any DistributedWindowsSessionDelegate.Type>(kind: LinkerSetKind(rawValue: LifecycleKind.windowsSessionDelegate)).values", "LinkerSet<any DistributedWindowsSessionDelegate.Type>(kind: LinkerSetKind(rawValue: LifecycleKind.androidApplicationDelegate)).values"),
-    # Listeners created again on every message, or never.
-    Mutant("createsagain", S, "if case .created = state { return self }", "_ = state", mode="stmt"),
-    Mutant("createsnone", S, "made.state = .created(LinkerSet<any DistributedWindowsSessionDelegate.Type>(kind: kind).values.map { $0.init() })", "_ = kind", mode="stmt"),
-    # Listeners being created still reported uncreated (so a message pumped during an init() would
-    # make a second set), or uncreated ones never reported so.
-    Mutant("creatingnotmarked", S, "marked.state = .creating", "_ = marked", mode="stmt"),
-    Mutant("uncreatedneverreported", S, "guard case .uncreated = state else { return false }", "guard case .creating = state else { return false }", mode="stmt"),
+    # Listeners created again on every message, or never, or following loads reads every record
+    # again, as new to a snapshot of another kind.
+    Mutant("createsagain", S, "createdListeners.map { created in created.followingLoads(of: set) { $0.init() } ?? created }", "Optional<CreatedListeners<any DistributedWindowsSessionDelegate.Type, any DistributedWindowsSessionDelegate>>.none"),
+    Mutant("createsnone", S, "made.state = .created(listeners)", "_ = listeners", mode="stmt"),
+    Mutant("followrereads", CL, "set.changes(since: snapshot)", "set.changes(since: LinkerSet<Metatype>(kind: LinkerSetKind(rawValue: 0x7A7A_7A7A)).snapshot)"),
+    # Listeners being created not marked so (so a message pumped during an init() would make a
+    # second set), created ones reported as being created, or marking them drops those created.
+    Mutant("creatingnotmarked", S, "marked.state = .creating(createdListeners)", "_ = marked", mode="stmt"),
+    Mutant("creatingneverreported", S, "guard case .creating = state else { return false }", "guard case .created = state else { return false }", mode="stmt"),
+    Mutant("creatingdropslisteners", S, ".creating(createdListeners)", ".creating(nil)"),
     # The should-continue rule: any listener's allowing is enough, the last answer wins, a refusal
     # skips the listeners after it, or the answer is always yes or always no.
     Mutant("anyallows", S, "listener.onQueryEndSession(reasons) && allowed", "listener.onQueryEndSession(reasons) || allowed"),
     Mutant("lastanswerwins", S, "listener.onQueryEndSession(reasons) && allowed", "listener.onQueryEndSession(reasons)"),
     Mutant("refusalskipsrest", S, "listener.onQueryEndSession(reasons) && allowed", "allowed && listener.onQueryEndSession(reasons)"),
     Mutant("alwaysallows", S, "return allowed", "return true", mode="stmt"),
-    Mutant("startsrefused", S, "true", "false", nth=2),  # the initial answer; before it, isUncreated's and the doc comment's
+    Mutant("startsrefused", S, "true", "false", nth=2),  # the initial answer; before it, isCreating's and the doc comment's
     # The query or the end reaches no listener, or with the wrong values.
     Mutant("queryreasonsdropped", S, "listener.onQueryEndSession(reasons)", "listener.onQueryEndSession([])", nth=3),  # the original; the three before are the rule's mutants
     Mutant("endsnone", S, "for listener in listeners { listener.onEndSession(ending, reasons: reasons) }", "_ = ending", mode="stmt"),

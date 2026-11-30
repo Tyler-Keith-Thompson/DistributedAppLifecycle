@@ -1,5 +1,6 @@
 import LifecycleKinds
 import LinkerSetsRuntime
+import Synchronization
 import Testing
 import WindowsListeners
 
@@ -117,17 +118,45 @@ struct SessionListenersTests {
         #expect(FirstSessionListener.ends.count - before == expectedEnds)
     }
 
-    @Test("Listeners not yet created are uncreated; once marked as being created, or created, they aren't")
-    func uncreatedOnlyBeforeCreation() {
+    @Test("Creating again goes back to no record already read and creates no listener")
+    func creatingAgainReadsNoRecordAgain() {
+        let before = CountedSessionListener.initializations
+        let expectedInitializations = 1
+        let sut = SessionListeners(kind: LinkerSetKind(rawValue: 0x6474_7772)).created()  // "dtwr"
+        let expectedReads = countedSessionRecordReads.load(ordering: .relaxed)
+
+        _ = sut.created().creating.created()
+
+        #expect(countedSessionRecordReads.load(ordering: .relaxed) == expectedReads)
+        #expect(CountedSessionListener.initializations - before == expectedInitializations)
+    }
+
+    @Test("Listeners marked as being created after they were created keep hearing the messages")
+    func creatingKeepsTheCreatedListeners() {
+        let sut = SessionListeners(kind: LinkerSetKind(rawValue: 0x6474_7732)).created().creating  // "dtw2"
+        FirstSessionListener.answer = false
+        let queriesBefore = FirstSessionListener.queries.count
+        let expectedQueries = 1
+
+        let actual = sut.onQueryEndSession(.logoff)
+
+        #expect(!actual)
+        #expect(FirstSessionListener.queries.count - queriesBefore == expectedQueries)
+    }
+
+    @Test("Listeners are being created only once marked so, until the created value replaces them")
+    func creatingOnlyWhileMarked() {
         let sut = SessionListeners(kind: LinkerSetKind(rawValue: 0x6474_7732))  // "dtw2"
 
-        let actualBefore = sut.isUncreated
-        let actualCreating = sut.creating.isUncreated
-        let actualCreated = sut.created().isUncreated
+        let actualBefore = sut.isCreating
+        let actualCreating = sut.creating.isCreating
+        let actualCreated = sut.creating.created().isCreating
+        let actualMarkedAgain = sut.created().creating.isCreating
 
-        #expect(actualBefore)
-        #expect(!actualCreating)
+        #expect(!actualBefore)
+        #expect(actualCreating)
         #expect(!actualCreated)
+        #expect(actualMarkedAgain)
     }
 
     @Test("Listeners being created have none yet: a query allows the session to end and asks no one, and an end reaches none")

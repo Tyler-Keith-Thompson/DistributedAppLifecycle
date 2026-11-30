@@ -7,6 +7,8 @@ library by path (`..`), so the published package never depends on what the examp
 |---|---|
 | `Sources/LifecycleLogFeature` | A feature module: lifecycle listeners that record the events they receive, and the screen that lists them |
 | `Tests/LifecycleLogFeatureTests` | Its tests (`just examples-test`) |
+| `Sources/LateListeners` | A test fixture, not an example: listener records in a shared library (a dynamic product) that no program links |
+| `Tests/LifecycleListenersDynamicTests` | The library's test that opens `LateListeners` with `dlopen` after launch, and checks it hears only the later events; `just test` runs it through Bazel too |
 | `Apps/ExampleApp` | The app: its forwarding delegates; Bazel applications for iPhone and iPad, Mac, visionOS and watchOS |
 | `../Android` | The Android app, a Gradle project at the repository's root where the project template puts it (see below) |
 
@@ -41,7 +43,8 @@ program's application delegates, which nothing registers by hand.
 SwiftPM builds and tests the package (`just examples-test`). The apps need application bundles,
 which SwiftPM doesn't make, so Bazel builds them from the hand-written `BUILD.bazel` files here.
 Every one of those targets is `manual`, so the library's `bazel test //...` leaves them out; the
-recipes name them:
+recipes name them. The `dlopen` test and its fixture are the exception: they aren't `manual`, so
+`bazel test //...` runs that test.
 
 | Recipe | Builds |
 |---|---|

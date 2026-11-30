@@ -1,5 +1,6 @@
 import LifecycleListeners
 import LinkerSetsRuntime
+import Synchronization
 import Testing
 
 @Suite("ListenerFamily")
@@ -31,6 +32,59 @@ struct ListenerFamilyTests {
         #expect(second.count == first.count)
         #expect(FirstFixtureListener.initializations == expectedInitializations)
         #expect(SecondFixtureListener.initializations == expectedInitializations)
+    }
+
+    @Test("A read after the first goes back to no record already read and creates no listener")
+    func laterReadsReadNoRecordAgain() {
+        let kind = LinkerSetKind(rawValue: 0x6474_6C72)  // "dtlr"
+        @MainActor final class Creations {
+            var count = 0
+        }
+        let creations = Creations()
+        let sut = ListenerFamily<String>(kind: kind, reading: String.self) { name in
+            creations.count += 1
+            return name
+        }
+        let expected = ["counted"]
+        let expectedCreations = 1
+        let first = sut.listeners
+        let expectedReads = countedRecordReads.load(ordering: .relaxed)
+
+        let actual = sut.listeners
+
+        #expect(first == expected)
+        #expect(actual == expected)
+        #expect(countedRecordReads.load(ordering: .relaxed) == expectedReads)
+        #expect(creations.count == expectedCreations)
+    }
+
+    @Test("A listener's init that reads its own family gets the listeners before it, and no listener is created twice")
+    func readInsideAnInitCreatesNoneAgain() {
+        let kind = LinkerSetKind(rawValue: 0x6474_6C32)  // "dtl2"
+        @MainActor final class NestedRead {
+            var family: ListenerFamily<NestedRead>?
+            var creations = 0
+            var nested: [Int] = []
+        }
+        let state = NestedRead()
+        let sut = ListenerFamily<NestedRead>(kind: kind, reading: (any FixtureListener.Type).self) { _ in
+            state.creations += 1
+            // Once, so a family that created the listeners again would not recurse for ever.
+            if state.creations == 1, let family = state.family {
+                state.nested.append(family.listeners.count)
+            }
+            return state
+        }
+        state.family = sut
+        let expectedNested = [0]
+        let expectedCreations = 1
+        let expectedCount = 1
+
+        let actual = sut.listeners
+
+        #expect(state.nested == expectedNested)
+        #expect(state.creations == expectedCreations)
+        #expect(actual.count == expectedCount)
     }
 
     @Test("Two families of the same kind and types share their listeners")

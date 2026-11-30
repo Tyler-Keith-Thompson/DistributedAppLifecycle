@@ -7,7 +7,14 @@ import LinkerSetsRuntime
 /// Android has one set of `ActivityLifecycleCallbacks` for all of an application's activities, so
 /// this keeps each activity's listeners by its ``Activity/id``, the way each UIKit scene delegate
 /// keeps its own. Before an activity is created, and once it has been destroyed, it has no
-/// listeners and its events reach none.
+/// listeners and its events reach none. A listener module loaded with `dlopen` joins as the next
+/// activity is created: that activity and the ones after get its listeners, which hear their
+/// activity's events from its creation on; activities created before it keep the listeners they
+/// have. Such a module must link the module declaring ``DistributedActivityDelegate`` dynamically,
+/// sharing the program's copy: a module that links a copy of its own records that copy's
+/// protocol's metatypes, which are never matched, so its listeners are never created. Before each
+/// event, the bridge leaves out the listeners of a module unloaded since (``followLoads()``), so
+/// none of them hears another event.
 ///
 /// The order the listeners are called in is the linker's, which nobody chooses: don't rely on it.
 public struct ActivityListeners {
@@ -16,8 +23,14 @@ public struct ActivityListeners {
     package static let bundleKeyPrefix = "DistributedAppLifecycle/"
 
     private let kind: LinkerSetKind
-    private var types: [any DistributedActivityDelegate.Type]?
-    private var activities: [Activity.ID: [any DistributedActivityDelegate]] = [:]
+    private var types: ListenerTypes?
+    private var activities: [Activity.ID: Created] = [:]
+    /// Every activity's array of listeners that held one of an image the loader has unmapped
+    /// since, whole.
+    // Kept whole rather than released or filtered: copying or destroying a listener of an unmapped
+    // image runs its type's value witnesses (a struct's copy as much as a class's deinit), whose
+    // code went with the image. The activity's new array copies only the listeners still mapped.
+    private var retired: [[any DistributedActivityDelegate]] = []
 
     /// The types of every activity listener in the program: those whose records carry
     /// `LifecycleKind.activityDelegate`, one of each of which every activity gets as it is created.
@@ -49,27 +62,54 @@ public struct ActivityListeners {
     ///
     /// The bridge calls this as the activity is created, before ``onActivityCreated(_:savedInstanceState:)``.
     ///
+    /// The types are read in full as the first activity is created. Each activity after it reads
+    /// only the images loaded since the one before, and none when nothing was loaded, and gets a
+    /// listener of each type they record too. A type whose image was unloaded since is left out,
+    /// and its listeners no longer hear their activity's events.
+    ///
     /// - Parameter activity: The activity being created.
-    /// - Complexity: O(*n*) in the records of every kind for the first activity, O(*k*) in the
-    ///   listener types after it.
+    /// - Complexity: O(*n*) in the records of every kind for the first activity. After it, O(*k*)
+    ///   in the listener types when nothing was loaded or unloaded, on Android 11 and later;
+    ///   otherwise O(*m* + *n* + *k* + *l*) for *m* loaded images, *n* records of every kind in the
+    ///   newly loaded ones and *l* listeners of every activity.
     @MainActor
     package mutating func create(for activity: Activity) {
-        // Read at the first activity's creation and kept: every rotation and configuration change
-        // creates the activity again, and on Android a read walks every loaded image on the main
-        // thread. So a listener library loaded with dlopen after the first activity was created is
-        // never seen, though D7 in .kanban/triage.md says it should hear the events after it
-        // loads (DAL-36).
-        let types = types ?? LinkerSet<any DistributedActivityDelegate.Type>(kind: kind).values
-        self.types = types
-        activities[activity.id] = types.map { $0.init() }
+        // Kept between activities, rather than read in full for each: every rotation and
+        // configuration change creates the activity again, and on Android a full read walks every
+        // loaded image on the main thread.
+        if types == nil {
+            types = ListenerTypes(set.snapshot)
+        } else {
+            followLoads()
+        }
+        activities[activity.id] = Created(types?.recorded ?? [])
+    }
+
+    /// Takes in the listener types of the modules loaded since the last read, which the activities
+    /// created after get, and leaves out every activity's listeners of the modules unloaded since.
+    /// Before the first activity is created, it does nothing.
+    ///
+    /// The bridge calls this before each activity event but ``onActivityCreated(_:savedInstanceState:)``,
+    /// whose ``create(for:)`` follows the loads itself, as ``release(for:)`` does. A module loaded
+    /// since gives no listener to an activity created before it.
+    ///
+    /// - Complexity: O(1) when nothing was loaded or unloaded, on Android 11 and later; otherwise
+    ///   O(*m* + *n* + *k* + *l*) for *m* loaded images, *n* records of every kind in the newly
+    ///   loaded ones, *k* listener types and *l* listeners of every activity.
+    package mutating func followLoads() {
+        guard let snapshot = types?.snapshot, let changes = set.changes(since: snapshot) else { return }
+        follow(changes)
     }
 
     /// Releases `activity`'s listeners, so its later events reach none.
     ///
-    /// The bridge calls this once ``onActivityDestroyed(_:)`` has reached every listener.
+    /// It follows the loads first (``followLoads()``), so a listener whose module was unloaded is
+    /// kept rather than destroyed. The bridge calls this once ``onActivityDestroyed(_:)`` has
+    /// reached every listener.
     ///
     /// - Parameter activity: The destroyed activity.
     package mutating func release(for activity: Activity) {
+        followLoads()
         activities[activity.id] = nil
     }
 
@@ -163,9 +203,63 @@ public struct ActivityListeners {
 }
 
 extension ActivityListeners {
+    /// The listener types read so far, and the snapshot of their records.
+    fileprivate struct ListenerTypes {
+        let snapshot: LinkerSetSnapshot<any DistributedActivityDelegate.Type>
+        /// Every type read, each with its record, in the order read.
+        let recorded: [RecordedValue<any DistributedActivityDelegate.Type>]
+    }
+
+    /// One activity's listeners, each beside the record it was created from.
+    fileprivate struct Created {
+        let listeners: [any DistributedActivityDelegate]
+        /// The record each listener was created from, at the listener's index.
+        // Beside the listeners rather than paired with each one, so finding an unmapped image's
+        // listeners reads records alone and never copies a listener.
+        let records: [RecordIdentity]
+    }
+
+    /// The records the listener types are read from.
+    private var set: LinkerSet<any DistributedActivityDelegate.Type> {
+        LinkerSet(kind: kind)
+    }
+
     /// The activity's listeners while it is alive, none otherwise.
     private func listeners(of activity: Activity) -> [any DistributedActivityDelegate] {
-        activities[activity.id] ?? []
+        activities[activity.id]?.listeners ?? []
+    }
+
+    /// Takes in the types of the images loaded since, and leaves out the types, and every
+    /// activity's listeners, of the images unloaded since.
+    private mutating func follow(_ changes: LinkerSetChanges<any DistributedActivityDelegate.Type>) {
+        let removed = changes.removedRecords
+        // Types rather than listeners, which a metatype's copy never runs an image's code for.
+        let kept = (types?.recorded ?? []).filter { !removed.contains($0.record) }
+        types = ListenerTypes(snapshot: changes.snapshot, recorded: kept + changes.addedRecordedValues)
+        for (id, created) in activities where created.records.contains(where: removed.contains) {
+            retired.append(created.listeners)
+            activities[id] = created.removing(removed)
+        }
+    }
+}
+
+extension ActivityListeners.ListenerTypes {
+    /// Every type `snapshot` records, each with its record.
+    fileprivate init(_ snapshot: LinkerSetSnapshot<any DistributedActivityDelegate.Type>) {
+        self.init(snapshot: snapshot, recorded: snapshot.recordedValues)
+    }
+}
+
+extension ActivityListeners.Created {
+    /// A new listener of each of `types`, beside its record.
+    @MainActor
+    fileprivate init(_ types: [RecordedValue<any DistributedActivityDelegate.Type>]) {
+        self.init(listeners: types.map { $0.value.init() }, records: types.map(\.record))
+    }
+
+    /// These listeners but those of the images unmapped since, copying only the ones kept.
+    fileprivate func removing(_ removed: Set<RecordIdentity>) -> Self {
+        Self(listeners: listeners.keeping(recordedBy: records, without: removed), records: records.filter { !removed.contains($0) })
     }
 }
 

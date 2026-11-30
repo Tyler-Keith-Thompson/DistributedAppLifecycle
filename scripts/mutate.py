@@ -43,6 +43,11 @@ there, one at a time, as the simulator tests do in `just test`; the Mac half of 
 those tables runs through SwiftPM with the rest. The copy keeps an output base of its own between runs,
 and its Bazel server is shut down when the run ends.
 
+Bazel labels. A spec's TESTS may name a Bazel test by label (`//Examples/Tests/X`): a test outside
+the module graph, such as one in Examples/ that opens a shared library with dlopen, which the root
+package's SwiftPM build doesn't have. It runs the same way as the simulator tests, after the
+SwiftPM bundles, and its results also hash every file under the label's top directory.
+
     just mutate Greetings                  # mutants whose inputs changed
     just mutate Greetings casualsalutation # the named ones (if their inputs changed)
     just mutate Greetings --all            # every mutant, ignoring stored results
@@ -198,6 +203,8 @@ def source_dirs(bundles):
     dirs, seen = [], set()
     pending = []
     for b in bundles:
+        if b.startswith("//"):  # a Bazel label: its files are in label_files
+            continue
         if b not in tests:
             sys.exit(f"{b} is not a test target in scripts/modules.py")
         if os.path.join("Tests", home[b]) not in dirs:
@@ -211,6 +218,20 @@ def source_dirs(bundles):
         dirs.append(os.path.join("Tests" if d == TEST_SUPPORT else "Sources", d))
         pending += deps[d]
     return sorted(dirs)
+
+
+def bazel_labels(bundle):
+    """The Bazel tests that run a spec's bundle: the bundle itself when it is a Bazel label (a test
+    outside the module graph, in Examples/, which only Bazel runs here), else its simulator tests."""
+    return [bundle] if bundle.startswith("//") else TABLE["simulator_labels"](bundle)
+
+
+def label_files(bundles):
+    """The files the Bazel-label bundles' results depend on besides the mutated module's: every file
+    of the checkout under each label's top directory (Examples/), which holds its sources and the
+    fixtures it builds."""
+    tops = {b.removeprefix("//").split("/")[0].split(":")[0] for b in bundles if b.startswith("//")}
+    return [f for f in workspace_files() if f.split("/")[0] in tops] if tops else []
 
 
 def pruned_manifest(bundles, modules=()):
@@ -238,6 +259,7 @@ def inputs_key(bundles, simulated=()):
     files = [PINS]
     for d in [d for d in BAZEL_INPUTS if simulated and os.path.isfile(os.path.join(ROOT, d))]:
         files.append(d)
+    files += label_files(bundles)
     for d in source_dirs(bundles) + [d for d in BAZEL_INPUTS if simulated and os.path.isdir(os.path.join(ROOT, d))]:
         for parent, subdirs, names in os.walk(os.path.join(ROOT, d)):
             subdirs.sort()
@@ -697,7 +719,8 @@ def sync_bazel_workspace(modules, simulated):
     # env_inherit, so the copy's bundles list the mutant's too, beside any TEST_ENVIRONMENT gives them
     # (the generator writes that list on the line after the name); the checkout's BUILD files stay as
     # generated.
-    for label in [label for b in simulated for label in TABLE["simulator_labels"](b)]:
+    # A Bazel-label bundle is a swift_test, which takes the variable from --test_env alone.
+    for label in [label for b in simulated if not b.startswith("//") for label in TABLE["simulator_labels"](b)]:
         package, _, target = label.removeprefix("//").partition(":")
         path = os.path.join(BAZEL_WORK, package, "BUILD.bazel")
         with open(path) as f:
@@ -763,7 +786,7 @@ def run_simulated(simulated, module, mutants, through, record):
     VISIONOS_SIMULATOR_TESTS, and targets that run in the simulator alone) for the mutants every Mac bundle let through, one mutant at a time, through
     Bazel in BAZEL_WORK: one build of the schemata, then a `bazel test` per mutant with
     MUTANT_VARIABLE set. Returns the mutants they let through in turn."""
-    labels = [label for b in simulated for label in TABLE["simulator_labels"](b)]
+    labels = [label for b in simulated for label in bazel_labels(b)]
     sync_bazel_workspace(mutated_modules(module, mutants), simulated)
     apply_schemata(module, mutants, BAZEL_WORK)
     try:
@@ -821,8 +844,8 @@ def main():
     mutants, tests, timed = load_spec(args.module)
     # The simulator bundles run through Bazel (run_simulated); every other bundle, and the Mac half
     # of one in SIMULATOR_TESTS or a watchOS, tvOS or visionOS table, through SwiftPM.
-    simulated = [b for b in tests if TABLE["simulator_labels"](b)]
-    bundles = [b for b in tests if not TABLE["simulator_only"](b)]
+    simulated = [b for b in tests if bazel_labels(b)]
+    bundles = [b for b in tests if not b.startswith("//") and not TABLE["simulator_only"](b)]
     names = {m.name for m in mutants}
     if len(names) != len(mutants):
         sys.exit("Mutant names must be unique")

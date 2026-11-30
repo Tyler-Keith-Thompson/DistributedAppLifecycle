@@ -17,6 +17,11 @@ import jni
 @MainActor private var activities = ActivityListeners()
 @MainActor private var applications = ApplicationListeners()
 
+// Before each application event, the bridge follows the loads since the last one, so a listener
+// module loaded with dlopen hears the events after it. Before each activity event it follows them
+// too, so a listener whose module was unloaded hears none; a module loaded since gives listeners
+// only to the activities created after it, as their creation follows the loads.
+//
 // Each forwarding call reads a copy of the global rather than calling through it: a listener whose
 // call led to another callback would otherwise overlap a mutation of the global with the read, and
 // trap.
@@ -42,6 +47,7 @@ public func _bridgeOnCreate(_ environment: UnsafeMutablePointer<JNIEnv?>, _: jcl
 @_cdecl("Java_io_github_tylerkeiththompson_distributedapplifecycle_DistributedAppLifecycle_onTrimMemory")
 public func _bridgeOnTrimMemory(_ environment: UnsafeMutablePointer<JNIEnv?>, _: jclass, _ level: jint) {
     MainActor.assumeIsolated {
+        applications.followLoads()
         let current = applications
         current.onTrimMemory(TrimMemoryLevel(rawValue: level))
     }
@@ -50,6 +56,7 @@ public func _bridgeOnTrimMemory(_ environment: UnsafeMutablePointer<JNIEnv?>, _:
 @_cdecl("Java_io_github_tylerkeiththompson_distributedapplifecycle_DistributedAppLifecycle_onLowMemory")
 public func _bridgeOnLowMemory(_ environment: UnsafeMutablePointer<JNIEnv?>, _: jclass) {
     MainActor.assumeIsolated {
+        applications.followLoads()
         let current = applications
         current.onLowMemory()
     }
@@ -78,6 +85,7 @@ public func _bridgeOnConfigurationChanged(
             locales: tags
         )
         MainActor.assumeIsolated {
+            applications.followLoads()
             let current = applications
             current.onConfigurationChanged(configuration)
         }
@@ -102,6 +110,7 @@ public func _bridgeOnActivityStarted(_ environment: UnsafeMutablePointer<JNIEnv?
     environment.stoppingAtJavaException { () throws(JavaException) in
         let activity = try environment.activity(id, className)
         MainActor.assumeIsolated {
+            activities.followLoads()
             let current = activities
             current.onActivityStarted(activity)
         }
@@ -113,6 +122,7 @@ public func _bridgeOnActivityResumed(_ environment: UnsafeMutablePointer<JNIEnv?
     environment.stoppingAtJavaException { () throws(JavaException) in
         let activity = try environment.activity(id, className)
         MainActor.assumeIsolated {
+            activities.followLoads()
             let current = activities
             current.onActivityResumed(activity)
         }
@@ -124,6 +134,7 @@ public func _bridgeOnActivityPaused(_ environment: UnsafeMutablePointer<JNIEnv?>
     environment.stoppingAtJavaException { () throws(JavaException) in
         let activity = try environment.activity(id, className)
         MainActor.assumeIsolated {
+            activities.followLoads()
             let current = activities
             current.onActivityPaused(activity)
         }
@@ -135,6 +146,7 @@ public func _bridgeOnActivityStopped(_ environment: UnsafeMutablePointer<JNIEnv?
     environment.stoppingAtJavaException { () throws(JavaException) in
         let activity = try environment.activity(id, className)
         MainActor.assumeIsolated {
+            activities.followLoads()
             let current = activities
             current.onActivityStopped(activity)
         }
@@ -146,6 +158,7 @@ public func _bridgeOnActivitySaveInstanceState(_ environment: UnsafeMutablePoint
     environment.stoppingAtJavaException { () throws(JavaException) in
         let activity = try environment.activity(id, className)
         let saved = MainActor.assumeIsolated {
+            activities.followLoads()
             let current = activities
             return current.onActivitySaveInstanceState(activity)
         }
@@ -158,6 +171,7 @@ public func _bridgeOnActivityDestroyed(_ environment: UnsafeMutablePointer<JNIEn
     environment.stoppingAtJavaException { () throws(JavaException) in
         let activity = try environment.activity(id, className)
         MainActor.assumeIsolated {
+            activities.followLoads()
             let current = activities
             current.onActivityDestroyed(activity)
             activities.release(for: activity)

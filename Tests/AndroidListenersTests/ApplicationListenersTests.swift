@@ -1,5 +1,6 @@
 import AndroidListeners
 import LinkerSetsRuntime
+import Synchronization
 import Testing
 
 // Other tests call the same fixtures, so each test counts the calls and listeners it makes rather
@@ -20,6 +21,36 @@ struct ApplicationListenersTests {
 
         #expect(FirstApplicationListener.initializations - firstBefore == expectedInitializations)
         #expect(SecondApplicationListener.initializations - secondBefore == expectedInitializations)
+    }
+
+    @Test("Following loads, or creating again, after the listeners are created goes back to no record already read and creates no listener")
+    func followingReadsNoRecordAgain() {
+        var sut = ApplicationListeners(kind: LinkerSetKind(rawValue: 0x6474_6172))  // "dtar"
+        let before = CountedApplicationListener.initializations
+        let expectedInitializations = 1
+        sut.create()
+        let expectedReads = countedApplicationRecordReads.load(ordering: .relaxed)
+
+        sut.followLoads()
+        sut.create()
+
+        #expect(countedApplicationRecordReads.load(ordering: .relaxed) == expectedReads)
+        #expect(CountedApplicationListener.initializations - before == expectedInitializations)
+    }
+
+    @Test("Following loads before the listeners are created creates none")
+    func followingBeforeCreateCreatesNone() {
+        var sut = ApplicationListeners(kind: LinkerSetKind(rawValue: 0x6474_6161))  // "dtaa"
+        let firstBefore = FirstApplicationListener.initializations
+        let callsBefore = FirstApplicationListener.calls[.lowMemory, default: 0]
+        let expectedInitializations = 0
+        let expectedCalls = 0
+
+        sut.followLoads()
+        sut.onLowMemory()
+
+        #expect(FirstApplicationListener.initializations - firstBefore == expectedInitializations)
+        #expect(FirstApplicationListener.calls[.lowMemory, default: 0] - callsBefore == expectedCalls)
     }
 
     @Test("Each application event reaches both listeners once, and no other event does", arguments: ApplicationEvent.allCases)

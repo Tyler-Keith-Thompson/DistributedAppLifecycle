@@ -619,7 +619,7 @@
           "REPO_MAPPING:rules_swift_package_manager+,bazel_skylib bazel_skylib+",
           "REPO_MAPPING:rules_swift_package_manager+,bazel_tools bazel_tools",
           "REPO_MAPPING:rules_swift_package_manager+,cgrindel_bazel_starlib cgrindel_bazel_starlib+",
-          "FILE:@@//swift/Package.resolved ada8d99f3f1369c3cb8aba4e9369cab7d4ebba0acdc1a388490b40bed19ad2bd"
+          "FILE:@@//swift/Package.resolved 4d8207841e0e4b641e8d3a9cb12a228698f90b63f3b562a7c26055d6c306dbdc"
         ],
         "generatedRepoSpecs": {
           "swift_deps_info": {
@@ -703,9 +703,9 @@
             "repoRuleId": "@@rules_swift_package_manager+//swiftpkg/internal:swift_package.bzl%swift_package",
             "attributes": {
               "bazel_package_name": "swiftpkg_linkersets",
-              "commit": "7f40d39cab89ae1b1f856c6eb03502a95e486dbf",
+              "commit": "9eb3a0dbf60384b4d26dc0cd76df7b890076bbbb",
               "remote": "https://github.com/Tyler-Keith-Thompson/LinkerSets",
-              "version": "0.0.36",
+              "version": "0.0.44",
               "env": {},
               "env_inherit": [],
               "cached_json_directory": "",

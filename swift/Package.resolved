@@ -1,13 +1,13 @@
 {
-  "originHash" : "153e2f7ab74566c947e5f498a55eda3668dfe08c8925ce9bac45d8d2ee2f47ed",
+  "originHash" : "8cde792ba942c405aa9f12a8c7e6f58c08f331f4718091eab902ce4faeb66077",
   "pins" : [
     {
       "identity" : "linkersets",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/Tyler-Keith-Thompson/LinkerSets",
       "state" : {
-        "revision" : "7f40d39cab89ae1b1f856c6eb03502a95e486dbf",
-        "version" : "0.0.36"
+        "revision" : "9eb3a0dbf60384b4d26dc0cd76df7b890076bbbb",
+        "version" : "0.0.44"
       }
     },
     {

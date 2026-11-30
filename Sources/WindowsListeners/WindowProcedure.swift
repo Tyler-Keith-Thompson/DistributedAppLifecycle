@@ -29,7 +29,8 @@ extension SessionListeners {
     /// }
     /// ```
     ///
-    /// The first session message creates the listeners. For `WM_QUERYENDSESSION` every listener is
+    /// The first session message creates the listeners, and each later one creates those of the
+    /// modules loaded with `dlopen` since (``SessionListeners/created()``). For `WM_QUERYENDSESSION` every listener is
     /// asked, and the result is `TRUE` only if every one allows the session to end. For
     /// `WM_ENDSESSION` every listener hears whether the session is ending, and the result is 0.
     ///
@@ -42,8 +43,9 @@ extension SessionListeners {
     ///   - lParam: Its `lParam`: for both messages, the `ENDSESSION_` flags.
     /// - Returns: What the window procedure returns for a session message, or `nil` for any other
     ///   message, which the window procedure handles itself.
-    /// - Complexity: O(*n*) in the listeners, and in the program's LinkerSets records the first
-    ///   time.
+    /// - Complexity: O(*n*) in the listeners, in the program's LinkerSets records the first time,
+    ///   in the loaded modules after it, and in the records of the modules loaded since the last
+    ///   message.
     @MainActor
     public static func windowProcedure(_ message: UINT, _ wParam: WPARAM, _ lParam: LPARAM) -> LRESULT? {
         switch message {
@@ -58,7 +60,8 @@ extension SessionListeners {
         }
     }
 
-    /// The listeners, created first if no message has created them yet.
+    /// The listeners, created first if no message has created them yet, with those of the modules
+    /// loaded since the last message.
     ///
     /// A listener's code (its init(), its answer) can pump messages, through a dialog say, and so
     /// call this procedure again before it returns. So the global is only ever read or assigned
@@ -67,13 +70,13 @@ extension SessionListeners {
     /// and each message is forwarded through a copy.
     ///
     /// A message pumped while the listeners are being created finds them marked so, and is
-    /// answered as with no listeners: the session may end, and no one hears the end. None of them
-    /// exists yet to refuse or to hear it, and creating a second set would give a type two
-    /// instances, where it has one for the process's life.
+    /// answered by the listeners created before, none the first time: with none, the session may
+    /// end, and no one hears the end. Creating a second set would give a type two instances, where
+    /// it has one for the process's life.
     @MainActor
     fileprivate static func createdSessions() -> SessionListeners {
         let current = sessions
-        guard current.isUncreated else { return current }
+        guard !current.isCreating else { return current }
         sessions = current.creating
         let created = current.created()
         sessions = created

@@ -2,6 +2,7 @@ import LifecycleKinds
 import LinkerSetsRuntime
 import ProcessListeners
 import ServiceLifecycleTestKit
+import Synchronization
 import Testing
 
 // Every lifecycle here traps no signals: a signal sent to the test runner would reach every test
@@ -97,6 +98,28 @@ struct DistributedProcessLifecycleTests {
         #expect(actual.filter { $0.hasSuffix(" stopped") } == expectedStopped)
         #expect(Set(actual.suffix(2)) == expectedExits)
         #expect(actual.count == expectedCount)
+    }
+
+    @Test("The events after the start go back to no record already read, and create no listener again")
+    func laterEventsReadNoRecordAgain() async {
+        let sut = DistributedProcessLifecycle(kind: LinkerSetKind(rawValue: 0x6474_7072), stopSignals: [])  // "dtpr"
+        let log = ProcessEventLog()
+        let expected = ["counted init", "counted start", "counted stop gracefulShutdown", "counted exit"]
+
+        let readsAtStart = await testGracefulShutdown { trigger in
+            await ProcessEventLog.$current.withValue(log) {
+                async let run: Void = sut.run()
+                await log.awaitEntry("counted start")
+                let reads = countedProcessRecordReads.load(ordering: .relaxed)
+                trigger.triggerGracefulShutdown()
+                await run
+                return reads
+            }
+        }
+
+        let actual = log.entries
+        #expect(actual == expected)
+        #expect(countedProcessRecordReads.load(ordering: .relaxed) == readsAtStart)
     }
 
     @Test("Every listener's init() runs before any listener hears the start, a main-actor or async one too")

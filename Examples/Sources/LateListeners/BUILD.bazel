@@ -1,0 +1,26 @@
+load("//tools:shared_library.bzl", "swift_shared_library")
+load("//tools:swift_rules.bzl", "swift_library")
+
+# Hand-written, not generated: the Examples/ package is SwiftPM's (Examples/Package.swift), which
+# gives this module a `.library(type: .dynamic)` product. A test fixture rather than an example:
+# records of a listener family in a shared library no program links, which
+# //Examples/Tests/LifecycleListenersDynamicTests opens with dlopen after the family's first event.
+# It lives here so the published package has no product or target for it. Not `manual`, unlike the
+# apps' targets: `just test` builds it for that test.
+swift_library(
+    name = "LateListeners",
+    srcs = glob(["**/*.swift"]),
+    module_name = "LateListeners",
+    tags = ["debug-only"],
+    deps = [
+        "@swiftpkg_linkersets//:LinkerSets",
+    ],
+)
+
+# `:SharedLibrary`, the file, lib<Module>.dylib or .so, for the test's `data`.
+swift_shared_library(
+    module_name = "LateListeners",
+    library = ":LateListeners",
+    tags = ["debug-only"],
+    visibility = ["//Examples/Tests:__subpackages__"],
+)

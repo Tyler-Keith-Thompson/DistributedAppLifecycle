@@ -15,11 +15,29 @@
 # DistributedApplicationDelegate.swift sit under `#if os(watchOS)`, so only the watchOS simulator
 # half (LifecycleListenersTestsWatchSimulator, WATCH_SIMULATOR_TESTS) can catch them.
 #
+# The listeners of an image the loader unmapped are dropped (CreatedListeners.swift's removal branch,
+# with the records it keeps beside the listeners, and RecordedValue.swift's `keeping`), but no test
+# can unmap an image holding Swift records: dyld keeps such an image mapped, and on Linux the Swift
+# runtime crashes once one is unmapped. So those lines have no mutants; they would survive every
+# test.
+#
+# ListenerFamily reads its entry again before adding the listeners it created, so those join after
+# any a read inside an init took in from an image loaded meanwhile. Only a library opened with
+# dlopen inside a listener's init would tell the difference, and the dlopen test's one library can
+# be opened for the first time only once per process, for its own scenario, so that line has no
+# mutant either.
+#
+# The dlopen test is a Bazel label (//Examples/Tests/LifecycleListenersDynamicTests): it lives in
+# the Examples/ package, which SwiftPM's root manifest doesn't have, and runs through Bazel after the
+# SwiftPM bundles (scripts/mutate.py, Bazel labels).
+#
 # Known equivalent mutants (they survive by design): none.
 
-TESTS = ["LifecycleListenersTests"]
+TESTS = ["LifecycleListenersTests", "//Examples/Tests/LifecycleListenersDynamicTests"]
 
 F = "ListenerFamily.swift"
+CL = "CreatedListeners.swift"
+RV = "RecordedValue.swift"
 D = "DistributedApplicationDelegate.swift"
 L = "ApplicationLaunchForwarding.swift"
 N = "ApplicationStateForwarding.swift"
@@ -60,9 +78,27 @@ MUTANTS = [
     Mutant("termfalsewaits", T, "shouldTerminate", "true", nth=2),
     Mutant("termrepliesbeforeall", T, "remaining.isEmpty", "true", nth=1),
     Mutant("termalwaysrepliestrue", T, "terminationReplier().reply(toApplicationShouldTerminate: shouldTerminate)", "terminationReplier().reply(toApplicationShouldTerminate: true)"),
-    # Every read creates the listeners again.
-    Mutant("nocachelookup", F, "if let created = createdListeners[key] as? [Listener] { return created }", "_ = key", mode="stmt"),
-    Mutant("nocachestore", F, "createdListeners[key] = created", "_ = created", mode="stmt"),
+    # Every read creates the listeners again, or keeps only those before the first read's.
+    Mutant("nocachelookup", F, "createdListeners[key] as? CreatedListeners<Metatype, Listener>", "nil as CreatedListeners<Metatype, Listener>?", nth=0),
+    Mutant("nocachestore", F, "createdListeners[key] = joined", "_ = joined", mode="stmt"),
+    # The listeners kept aren't stored before the new ones are created, so a read inside an init
+    # creates them all a second time.
+    Mutant("keptstoredlate", F, "createdListeners[key] = pending.kept", "_ = pending", mode="stmt"),
+    # A read after a load never takes in the new image.
+    Mutant("followignored", F, "stored.following(set)", "nil as PendingListeners<Metatype, Listener>?"),
+    # Following a load creates every listener again, adds no listener, keeps the old snapshot (so
+    # every later read adds the new image's listeners again), or adds no listener to those returned.
+    # followrecreatesall comes first: followaddsnone rewrites part of its text.
+    Mutant(
+        "followrecreatesall", CL,
+        "PendingListeners(kept: kept, types: changes.addedRecordedValues)",
+        "PendingListeners(kept: kept, types: changes.snapshot.recordedValues)",
+    ),
+    Mutant("followaddsnone", CL, "changes.addedRecordedValues", "[RecordedValue<Metatype>]()"),
+    Mutant("followkeepssnapshot", CL, "kept.snapshot = changes.snapshot", "_ = changes", mode="stmt"),
+    Mutant("appendsnone", CL, "appended.listeners += created.map(\\.value)", "_ = created", mode="stmt"),
+    # The added records lose one value.
+    Mutant("addeddropsone", RV, "added.compactMap(RecordedValue.init)", "Array(added.compactMap(RecordedValue.init).dropFirst())"),
     # Families of different kinds share one entry.
     Mutant("keyignoreskind", F, "kind.rawValue", "0"),
     # A kind's records read as another type share the entry of those read as they are.
@@ -70,11 +106,7 @@ MUTANTS = [
     # Families of one kind and record type but different listener types share one entry.
     Mutant("keyignoreslistener", F, "ObjectIdentifier(Listener.self)", "ObjectIdentifier(Never.self)"),
     # One recorded type gets no listener.
-    Mutant(
-        "dropsalistener", F,
-        "LinkerSet<Metatype>(kind: kind).values.map(create)",
-        "Array(LinkerSet<Metatype>(kind: kind).values.dropFirst().map(create))",
-    ),
+    Mutant("dropsalistener", RV, "records.compactMap(RecordedValue.init)", "Array(records.compactMap(RecordedValue.init).dropFirst())"),
     Mutant("storesanotherkind", F, "self.kind = kind", "self.kind = LinkerSetKind(rawValue: kind.rawValue ^ 1)", mode="stmt"),
     # The program's application delegates read from another family's kind.
     Mutant("applicationdelegateskind", D, "LinkerSetKind(rawValue: LifecycleKind.appDelegate)", "LinkerSetKind(rawValue: LifecycleKind.sceneDelegate)"),
@@ -209,7 +241,7 @@ MUTANTS = [
     Mutant("asyncshortcutignoresapp", C, "appHandler(appPerformed)", "appHandler(false)"),
     Mutant("asyncshortcutignoreslisteners", C, "{ continuation.resume(returning: $0) }", "{ _ in continuation.resume(returning: appPerformed) }", nth=1),
     # Scenes: every scene shares the cached listeners, which disconnect never releases.
-    Mutant("scenesharescached", F, "createAll()", "listeners", nth=1),
+    Mutant("scenesharescached", F, "createAll()", "listeners"),
     # Scenes: the production family reads another kind's records.
     Mutant("scenekind", SD, "LifecycleKind.sceneDelegate", "LifecycleKind.appDelegate", nth=1),
     # Scenes: connecting keeps no listeners, or tells none of them.

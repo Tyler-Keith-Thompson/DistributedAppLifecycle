@@ -1,0 +1,31 @@
+load("//tools:swift_rules.bzl", "swift_library", "swift_test")
+
+# Hand-written, not generated: the Examples/ package is SwiftPM's (Examples/Package.swift), where
+# this is a test target too (`just examples-test`). ListenerFamily's tests that open LateListeners
+# with dlopen, a target of their own, as LifecycleListenersTests also runs in the simulators, where
+# no shared library is built. Not `manual`, unlike the apps' targets, so `just test` runs it.
+# Tagged `debug-only`: nothing here relies on speed, so `--config=release` leaves it out
+# (.bazelrc).
+swift_library(
+    name = "LifecycleListenersDynamicTestsLibrary",
+    testonly = True,
+    # Tests are found through metadata the linker would otherwise drop, since nothing references
+    # them by name.
+    alwayslink = True,
+    srcs = glob(["**/*.swift"]),
+    module_name = "LifecycleListenersDynamicTests",
+    tags = ["debug-only"],
+    deps = [
+        "//Sources/LifecycleListeners",
+        "@swiftpkg_linkersets//:LinkerSets",
+    ],
+)
+
+swift_test(
+    name = "LifecycleListenersDynamicTests",
+    # Opened with dlopen, never linked: linking it would put its records in the test program.
+    data = ["//Examples/Sources/LateListeners:SharedLibrary"],
+    size = "small",
+    tags = ["debug-only"],
+    deps = [":LifecycleListenersDynamicTestsLibrary"],
+)

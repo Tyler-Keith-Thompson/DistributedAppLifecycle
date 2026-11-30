@@ -1,5 +1,6 @@
 import AndroidListeners
 import LinkerSetsRuntime
+import Synchronization
 import Testing
 
 // Other tests call the same fixtures, so each test counts the calls and listeners it makes rather
@@ -20,6 +21,51 @@ struct ActivityListenersTests {
 
         #expect(FirstActivityListener.created.count - firstBefore == expectedCreated)
         #expect(SecondActivityListener.created.count - secondBefore == expectedCreated)
+    }
+
+    @Test("An activity created after the first goes back to no record already read, and gets new listeners of the same types")
+    func laterActivityReadsNoRecordAgain() {
+        var sut = ActivityListeners(kind: LinkerSetKind(rawValue: 0x6474_6176))  // "dtav"
+        let first = Activity(id: 1, className: "com.example.MainActivity")
+        let second = Activity(id: 2, className: "com.example.DetailActivity")
+        let before = CountedActivityListener.initializations
+        let expectedInitializations = 2
+        sut.create(for: first)
+        let expectedReads = countedActivityRecordReads.load(ordering: .relaxed)
+
+        sut.create(for: second)
+
+        #expect(countedActivityRecordReads.load(ordering: .relaxed) == expectedReads)
+        #expect(CountedActivityListener.initializations - before == expectedInitializations)
+    }
+
+    @Test("Following loads before any activity is created reads no record and creates no listener")
+    func followingBeforeAnyActivityReadsNothing() {
+        var sut = ActivityListeners(kind: LinkerSetKind(rawValue: 0x6474_6176))  // "dtav"
+        let before = CountedActivityListener.initializations
+        let expectedReads = countedActivityRecordReads.load(ordering: .relaxed)
+        let expectedInitializations = 0
+
+        sut.followLoads()
+
+        #expect(countedActivityRecordReads.load(ordering: .relaxed) == expectedReads)
+        #expect(CountedActivityListener.initializations - before == expectedInitializations)
+    }
+
+    @Test("Following loads after an activity is created, and releasing it, go back to no record already read and create no listener")
+    func followingAfterCreateReadsNoRecordAgain() {
+        var sut = ActivityListeners(kind: LinkerSetKind(rawValue: 0x6474_6176))  // "dtav"
+        let activity = Activity(id: 1, className: "com.example.MainActivity")
+        let before = CountedActivityListener.initializations
+        let expectedInitializations = 1
+        sut.create(for: activity)
+        let expectedReads = countedActivityRecordReads.load(ordering: .relaxed)
+
+        sut.followLoads()
+        sut.release(for: activity)
+
+        #expect(countedActivityRecordReads.load(ordering: .relaxed) == expectedReads)
+        #expect(CountedActivityListener.initializations - before == expectedInitializations)
     }
 
     @Test("Created reaches each of the activity's listeners once")

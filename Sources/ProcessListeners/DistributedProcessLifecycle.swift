@@ -30,6 +30,14 @@ import UnixSignals
 /// listener has finished handling it. The exit is the last event, heard every run, and always
 /// after the stop request.
 ///
+/// A listener module loaded with `dlopen` while the lifecycle runs joins at the next event: its
+/// listeners are created before that event and hear it and the ones after, never the ones before.
+/// Such a module must link the module declaring ``DistributedProcessDelegate`` dynamically, sharing
+/// the program's copy: a module that links a copy of its own records that copy's protocol's
+/// metatypes, which are never matched, so its listeners are never created. Before each event after
+/// the start, the lifecycle reads only the images loaded since the last one, and none when nothing
+/// was loaded.
+///
 /// Leave the three signals out of the group's `gracefulShutdownSignals`: the lifecycle traps them
 /// itself to tell listeners which one arrived, and a group that trapped them too would race it to
 /// the stop request, which could then read ``StopRequest/gracefulShutdown``. With
@@ -121,16 +129,22 @@ public struct DistributedProcessLifecycle: Service {
         #else
         let consoleRequests: AsyncStream<StopRequest>? = nil
         #endif
-        // Read once per run: the records are linked into the program and don't change, and a run
-        // is the process's whole life. Every listener is created before any hears an event.
-        var listeners: [any DistributedProcessDelegate] = []
-        for listenerType in LinkerSet<any DistributedProcessDelegate.Type>(kind: kind).values {
-            listeners.append(await listenerType.init())
-        }
-        await listeners.tellEach { await $0.processDidStart() }
+        // Read in full once per run, a run being the process's whole life, and followed before each
+        // later event, so a module loaded with dlopen since hears the events after it. Every
+        // listener of an event is created before any hears it.
+        let set = LinkerSet<any DistributedProcessDelegate.Type>(kind: kind)
+        let started = await CreatedListeners(set)
+        await started.listeners.tellEach { await $0.processDidStart() }
         let request = await Self.firstStopRequest(trapped: signals, consoleRequests: consoleRequests)
-        await listeners.tellEach { await $0.processDidReceiveStopRequest(request) }
-        await listeners.tellEach { await $0.processWillExit() }
+        // Awaited only when an image came or went: a suspension on every run lets other tasks run
+        // between the stop request and its listeners, which on WASI's one thread lets a time
+        // limit's timer cancel the run there.
+        var stopping = started
+        if let changes = stopping.changes(in: set) { stopping = await stopping.following(changes) }
+        await stopping.listeners.tellEach { await $0.processDidReceiveStopRequest(request) }
+        var exiting = stopping
+        if let changes = exiting.changes(in: set) { exiting = await exiting.following(changes) }
+        await exiting.listeners.tellEach { await $0.processWillExit() }
         #if os(Windows)
         // Only now: a handler call waiting for the exit lets Windows end the process once it returns.
         consoleControl?.finish()

@@ -97,6 +97,17 @@ How to add each kind of target or package to `scripts/modules.py`. After any cha
   name in `EXAMPLE_MODULES`, then `just modules`. It builds and tests like any module, but has no
   library product, umbrella import or DocC archive, so neither it nor its dependencies ship. Only
   executables, test targets and other example modules may depend on it (`check()` enforces it).
+- Open a module with `dlopen` from a test (a listener module loaded after launch): it stays out of
+  `scripts/modules.py`, since SwiftPM builds a shared library only as a `.library(type: .dynamic)`
+  product, which the root manifest would publish. Put the module and its test target in
+  `Examples/` instead, as `Examples/Sources/LateListeners` and
+  `Examples/Tests/LifecycleListenersDynamicTests` are: a dynamic product and a test target in
+  `Examples/Package.swift` (`just examples-test`), and hand-written BUILD files whose
+  `swift_shared_library` (`tools/shared_library.bzl`, macOS and Linux) goes in the test's `data`.
+  Neither is `manual`, so `just test` runs the test. The test never depends on the module, and
+  finds its file in either build. The library holds its own copy of everything it links, so its
+  records store a type both images share (the standard library's): a protocol's metatype from its
+  copy never matches the test program's.
 - Offer a module on its own but not through `import DistributedAppLifecycle` (a test-support back end, such as
   an in-memory store adopters use in their tests): its name in `NON_UMBRELLA_MODULES` too, then
   `just modules`. It keeps its library product and DocC archive; only the umbrella leaves it out.

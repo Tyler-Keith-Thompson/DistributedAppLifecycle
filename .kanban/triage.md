@@ -98,8 +98,12 @@ else has to register it.
     with listeners per Activity the way scene listeners are per scene. It waits on the template
     building and testing an Android app.
 - D7. A listener module loaded later with `dlopen` hears only the events sent after it loads,
-  never a replay of earlier ones such as launch (Q3, answered on DAL-33). Today the listeners are
-  read once (D1), so such a module hears nothing; reading it in for later events is DAL-36.
+  never a replay of earlier ones such as launch (Q3, answered on DAL-33). Each family reads its
+  records in full once (D1) and, before a later event, only the images loaded since (LinkerSets'
+  `changes(since:)`, DAL-36), and creates the new module's listeners then. A listener whose image
+  was unloaded hears nothing more. A module opened later must link the module declaring its
+  listener protocol dynamically, sharing the host's copy: one that links its own copy records
+  metatypes of that copy's protocol, which the host never matches, so it is never heard.
 - D8. App, scene, activity and session listeners are `@MainActor`, as the delegates they hear
   are, and an event the system delivers off the main thread (a background URL session's) reaches
   them on the main actor; there are no nonisolated listener variants (Q5, answered on DAL-35). The
