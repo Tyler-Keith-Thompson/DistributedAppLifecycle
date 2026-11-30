@@ -93,10 +93,11 @@ else has to register it.
   - Android: `Application.ActivityLifecycleCallbacks`, forwarded from a Kotlin shim through JNI,
     with listeners per Activity the way scene listeners are per scene. It waits on the template
     building and testing an Android app.
+- D7. A listener module loaded later with `dlopen` hears only the events sent after it loads,
+  never a replay of earlier ones such as launch (Q3, answered on DAL-33). Today the listeners are
+  read once (D1), so such a module hears nothing; reading it in for later events is DAL-36.
 
 ## Open questions
-- Q3. Modules loaded later with `dlopen`: should they get events already sent (launch), or only
-  events after they load?
 - Q4. Whether SwiftUI apps that have no delegate should get a delegate-free entry point (a scene
   modifier or `App` macro), or only the documented `@UIApplicationDelegateAdaptor` route.
 - Q5. Whether `@MainActor` isolation is required of listeners, or nonisolated listeners for

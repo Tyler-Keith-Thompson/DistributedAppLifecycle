@@ -57,7 +57,8 @@ public struct ActivityListeners {
         // Read at the first activity's creation and kept: every rotation and configuration change
         // creates the activity again, and on Android a read walks every loaded image on the main
         // thread. So a listener library loaded with dlopen after the first activity was created is
-        // never seen (whether to read again for one is open: Q3 in .kanban/triage.md).
+        // never seen, though D7 in .kanban/triage.md says it should hear the events after it
+        // loads (DAL-36).
         let types = types ?? LinkerSet<any DistributedActivityDelegate.Type>(kind: kind).values
         self.types = types
         activities[activity.id] = types.map { $0.init() }
