@@ -36,6 +36,10 @@ else has to register it.
   `UITableViewDelegate`, …) unless the system delivers them through the app or scene delegate.
 - N6. Backports below the template's minimums (macOS 15, iOS 18, tvOS 18, watchOS 11, visionOS 2)
   or Swift before 6.4.
+- N7. A delegate-free entry point for SwiftUI apps (a scene modifier or an `App` macro). A SwiftUI
+  app reaches its listeners through the documented `@UIApplicationDelegateAdaptor` (or
+  `@NSApplicationDelegateAdaptor`, `@WKApplicationDelegateAdaptor`) route alone (Q4, answered on
+  DAL-34).
 
 ## Rules a request must fit
 - A listener only listens: it cannot stop another listener or the app's own delegate from getting
@@ -98,7 +102,5 @@ else has to register it.
   read once (D1), so such a module hears nothing; reading it in for later events is DAL-36.
 
 ## Open questions
-- Q4. Whether SwiftUI apps that have no delegate should get a delegate-free entry point (a scene
-  modifier or `App` macro), or only the documented `@UIApplicationDelegateAdaptor` route.
 - Q5. Whether `@MainActor` isolation is required of listeners, or nonisolated listeners for
   background-delivered events (background URL sessions) are wanted.
