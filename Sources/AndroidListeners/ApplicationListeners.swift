@@ -43,12 +43,12 @@ public struct ApplicationListeners {
     }
 
     /// Creates one listener of each recorded type, unless they're created already, in which case
-    /// it keeps them and follows the loads since (``followLoads()``).
+    /// it keeps them and follows the loads since (`followLoads()`).
     ///
     /// The bridge calls this as the application is created, before ``onCreate()``.
     ///
     /// - Complexity: O(*n*) in the records of every kind the first time; after it, as
-    ///   ``followLoads()``.
+    ///   `followLoads()`.
     @MainActor
     package mutating func create() {
         guard created != nil else {

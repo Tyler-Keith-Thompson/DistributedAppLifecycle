@@ -13,7 +13,7 @@ import LinkerSetsRuntime
 /// have. Such a module must link the module declaring ``DistributedActivityDelegate`` dynamically,
 /// sharing the program's copy: a module that links a copy of its own records that copy's
 /// protocol's metatypes, which are never matched, so its listeners are never created. Before each
-/// event, the bridge leaves out the listeners of a module unloaded since (``followLoads()``), so
+/// event, the bridge leaves out the listeners of a module unloaded since (`followLoads()`), so
 /// none of them hears another event.
 ///
 /// The order the listeners are called in is the linker's, which nobody chooses: don't rely on it.
@@ -103,7 +103,7 @@ public struct ActivityListeners {
 
     /// Releases `activity`'s listeners, so its later events reach none.
     ///
-    /// It follows the loads first (``followLoads()``), so a listener whose module was unloaded is
+    /// It follows the loads first (`followLoads()`), so a listener whose module was unloaded is
     /// kept rather than destroyed. The bridge calls this once ``onActivityDestroyed(_:)`` has
     /// reached every listener.
     ///

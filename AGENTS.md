@@ -50,7 +50,7 @@ iPad, Mac, visionOS, watchOS), every target `manual`, so `just test` never build
 or on Linux. The exception is the `dlopen` test (`Examples/Tests/LifecycleListenersDynamicTests`
 and the `Examples/Sources/LateListeners` library it opens), which lives there so the published
 package has no fixture product; its targets aren't `manual`, so `just test` runs it on a Mac and
-on Linux. The root BUILD.bazel lists them in `APP_TARGETS`, so `just generate` gives each an
+on Linux. The root BUILD.bazel lists the apps in `APP_TARGETS`, so `just generate` gives each an
 Xcode scheme. rules_apple has no Mac Catalyst rule: the Mac app stands in for it, and a
 Catalyst build would have to come from SwiftPM (`--triple arm64-apple-ios18.0-macabi`) outside
 Bazel, as `just catalyst` builds the library. See `Examples/README.md`.
