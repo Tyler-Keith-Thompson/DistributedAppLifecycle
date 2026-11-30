@@ -74,8 +74,10 @@ else has to register it.
   answer is true; "should continue" `Bool`s (did/will finish launching) are true only if every
   answer is; completion handlers are called once, after every listener has called its own, with
   the strongest result (for background fetch: newData over failed over noData).
-- D4. Listener order is unspecified and not configurable; a request for priorities waits on Open
-  question Q2.
+- D4. Listener order is unspecified and not configurable, and listeners get no priorities (Q2,
+  answered on DAL-32). Ordering between modules is a DI framework's job (N3): a listener that must
+  come first, like a crash reporter, gets that from DependencyInjection or the app's own delegate
+  (D2). Requests for listener ordering are declined.
 - D5. Kinds are four ASCII letters per delegate family (`"dapd"` app delegate, `"dscn"` scene
   delegate, `"dwkd"` watch app delegate), written once in a dependency-free module the plugin and
   library both import.
@@ -93,7 +95,6 @@ else has to register it.
     building and testing an Android app.
 
 ## Open questions
-- Q2. Whether listeners need an order or priority (a crash reporter that must see launch first).
 - Q3. Modules loaded later with `dlopen`: should they get events already sent (launch), or only
   events after they load?
 - Q4. Whether SwiftUI apps that have no delegate should get a delegate-free entry point (a scene
