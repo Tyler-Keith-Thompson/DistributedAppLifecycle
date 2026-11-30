@@ -100,7 +100,11 @@ else has to register it.
 - D7. A listener module loaded later with `dlopen` hears only the events sent after it loads,
   never a replay of earlier ones such as launch (Q3, answered on DAL-33). Today the listeners are
   read once (D1), so such a module hears nothing; reading it in for later events is DAL-36.
+- D8. App, scene, activity and session listeners are `@MainActor`, as the delegates they hear
+  are, and an event the system delivers off the main thread (a background URL session's) reaches
+  them on the main actor; there are no nonisolated listener variants (Q5, answered on DAL-35). The
+  process family stays `Sendable` instead, since its events come from a swift-service-lifecycle
+  `Service` off the main actor.
 
 ## Open questions
-- Q5. Whether `@MainActor` isolation is required of listeners, or nonisolated listeners for
-  background-delivered events (background URL sessions) are wanted.
+None.

@@ -82,8 +82,8 @@ struct ListenerFamilyKey: Hashable, Sendable {
 
 // Isolated to the main actor rather than kept behind a Mutex: lifecycle listeners are main-actor
 // delegates that aren't Sendable, which a Mutex would have to hand out of its lock to any thread,
-// and every lifecycle event arrives on the main thread anyway. Switch to a Mutex over Sendable
-// listeners if listeners that run off the main actor are wanted (the charter's open question Q5).
+// and every lifecycle event arrives on the main thread anyway. The charter's D8 requires
+// main-actor listeners, so there is no off-main-actor listener a Mutex would serve.
 // The values are `[Listener]` for each key's own `Listener`; a dictionary of `Any` because a
 // generic type can't have a static stored property of its own.
 @MainActor private var createdListeners: [ListenerFamilyKey: Any] = [:]
