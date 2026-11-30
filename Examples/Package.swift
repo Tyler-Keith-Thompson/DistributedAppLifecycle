@@ -22,7 +22,7 @@ let package = Package(
         // Named, so the identity does not depend on the checkout directory's name.
         .package(name: "DistributedAppLifecycle", path: ".."),
         // The root manifest's requirement, for the fixture's and the dlopen test's records.
-        .package(url: "https://github.com/Tyler-Keith-Thompson/LinkerSets", from: "0.0.44"),
+        .package(url: "https://github.com/Tyler-Keith-Thompson/LinkerSets", .upToNextMinor(from: "0.0.44")),
     ],
     targets: [
         .target(

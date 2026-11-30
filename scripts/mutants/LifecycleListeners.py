@@ -28,8 +28,8 @@
 # mutant either.
 #
 # The dlopen test is a Bazel label (//Examples/Tests/LifecycleListenersDynamicTests): it lives in
-# the Examples/ package, which SwiftPM's root manifest doesn't have, and runs through Bazel after the
-# SwiftPM bundles (scripts/mutate.py, Bazel labels).
+# the Examples/ package, which isn't a test target in scripts/modules.py, and each mutant's target
+# runs it beside the other bundles (scripts/mutate.py, Bazel labels).
 #
 # Known equivalent mutants (they survive by design): none.
 

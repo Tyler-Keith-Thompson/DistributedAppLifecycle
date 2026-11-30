@@ -1,0 +1,432 @@
+{
+  "appkitdropswillfinishlaunching": {
+    "//Tests/LifecycleListenersTests:LifecycleListenersTests": [
+      "AppKitNoticeForwardingTests/eachNoticeReachesEveryListener(notice:)",
+      "ApplicationDelegateCreationOrderTests/everyListenerCreatedBeforeTheFirstEvent()",
+      "DistributeAppKitDelegatesNoticeTests/addedNotice(notice:)",
+      "DistributeAppKitDelegatesNoticeTests/declaredNotice(notice:)"
+    ]
+  },
+  "appkitdropsdidfinishlaunching": {
+    "//Tests/LifecycleListenersTests:LifecycleListenersTests": [
+      "AppKitNoticeForwardingTests/didFinishLaunchingReachesBothListeners()",
+      "AppKitNoticeForwardingTests/eachNoticeReachesEveryListener(notice:)",
+      "ApplicationDelegateCreationOrderTests/everyListenerCreatedBeforeTheFirstEvent()",
+      "DistributeAppKitDelegatesNoticeTests/addedNotice(notice:)",
+      "DistributeAppKitDelegatesNoticeTests/declaredNotice(notice:)",
+      "DistributeAppKitDelegatesNoticeTests/didFinishLaunchingReachesBothMarkedListeners()"
+    ]
+  },
+  "appkitdropswillbecomeactive": {
+    "//Tests/LifecycleListenersTests:LifecycleListenersTests": [
+      "AppKitNoticeForwardingTests/eachNoticeReachesEveryListener(notice:)",
+      "DistributeAppKitDelegatesNoticeTests/addedNotice(notice:)",
+      "DistributeAppKitDelegatesNoticeTests/declaredNotice(notice:)"
+    ]
+  },
+  "appkitdropsdidbecomeactive": {
+    "//Tests/LifecycleListenersTests:LifecycleListenersTests": [
+      "AppKitNoticeForwardingTests/eachNoticeReachesEveryListener(notice:)",
+      "DistributeAppKitDelegatesNoticeTests/addedNotice(notice:)",
+      "DistributeAppKitDelegatesNoticeTests/declaredNotice(notice:)"
+    ]
+  },
+  "appkitdropswillresignactive": {
+    "//Tests/LifecycleListenersTests:LifecycleListenersTests": [
+      "AppKitNoticeForwardingTests/eachNoticeReachesEveryListener(notice:)",
+      "DistributeAppKitDelegatesNoticeTests/addedNotice(notice:)",
+      "DistributeAppKitDelegatesNoticeTests/declaredNotice(notice:)"
+    ]
+  },
+  "appkitdropsdidresignactive": {
+    "//Tests/LifecycleListenersTests:LifecycleListenersTests": [
+      "AppKitNoticeForwardingTests/eachNoticeReachesEveryListener(notice:)",
+      "DistributeAppKitDelegatesNoticeTests/addedNotice(notice:)",
+      "DistributeAppKitDelegatesNoticeTests/declaredNotice(notice:)"
+    ]
+  },
+  "appkitdropswillhide": {
+    "//Tests/LifecycleListenersTests:LifecycleListenersTests": [
+      "AppKitNoticeForwardingTests/eachNoticeReachesEveryListener(notice:)",
+      "DistributeAppKitDelegatesNoticeTests/addedNotice(notice:)",
+      "DistributeAppKitDelegatesNoticeTests/declaredNotice(notice:)"
+    ]
+  },
+  "appkitdropsdidhide": {
+    "//Tests/LifecycleListenersTests:LifecycleListenersTests": [
+      "AppKitNoticeForwardingTests/eachNoticeReachesEveryListener(notice:)",
+      "DistributeAppKitDelegatesNoticeTests/addedNotice(notice:)",
+      "DistributeAppKitDelegatesNoticeTests/declaredNotice(notice:)"
+    ]
+  },
+  "appkitdropswillunhide": {
+    "//Tests/LifecycleListenersTests:LifecycleListenersTests": [
+      "AppKitNoticeForwardingTests/eachNoticeReachesEveryListener(notice:)",
+      "DistributeAppKitDelegatesNoticeTests/addedNotice(notice:)",
+      "DistributeAppKitDelegatesNoticeTests/declaredNotice(notice:)"
+    ]
+  },
+  "appkitdropsdidunhide": {
+    "//Tests/LifecycleListenersTests:LifecycleListenersTests": [
+      "AppKitNoticeForwardingTests/eachNoticeReachesEveryListener(notice:)",
+      "DistributeAppKitDelegatesNoticeTests/addedNotice(notice:)",
+      "DistributeAppKitDelegatesNoticeTests/declaredNotice(notice:)"
+    ]
+  },
+  "appkitdropswillterminate": {
+    "//Tests/LifecycleListenersTests:LifecycleListenersTests": [
+      "AppKitNoticeForwardingTests/eachNoticeReachesEveryListener(notice:)",
+      "DistributeAppKitDelegatesNoticeTests/addedNotice(notice:)",
+      "DistributeAppKitDelegatesNoticeTests/declaredNotice(notice:)"
+    ]
+  },
+  "appkitdropsopen": {
+    "//Tests/LifecycleListenersTests:LifecycleListenersTests": [
+      "AppKitNoticeForwardingTests/openURLsReachesEveryListener()",
+      "DistributeAppKitDelegatesNoticeTests/declaredOpenURLs()"
+    ]
+  },
+  "appkitignoresappanswer": {
+    "//Tests/LifecycleListenersTests:LifecycleListenersTests": [
+      "AppKitTerminationForwardingTests/appCancelStillAsksListeners()",
+      "AppKitTerminationForwardingTests/strongestReplyWins(replies:)",
+      "AppKitTerminationForwardingTests/unimplementedListenersCountAsNow(appAnswer:)",
+      "AppKitTerminationReplyTests/appLaterJoinsListenerLater(order:)",
+      "DistributeAppKitDelegatesTerminationTests/declaredAppCancels()"
+    ]
+  },
+  "appkitignoreslisteners": {
+    "//Tests/LifecycleListenersTests:LifecycleListenersTests": [
+      "AppKitTerminationForwardingTests/anyCancelCancels()",
+      "AppKitTerminationForwardingTests/appCancelStillAsksListeners()",
+      "AppKitTerminationForwardingTests/strongestReplyWins(replies:)",
+      "AppKitTerminationReplyTests/anyFalseRepliesFalseOnce(order:)",
+      "AppKitTerminationReplyTests/appLaterJoinsListenerLater(order:)",
+      "AppKitTerminationReplyTests/bothLaterBothTrue(order:)",
+      "AppKitTerminationReplyTests/cancelLeavesNothingWaiting(firstAnswersLater:)",
+      "AppKitTerminationReplyTests/replyFromPartyNotWaitedFor()",
+      "AppKitTerminationReplyTests/secondReplyFromOnePartyDoesNothing(order:)",
+      "DistributeAppKitDelegatesTerminationTests/addedListenerLater()",
+      "DistributeAppKitDelegatesTerminationTests/declaredAppCancels()"
+    ]
+  },
+  "appkitmissingcountsascancel": {
+    "//Tests/LifecycleListenersTests:LifecycleListenersTests": [
+      "AppKitTerminationForwardingTests/unimplementedListenersCountAsNow(appAnswer:)",
+      "DistributeAppKitDelegatesTerminationTests/addedAnswersNow()",
+      "DistributeAppKitDelegatesTerminationTests/addedListenerLater()"
+    ]
+  },
+  "appkitcancelnotfirst": {
+    "//Tests/LifecycleListenersTests:LifecycleListenersTests": [
+      "AppKitTerminationForwardingTests/anyCancelCancels()",
+      "AppKitTerminationForwardingTests/appCancelStillAsksListeners()",
+      "AppKitTerminationForwardingTests/strongestReplyWins(replies:)",
+      "AppKitTerminationForwardingTests/unimplementedListenersCountAsNow(appAnswer:)",
+      "AppKitTerminationReplyTests/anyFalseRepliesFalseOnce(order:)",
+      "AppKitTerminationReplyTests/appLaterJoinsListenerLater(order:)",
+      "AppKitTerminationReplyTests/bothLaterBothTrue(order:)",
+      "AppKitTerminationReplyTests/cancelLeavesNothingWaiting(firstAnswersLater:)",
+      "AppKitTerminationReplyTests/replyFromPartyNotWaitedFor()",
+      "AppKitTerminationReplyTests/secondReplyFromOnePartyDoesNothing(order:)",
+      "DistributeAppKitDelegatesTerminationTests/addedListenerLater()",
+      "DistributeAppKitDelegatesTerminationTests/declaredAppCancels()"
+    ]
+  },
+  "appkitlaternotsecond": {
+    "//Tests/LifecycleListenersTests:LifecycleListenersTests": [
+      "AppKitTerminationForwardingTests/strongestReplyWins(replies:)",
+      "AppKitTerminationForwardingTests/unimplementedListenersCountAsNow(appAnswer:)",
+      "AppKitTerminationReplyTests/anyFalseRepliesFalseOnce(order:)",
+      "AppKitTerminationReplyTests/appLaterJoinsListenerLater(order:)",
+      "AppKitTerminationReplyTests/bothLaterBothTrue(order:)",
+      "AppKitTerminationReplyTests/replyFromPartyNotWaitedFor()",
+      "AppKitTerminationReplyTests/secondReplyFromOnePartyDoesNothing(order:)",
+      "DistributeAppKitDelegatesTerminationTests/addedListenerLater()"
+    ]
+  },
+  "termnothingwaits": {
+    "//Tests/LifecycleListenersTests:LifecycleListenersTests": [
+      "AppKitTerminationReplyTests/anyFalseRepliesFalseOnce(order:)",
+      "AppKitTerminationReplyTests/appLaterJoinsListenerLater(order:)",
+      "AppKitTerminationReplyTests/bothLaterBothTrue(order:)",
+      "AppKitTerminationReplyTests/replyFromPartyNotWaitedFor()",
+      "AppKitTerminationReplyTests/secondReplyFromOnePartyDoesNothing(order:)"
+    ]
+  },
+  "termwaitsforeveryone": {
+    "//Tests/LifecycleListenersTests:LifecycleListenersTests": [
+      "AppKitTerminationReplyTests/appLaterJoinsListenerLater(order:)",
+      "AppKitTerminationReplyTests/bothLaterBothTrue(order:)",
+      "AppKitTerminationReplyTests/replyFromPartyNotWaitedFor()",
+      "AppKitTerminationReplyTests/secondReplyFromOnePartyDoesNothing(order:)"
+    ]
+  },
+  "termanypartyreplies": {
+    "//Tests/LifecycleListenersTests:LifecycleListenersTests": [
+      "AppKitTerminationReplyTests/replyFromPartyNotWaitedFor()",
+      "AppKitTerminationReplyTests/secondReplyFromOnePartyDoesNothing(order:)"
+    ]
+  },
+  "termremovesnobody": {
+    "//Tests/LifecycleListenersTests:LifecycleListenersTests": [
+      "AppKitTerminationReplyTests/appLaterJoinsListenerLater(order:)",
+      "AppKitTerminationReplyTests/bothLaterBothTrue(order:)",
+      "AppKitTerminationReplyTests/replyFromPartyNotWaitedFor()",
+      "AppKitTerminationReplyTests/replyWithNothingWaiting(shouldTerminate:)",
+      "AppKitTerminationReplyTests/secondReplyFromOnePartyDoesNothing(order:)"
+    ]
+  },
+  "termfalsewaits": {
+    "//Tests/LifecycleListenersTests:LifecycleListenersTests": [
+      "AppKitTerminationReplyTests/anyFalseRepliesFalseOnce(order:)"
+    ]
+  },
+  "termrepliesbeforeall": {
+    "//Tests/LifecycleListenersTests:LifecycleListenersTests": [
+      "AppKitTerminationReplyTests/appLaterJoinsListenerLater(order:)",
+      "AppKitTerminationReplyTests/bothLaterBothTrue(order:)",
+      "AppKitTerminationReplyTests/secondReplyFromOnePartyDoesNothing(order:)"
+    ]
+  },
+  "termalwaysrepliestrue": {
+    "//Tests/LifecycleListenersTests:LifecycleListenersTests": [
+      "AppKitTerminationReplyTests/anyFalseRepliesFalseOnce(order:)"
+    ]
+  },
+  "nocachelookup": {
+    "//Tests/LifecycleListenersTests:LifecycleListenersTests": [
+      "AppKitTerminationReplyTests/anyFalseRepliesFalseOnce(order:)",
+      "AppKitTerminationReplyTests/appLaterJoinsListenerLater(order:)",
+      "AppKitTerminationReplyTests/bothLaterBothTrue(order:)",
+      "AppKitTerminationReplyTests/replyFromPartyNotWaitedFor()",
+      "AppKitTerminationReplyTests/secondReplyFromOnePartyDoesNothing(order:)",
+      "ApplicationDelegateCreationOrderTests/everyListenerCreatedBeforeTheFirstEvent()",
+      "DistributedAppKitDelegateMacroTests/markedClassIsCreatedOnce()",
+      "ListenerFamilyPropertyTests/readsMatchTheReference()",
+      "ListenerFamilyTests/createsEachListenerOnce()",
+      "ListenerFamilyTests/laterReadsReadNoRecordAgain()",
+      "ListenerFamilyTests/oneRecord()",
+      "ListenerFamilyTests/readInsideAnInitCreatesNoneAgain()"
+    ]
+  },
+  "nocachestore": {
+    "//Tests/LifecycleListenersTests:LifecycleListenersTests": [
+      "AppKitNoticeForwardingTests/eachNoticeReachesEveryListener(notice:)",
+      "AppKitNoticeForwardingTests/openURLsReachesEveryListener()",
+      "AppKitNoticeForwardingTests/unimplementedNotice(notice:)",
+      "AppKitNoticeForwardingTests/unimplementedOpenURLs()",
+      "AppKitTerminationForwardingTests/anyCancelCancels()",
+      "AppKitTerminationForwardingTests/appCancelStillAsksListeners()",
+      "AppKitTerminationForwardingTests/strongestReplyWins(replies:)",
+      "AppKitTerminationReplyTests/anyFalseRepliesFalseOnce(order:)",
+      "AppKitTerminationReplyTests/appLaterJoinsListenerLater(order:)",
+      "AppKitTerminationReplyTests/bothLaterBothTrue(order:)",
+      "AppKitTerminationReplyTests/cancelLeavesNothingWaiting(firstAnswersLater:)",
+      "AppKitTerminationReplyTests/replyFromPartyNotWaitedFor()",
+      "AppKitTerminationReplyTests/replyWithNothingWaiting(shouldTerminate:)",
+      "AppKitTerminationReplyTests/secondReplyFromOnePartyDoesNothing(order:)",
+      "ApplicationDelegateCreationOrderTests/everyListenerCreatedBeforeTheFirstEvent()",
+      "DistributeAppKitDelegatesNoticeTests/addedNotice(notice:)",
+      "DistributeAppKitDelegatesNoticeTests/declaredNotice(notice:)",
+      "DistributeAppKitDelegatesNoticeTests/declaredOpenURLs()",
+      "DistributeAppKitDelegatesNoticeTests/didFinishLaunchingReachesBothMarkedListeners()",
+      "DistributeAppKitDelegatesTerminationTests/addedListenerLater()",
+      "DistributeAppKitDelegatesTerminationTests/declaredAppCancels()",
+      "DistributedAppKitDelegateMacroTests/markedClassIsCreatedOnce()",
+      "DistributedAppKitDelegateMacroTests/markedClassesAreFound()",
+      "ListenerFamilyPropertyTests/readsMatchTheReference()",
+      "ListenerFamilyTests/findsEveryRecordedType()",
+      "ListenerFamilyTests/kindsKeepTheirOwnListeners()",
+      "ListenerFamilyTests/laterReadsReadNoRecordAgain()",
+      "ListenerFamilyTests/listenerTypesKeepTheirOwnListeners()",
+      "ListenerFamilyTests/oneRecord()"
+    ]
+  },
+  "keptstoredlate": {
+    "//Tests/LifecycleListenersTests:LifecycleListenersTests": [
+      "ListenerFamilyTests/readInsideAnInitCreatesNoneAgain()"
+    ]
+  },
+  "followignored": {
+    "//Examples/Tests/LifecycleListenersDynamicTests:LifecycleListenersDynamicTests": [
+      "LateListenerTests/lateModuleHearsOnlyLaterEvents()"
+    ]
+  },
+  "followrecreatesall": {
+    "//Tests/LifecycleListenersTests:LifecycleListenersTests": [
+      "DistributeAppKitDelegatesNoticeTests/addedNotice(notice:)",
+      "DistributeAppKitDelegatesNoticeTests/declaredNotice(notice:)",
+      "DistributeAppKitDelegatesNoticeTests/declaredOpenURLs()",
+      "DistributeAppKitDelegatesNoticeTests/didFinishLaunchingReachesBothMarkedListeners()",
+      "DistributeAppKitDelegatesTerminationTests/declaredAppCancels()",
+      "DistributedAppKitDelegateMacroTests/markedClassIsCreatedOnce()"
+    ]
+  },
+  "followaddsnone": {
+    "//Examples/Tests/LifecycleListenersDynamicTests:LifecycleListenersDynamicTests": [
+      "LateListenerTests/lateModuleHearsOnlyLaterEvents()"
+    ]
+  },
+  "followkeepssnapshot": {
+    "//Examples/Tests/LifecycleListenersDynamicTests:LifecycleListenersDynamicTests": [
+      "LateListenerTests/lateModuleHearsOnlyLaterEvents()"
+    ]
+  },
+  "appendsnone": {
+    "//Tests/LifecycleListenersTests:LifecycleListenersTests": [
+      "AppKitNoticeForwardingTests/didFinishLaunchingReachesBothListeners()",
+      "AppKitNoticeForwardingTests/eachNoticeReachesEveryListener(notice:)",
+      "AppKitNoticeForwardingTests/openURLsReachesEveryListener()",
+      "AppKitNoticeForwardingTests/unimplementedNotice(notice:)",
+      "AppKitNoticeForwardingTests/unimplementedOpenURLs()",
+      "AppKitTerminationForwardingTests/anyCancelCancels()",
+      "AppKitTerminationForwardingTests/appCancelStillAsksListeners()",
+      "AppKitTerminationForwardingTests/strongestReplyWins(replies:)",
+      "AppKitTerminationReplyTests/anyFalseRepliesFalseOnce(order:)",
+      "AppKitTerminationReplyTests/appLaterJoinsListenerLater(order:)",
+      "AppKitTerminationReplyTests/bothLaterBothTrue(order:)",
+      "AppKitTerminationReplyTests/cancelLeavesNothingWaiting(firstAnswersLater:)",
+      "AppKitTerminationReplyTests/replyFromPartyNotWaitedFor()",
+      "AppKitTerminationReplyTests/replyWithNothingWaiting(shouldTerminate:)",
+      "AppKitTerminationReplyTests/secondReplyFromOnePartyDoesNothing(order:)",
+      "ApplicationDelegateCreationOrderTests/everyListenerCreatedBeforeTheFirstEvent()",
+      "DistributeAppKitDelegatesNoticeTests/addedNotice(notice:)",
+      "DistributeAppKitDelegatesNoticeTests/declaredNotice(notice:)",
+      "DistributeAppKitDelegatesNoticeTests/declaredOpenURLs()",
+      "DistributeAppKitDelegatesNoticeTests/didFinishLaunchingReachesBothMarkedListeners()",
+      "DistributeAppKitDelegatesTerminationTests/addedListenerLater()",
+      "DistributeAppKitDelegatesTerminationTests/declaredAppCancels()",
+      "DistributedAppKitDelegateMacroTests/markedClassIsCreatedOnce()",
+      "DistributedAppKitDelegateMacroTests/markedClassesAreFound()",
+      "ListenerFamilyPropertyTests/readsMatchTheReference()",
+      "ListenerFamilyTests/findsEveryRecordedType()",
+      "ListenerFamilyTests/kindsKeepTheirOwnListeners()",
+      "ListenerFamilyTests/laterReadsReadNoRecordAgain()",
+      "ListenerFamilyTests/listenerTypesKeepTheirOwnListeners()",
+      "ListenerFamilyTests/oneRecord()",
+      "ListenerFamilyTests/otherRecordTypeIsLeftOut()",
+      "ListenerFamilyTests/readInsideAnInitCreatesNoneAgain()"
+    ]
+  },
+  "addeddropsone": {
+    "//Examples/Tests/LifecycleListenersDynamicTests:LifecycleListenersDynamicTests": [
+      "LateListenerTests/lateModuleHearsOnlyLaterEvents()"
+    ]
+  },
+  "keyignoreskind": {
+    "//Tests/LifecycleListenersTests:LifecycleListenersTests": [
+      "AppKitNoticeForwardingTests/didFinishLaunchingReachesBothListeners()",
+      "AppKitNoticeForwardingTests/eachNoticeReachesEveryListener(notice:)",
+      "AppKitNoticeForwardingTests/openURLsReachesEveryListener()",
+      "AppKitNoticeForwardingTests/unimplementedNotice(notice:)",
+      "AppKitNoticeForwardingTests/unimplementedOpenURLs()",
+      "AppKitTerminationForwardingTests/appCancelStillAsksListeners()",
+      "AppKitTerminationForwardingTests/strongestReplyWins(replies:)",
+      "AppKitTerminationReplyTests/appLaterJoinsListenerLater(order:)",
+      "AppKitTerminationReplyTests/bothLaterBothTrue(order:)",
+      "AppKitTerminationReplyTests/replyFromPartyNotWaitedFor()",
+      "AppKitTerminationReplyTests/secondReplyFromOnePartyDoesNothing(order:)",
+      "DistributeAppKitDelegatesNoticeTests/addedNotice(notice:)",
+      "DistributeAppKitDelegatesNoticeTests/declaredNotice(notice:)",
+      "DistributeAppKitDelegatesNoticeTests/declaredOpenURLs()",
+      "DistributeAppKitDelegatesNoticeTests/didFinishLaunchingReachesBothMarkedListeners()",
+      "DistributeAppKitDelegatesTerminationTests/addedListenerLater()",
+      "ListenerFamilyPropertyTests/readsMatchTheReference()",
+      "ListenerFamilyTests/createsEachListenerOnce()",
+      "ListenerFamilyTests/findsEveryRecordedType()",
+      "ListenerFamilyTests/kindsKeepTheirOwnListeners()",
+      "ListenerFamilyTests/noRecords()",
+      "ListenerFamilyTests/oneRecord()"
+    ]
+  },
+  "keyignoresmetatype": {
+    "//Tests/LifecycleListenersTests:LifecycleListenersTests": [
+      "ListenerFamilyTests/otherRecordTypeKeepsTheRecordedFamilysListeners()"
+    ]
+  },
+  "keyignoreslistener": {
+    "//Tests/LifecycleListenersTests:LifecycleListenersTests": [
+      "ListenerFamilyPropertyTests/readsMatchTheReference()",
+      "ListenerFamilyTests/createsEachListenerOnce()"
+    ]
+  },
+  "dropsalistener": {
+    "//Tests/LifecycleListenersTests:LifecycleListenersTests": [
+      "AppKitNoticeForwardingTests/didFinishLaunchingReachesBothListeners()",
+      "AppKitNoticeForwardingTests/eachNoticeReachesEveryListener(notice:)",
+      "AppKitNoticeForwardingTests/openURLsReachesEveryListener()",
+      "AppKitNoticeForwardingTests/unimplementedNotice(notice:)",
+      "AppKitNoticeForwardingTests/unimplementedOpenURLs()",
+      "AppKitTerminationForwardingTests/anyCancelCancels()",
+      "AppKitTerminationForwardingTests/appCancelStillAsksListeners()",
+      "AppKitTerminationForwardingTests/strongestReplyWins(replies:)",
+      "AppKitTerminationReplyTests/anyFalseRepliesFalseOnce(order:)",
+      "AppKitTerminationReplyTests/appLaterJoinsListenerLater(order:)",
+      "AppKitTerminationReplyTests/bothLaterBothTrue(order:)",
+      "AppKitTerminationReplyTests/cancelLeavesNothingWaiting(firstAnswersLater:)",
+      "AppKitTerminationReplyTests/replyFromPartyNotWaitedFor()",
+      "AppKitTerminationReplyTests/replyWithNothingWaiting(shouldTerminate:)",
+      "AppKitTerminationReplyTests/secondReplyFromOnePartyDoesNothing(order:)",
+      "ApplicationDelegateCreationOrderTests/everyListenerCreatedBeforeTheFirstEvent()",
+      "DistributeAppKitDelegatesNoticeTests/addedNotice(notice:)",
+      "DistributeAppKitDelegatesNoticeTests/declaredNotice(notice:)",
+      "DistributeAppKitDelegatesNoticeTests/declaredOpenURLs()",
+      "DistributeAppKitDelegatesNoticeTests/didFinishLaunchingReachesBothMarkedListeners()",
+      "DistributeAppKitDelegatesTerminationTests/addedListenerLater()",
+      "DistributeAppKitDelegatesTerminationTests/declaredAppCancels()",
+      "DistributedAppKitDelegateMacroTests/markedClassIsCreatedOnce()",
+      "DistributedAppKitDelegateMacroTests/markedClassesAreFound()",
+      "ListenerFamilyPropertyTests/readsMatchTheReference()",
+      "ListenerFamilyTests/createsEachListenerOnce()",
+      "ListenerFamilyTests/findsEveryRecordedType()",
+      "ListenerFamilyTests/kindsKeepTheirOwnListeners()",
+      "ListenerFamilyTests/laterReadsReadNoRecordAgain()",
+      "ListenerFamilyTests/listenerTypesKeepTheirOwnListeners()",
+      "ListenerFamilyTests/oneRecord()",
+      "ListenerFamilyTests/otherRecordTypeIsLeftOut()",
+      "ListenerFamilyTests/readInsideAnInitCreatesNoneAgain()"
+    ]
+  },
+  "storesanotherkind": {
+    "//Tests/LifecycleListenersTests:LifecycleListenersTests": [
+      "ListenerFamilyTests/kind()"
+    ]
+  },
+  "appkitdelegateskind": {
+    "//Tests/LifecycleListenersTests:LifecycleListenersTests": [
+      "DistributeAppKitDelegatesNoticeTests/addedNotice(notice:)",
+      "DistributeAppKitDelegatesNoticeTests/declaredNotice(notice:)",
+      "DistributeAppKitDelegatesNoticeTests/declaredOpenURLs()",
+      "DistributeAppKitDelegatesNoticeTests/didFinishLaunchingReachesBothMarkedListeners()",
+      "DistributeAppKitDelegatesTerminationTests/addedListenerLater()",
+      "DistributeAppKitDelegatesTerminationTests/declaredAppCancels()",
+      "DistributedAppKitDelegateMacroTests/markedClassIsCreatedOnce()",
+      "DistributedAppKitDelegateMacroTests/markedClassesAreFound()"
+    ]
+  },
+  "appkitdelegatesofkind": {
+    "//Tests/LifecycleListenersTests:LifecycleListenersTests": [
+      "AppKitNoticeForwardingTests/didFinishLaunchingReachesBothListeners()",
+      "AppKitNoticeForwardingTests/eachNoticeReachesEveryListener(notice:)",
+      "AppKitNoticeForwardingTests/openURLsReachesEveryListener()",
+      "AppKitTerminationForwardingTests/anyCancelCancels()",
+      "AppKitTerminationForwardingTests/appCancelStillAsksListeners()",
+      "AppKitTerminationForwardingTests/strongestReplyWins(replies:)",
+      "AppKitTerminationReplyTests/anyFalseRepliesFalseOnce(order:)",
+      "AppKitTerminationReplyTests/appLaterJoinsListenerLater(order:)",
+      "AppKitTerminationReplyTests/bothLaterBothTrue(order:)",
+      "AppKitTerminationReplyTests/cancelLeavesNothingWaiting(firstAnswersLater:)",
+      "AppKitTerminationReplyTests/replyFromPartyNotWaitedFor()",
+      "AppKitTerminationReplyTests/replyWithNothingWaiting(shouldTerminate:)",
+      "AppKitTerminationReplyTests/secondReplyFromOnePartyDoesNothing(order:)",
+      "ApplicationDelegateCreationOrderTests/everyListenerCreatedBeforeTheFirstEvent()"
+    ]
+  },
+  "appkitwillfinishbeforecreation": {
+    "//Tests/LifecycleListenersTests:LifecycleListenersTests": [
+      "ApplicationDelegateCreationOrderTests/everyListenerCreatedBeforeTheFirstEvent()",
+      "DistributedAppKitDelegateMacroTests/markedClassIsCreatedOnce()"
+    ]
+  }
+}

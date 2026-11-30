@@ -1,0 +1,2045 @@
+{
+  "appkitkind": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributedAppKitDelegateExpansionTests/declaredConformance()",
+      "DistributedAppKitDelegateExpansionTests/finalClassAtFileScope()"
+    ]
+  },
+  "appkitdistributetable": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeAppKitDelegatesExpansionTests/declaresEverything()",
+      "DistributeAppKitDelegatesExpansionTests/declaresNothing()",
+      "DistributeAppKitDelegatesExpansionTests/otherMethodsAreLeftAlone()",
+      "DistributeAppKitDelegatesExpansionTests/publicDelegate()"
+    ]
+  },
+  "appkitforwardtable": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeAppKitDelegatesExpansionTests/declaresEverything()",
+      "DistributeAppKitDelegatesExpansionTests/declaresNothing()",
+      "DistributeAppKitDelegatesExpansionTests/otherMethodsAreLeftAlone()",
+      "DistributeAppKitDelegatesExpansionTests/publicDelegate()"
+    ]
+  },
+  "appkittable": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeAppKitDelegatesExpansionTests/declaresEverything()",
+      "DistributeAppKitDelegatesExpansionTests/declaresNothing()",
+      "DistributeAppKitDelegatesExpansionTests/otherMethodsAreLeftAlone()",
+      "DistributeAppKitDelegatesExpansionTests/publicDelegate()"
+    ]
+  },
+  "appkitdropsdidfinish": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeAppKitDelegatesExpansionTests/declaresEverything()",
+      "DistributeAppKitDelegatesExpansionTests/declaresNothing()",
+      "DistributeAppKitDelegatesExpansionTests/otherMethodsAreLeftAlone()",
+      "DistributeAppKitDelegatesExpansionTests/publicDelegate()"
+    ]
+  },
+  "appkitdropswillterminate": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeAppKitDelegatesExpansionTests/declaresEverything()",
+      "DistributeAppKitDelegatesExpansionTests/declaresNothing()",
+      "DistributeAppKitDelegatesExpansionTests/otherMethodsAreLeftAlone()",
+      "DistributeAppKitDelegatesExpansionTests/publicDelegate()"
+    ]
+  },
+  "appkitdropsshouldterminate": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeAppKitDelegatesExpansionTests/declaresEverything()",
+      "DistributeAppKitDelegatesExpansionTests/declaresNothing()",
+      "DistributeAppKitDelegatesExpansionTests/otherMethodsAreLeftAlone()",
+      "DistributeAppKitDelegatesExpansionTests/publicDelegate()"
+    ]
+  },
+  "appkitdropsopen": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeAppKitDelegatesExpansionTests/declaresEverything()"
+    ]
+  },
+  "appkitaddsopen": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeAppKitDelegatesExpansionTests/declaresNothing()",
+      "DistributeAppKitDelegatesExpansionTests/otherMethodsAreLeftAlone()",
+      "DistributeAppKitDelegatesExpansionTests/publicDelegate()"
+    ]
+  },
+  "appkitnoticetype": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeAppKitDelegatesExpansionTests/declaresNothing()",
+      "DistributeAppKitDelegatesExpansionTests/otherMethodsAreLeftAlone()",
+      "DistributeAppKitDelegatesExpansionTests/publicDelegate()"
+    ]
+  },
+  "appkitterminateanswer": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeAppKitDelegatesExpansionTests/declaresEverything()",
+      "DistributeAppKitDelegatesExpansionTests/declaresNothing()",
+      "DistributeAppKitDelegatesExpansionTests/otherMethodsAreLeftAlone()",
+      "DistributeAppKitDelegatesExpansionTests/publicDelegate()"
+    ]
+  },
+  "kind": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributedAppDelegateExpansionTests/convenienceInitializersOnly()",
+      "DistributedAppDelegateExpansionTests/declaredConformance()",
+      "DistributedAppDelegateExpansionTests/declaredInitializer()",
+      "DistributedAppDelegateExpansionTests/finalClassAtFileScope()",
+      "DistributedAppDelegateExpansionTests/initializerInConditionalCompilation()",
+      "DistributedAppDelegateExpansionTests/nestedClass()"
+    ]
+  },
+  "conformance": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributedAppDelegateExpansionTests/convenienceInitializersOnly()",
+      "DistributedAppDelegateExpansionTests/declaredConformance()",
+      "DistributedAppDelegateExpansionTests/declaredInitializer()",
+      "DistributedAppDelegateExpansionTests/finalClassAtFileScope()",
+      "DistributedAppDelegateExpansionTests/initializerInConditionalCompilation()",
+      "DistributedAppDelegateExpansionTests/nestedClass()"
+    ]
+  },
+  "recordmacro": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributedAppDelegateExpansionTests/convenienceInitializersOnly()",
+      "DistributedAppDelegateExpansionTests/declaredConformance()",
+      "DistributedAppDelegateExpansionTests/declaredInitializer()",
+      "DistributedAppDelegateExpansionTests/finalClassAtFileScope()",
+      "DistributedAppDelegateExpansionTests/initializerInConditionalCompilation()",
+      "DistributedAppDelegateExpansionTests/nestedClass()",
+      "DistributedAppKitDelegateExpansionTests/declaredConformance()",
+      "DistributedAppKitDelegateExpansionTests/finalClassAtFileScope()",
+      "DistributedSceneDelegateExpansionTests/declaredConformance()",
+      "DistributedSceneDelegateExpansionTests/finalClassAtFileScope()",
+      "DistributedWatchKitDelegateExpansionTests/declaredConformance()",
+      "DistributedWatchKitDelegateExpansionTests/finalClassAtFileScope()"
+    ]
+  },
+  "peerchecks": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributedAppDelegateDiagnosticTests/actorRefused()",
+      "DistributedAppDelegateDiagnosticTests/asyncInitRefused()",
+      "DistributedAppDelegateDiagnosticTests/classWithoutInitRefused()",
+      "DistributedAppDelegateDiagnosticTests/classWithoutSuperclassRefused()",
+      "DistributedAppDelegateDiagnosticTests/defaultedParameterInitRefused()",
+      "DistributedAppDelegateDiagnosticTests/failableInitRefused()",
+      "DistributedAppDelegateDiagnosticTests/nonFinalClassRefused()",
+      "DistributedAppDelegateDiagnosticTests/propertyRefused()",
+      "DistributedAppDelegateDiagnosticTests/structRefused()",
+      "DistributedAppDelegateDiagnosticTests/throwingInitRefused()",
+      "DistributedAppKitDelegateExpansionTests/nonFinalClass()",
+      "DistributedSceneDelegateExpansionTests/noInitializerRefused()",
+      "DistributedSceneDelegateExpansionTests/noSuperclassRefused()",
+      "DistributedSceneDelegateExpansionTests/nonFinalRefused()",
+      "DistributedSceneDelegateExpansionTests/structRefused()",
+      "DistributedWatchKitDelegateExpansionTests/nonFinalClass()"
+    ]
+  },
+  "extensionprotocols": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributedAppDelegateExpansionTests/declaredConformance()",
+      "DistributedAppKitDelegateExpansionTests/declaredConformance()",
+      "DistributedSceneDelegateExpansionTests/declaredConformance()",
+      "DistributedWatchKitDelegateExpansionTests/declaredConformance()"
+    ]
+  },
+  "extensionlistenerchecks": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributedAppDelegateDiagnosticTests/actorRefused()",
+      "DistributedAppDelegateDiagnosticTests/asyncInitRefused()",
+      "DistributedAppDelegateDiagnosticTests/classWithoutInitRefused()",
+      "DistributedAppDelegateDiagnosticTests/classWithoutSuperclassRefused()",
+      "DistributedAppDelegateDiagnosticTests/defaultedParameterInitRefused()",
+      "DistributedAppDelegateDiagnosticTests/failableInitRefused()",
+      "DistributedAppDelegateDiagnosticTests/nonFinalClassRefused()",
+      "DistributedAppDelegateDiagnosticTests/structRefused()",
+      "DistributedAppDelegateDiagnosticTests/throwingInitRefused()",
+      "DistributedAppKitDelegateExpansionTests/nonFinalClass()",
+      "DistributedSceneDelegateExpansionTests/noInitializerRefused()",
+      "DistributedSceneDelegateExpansionTests/noSuperclassRefused()",
+      "DistributedSceneDelegateExpansionTests/nonFinalRefused()",
+      "DistributedSceneDelegateExpansionTests/structRefused()",
+      "DistributedWatchKitDelegateExpansionTests/nonFinalClass()"
+    ]
+  },
+  "extensionlinkersetschecks": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributedAppDelegateDiagnosticTests/genericClassRefused()",
+      "DistributedAppDelegateDiagnosticTests/localClassRefused()"
+    ]
+  },
+  "extensiontext": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributedAppDelegateExpansionTests/convenienceInitializersOnly()",
+      "DistributedAppDelegateExpansionTests/declaredInitializer()",
+      "DistributedAppDelegateExpansionTests/finalClassAtFileScope()",
+      "DistributedAppDelegateExpansionTests/initializerInConditionalCompilation()",
+      "DistributedAppDelegateExpansionTests/nestedClass()",
+      "DistributedAppKitDelegateExpansionTests/finalClassAtFileScope()",
+      "DistributedSceneDelegateExpansionTests/finalClassAtFileScope()",
+      "DistributedWatchKitDelegateExpansionTests/finalClassAtFileScope()"
+    ]
+  },
+  "requiredconformance": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributedSceneDelegateExpansionTests/declaredConformance()",
+      "DistributedSceneDelegateExpansionTests/finalClassAtFileScope()"
+    ]
+  },
+  "notaclass": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributedAppDelegateDiagnosticTests/actorRefused()",
+      "DistributedAppDelegateDiagnosticTests/propertyRefused()",
+      "DistributedAppDelegateDiagnosticTests/structRefused()",
+      "DistributedSceneDelegateExpansionTests/structRefused()"
+    ]
+  },
+  "notfinal": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributedAppDelegateDiagnosticTests/nonFinalClassRefused()",
+      "DistributedAppKitDelegateExpansionTests/nonFinalClass()",
+      "DistributedSceneDelegateExpansionTests/nonFinalRefused()",
+      "DistributedWatchKitDelegateExpansionTests/nonFinalClass()"
+    ]
+  },
+  "nosuperclass": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributedAppDelegateDiagnosticTests/classWithoutSuperclassRefused()",
+      "DistributedSceneDelegateExpansionTests/noSuperclassRefused()"
+    ]
+  },
+  "noinitializer": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributedAppDelegateDiagnosticTests/asyncInitRefused()",
+      "DistributedAppDelegateDiagnosticTests/classWithoutInitRefused()",
+      "DistributedAppDelegateDiagnosticTests/defaultedParameterInitRefused()",
+      "DistributedAppDelegateDiagnosticTests/failableInitRefused()",
+      "DistributedAppDelegateDiagnosticTests/throwingInitRefused()",
+      "DistributedSceneDelegateExpansionTests/noInitializerRefused()"
+    ]
+  },
+  "asyncinit": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributedAppDelegateDiagnosticTests/asyncInitRefused()"
+    ]
+  },
+  "notfinalnode": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributedAppDelegateDiagnosticTests/nonFinalClassRefused()",
+      "DistributedAppKitDelegateExpansionTests/nonFinalClass()",
+      "DistributedSceneDelegateExpansionTests/nonFinalRefused()",
+      "DistributedWatchKitDelegateExpansionTests/nonFinalClass()"
+    ]
+  },
+  "notaclassnode": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributedAppDelegateDiagnosticTests/actorRefused()",
+      "DistributedAppDelegateDiagnosticTests/propertyRefused()",
+      "DistributedAppDelegateDiagnosticTests/structRefused()",
+      "DistributedSceneDelegateExpansionTests/structRefused()"
+    ]
+  },
+  "noinitializernode": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributedAppDelegateDiagnosticTests/asyncInitRefused()",
+      "DistributedAppDelegateDiagnosticTests/classWithoutInitRefused()",
+      "DistributedAppDelegateDiagnosticTests/defaultedParameterInitRefused()",
+      "DistributedAppDelegateDiagnosticTests/failableInitRefused()",
+      "DistributedAppDelegateDiagnosticTests/throwingInitRefused()",
+      "DistributedSceneDelegateExpansionTests/noInitializerRefused()"
+    ]
+  },
+  "nosuperclassnode": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributedAppDelegateDiagnosticTests/classWithoutSuperclassRefused()",
+      "DistributedSceneDelegateExpansionTests/noSuperclassRefused()"
+    ]
+  },
+  "finalkeyword": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributedActivityDelegateDiagnosticTests/finalClassWithoutInitRefused()",
+      "DistributedActivityDelegateExpansionTests/declaredConformance()",
+      "DistributedActivityDelegateExpansionTests/finalClassAtFileScope()",
+      "DistributedAndroidApplicationDelegateDiagnosticTests/finalClassWithoutInitRefused()",
+      "DistributedAndroidApplicationDelegateExpansionTests/declaredConformance()",
+      "DistributedAndroidApplicationDelegateExpansionTests/finalClassAtFileScope()",
+      "DistributedAppDelegateDiagnosticTests/asyncInitRefused()",
+      "DistributedAppDelegateDiagnosticTests/classWithoutInitRefused()",
+      "DistributedAppDelegateDiagnosticTests/classWithoutSuperclassRefused()",
+      "DistributedAppDelegateDiagnosticTests/defaultedParameterInitRefused()",
+      "DistributedAppDelegateDiagnosticTests/failableInitRefused()",
+      "DistributedAppDelegateDiagnosticTests/genericClassRefused()",
+      "DistributedAppDelegateDiagnosticTests/localClassRefused()",
+      "DistributedAppDelegateDiagnosticTests/throwingInitRefused()",
+      "DistributedAppDelegateExpansionTests/convenienceInitializersOnly()",
+      "DistributedAppDelegateExpansionTests/declaredConformance()",
+      "DistributedAppDelegateExpansionTests/declaredInitializer()",
+      "DistributedAppDelegateExpansionTests/finalClassAtFileScope()",
+      "DistributedAppDelegateExpansionTests/initializerInConditionalCompilation()",
+      "DistributedAppDelegateExpansionTests/nestedClass()",
+      "DistributedAppKitDelegateExpansionTests/declaredConformance()",
+      "DistributedAppKitDelegateExpansionTests/finalClassAtFileScope()",
+      "DistributedProcessDelegateDiagnosticTests/classWithoutInitRefused()",
+      "DistributedProcessDelegateExpansionTests/finalClassInheritingInit()",
+      "DistributedProcessDelegateExpansionTests/finalClassWithoutSuperclass()",
+      "DistributedSceneDelegateExpansionTests/declaredConformance()",
+      "DistributedSceneDelegateExpansionTests/finalClassAtFileScope()",
+      "DistributedSceneDelegateExpansionTests/noInitializerRefused()",
+      "DistributedSceneDelegateExpansionTests/noSuperclassRefused()",
+      "DistributedWatchKitDelegateExpansionTests/declaredConformance()",
+      "DistributedWatchKitDelegateExpansionTests/finalClassAtFileScope()",
+      "DistributedWindowsSessionDelegateDiagnosticTests/finalClassWithoutInitRefused()",
+      "DistributedWindowsSessionDelegateExpansionTests/declaredConformance()",
+      "DistributedWindowsSessionDelegateExpansionTests/finalClassAtFileScope()"
+    ]
+  },
+  "inheritsinit": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributedActivityDelegateDiagnosticTests/genericStructRefused()",
+      "DistributedActivityDelegateDiagnosticTests/localStructRefused()",
+      "DistributedActivityDelegateExpansionTests/declaredConformance()",
+      "DistributedActivityDelegateExpansionTests/finalClassAtFileScope()",
+      "DistributedActivityDelegateExpansionTests/structAtFileScope()",
+      "DistributedAndroidApplicationDelegateDiagnosticTests/genericStructRefused()",
+      "DistributedAndroidApplicationDelegateDiagnosticTests/localStructRefused()",
+      "DistributedAndroidApplicationDelegateExpansionTests/declaredConformance()",
+      "DistributedAndroidApplicationDelegateExpansionTests/finalClassAtFileScope()",
+      "DistributedAndroidApplicationDelegateExpansionTests/structAtFileScope()",
+      "DistributedAppDelegateDiagnosticTests/genericClassRefused()",
+      "DistributedAppDelegateDiagnosticTests/localClassRefused()",
+      "DistributedAppDelegateExpansionTests/convenienceInitializersOnly()",
+      "DistributedAppDelegateExpansionTests/declaredConformance()",
+      "DistributedAppDelegateExpansionTests/finalClassAtFileScope()",
+      "DistributedAppDelegateExpansionTests/nestedClass()",
+      "DistributedAppKitDelegateExpansionTests/declaredConformance()",
+      "DistributedAppKitDelegateExpansionTests/finalClassAtFileScope()",
+      "DistributedProcessDelegateDiagnosticTests/genericStructRefused()",
+      "DistributedProcessDelegateDiagnosticTests/localStructRefused()",
+      "DistributedProcessDelegateDiagnosticTests/structInGenericArgumentsExtensionRefused()",
+      "DistributedProcessDelegateExpansionTests/actorAtFileScope()",
+      "DistributedProcessDelegateExpansionTests/declaredConformance()",
+      "DistributedProcessDelegateExpansionTests/finalClassInheritingInit()",
+      "DistributedProcessDelegateExpansionTests/finalClassWithoutSuperclass()",
+      "DistributedProcessDelegateExpansionTests/structAtFileScope()",
+      "DistributedSceneDelegateExpansionTests/declaredConformance()",
+      "DistributedSceneDelegateExpansionTests/finalClassAtFileScope()",
+      "DistributedWatchKitDelegateExpansionTests/declaredConformance()",
+      "DistributedWatchKitDelegateExpansionTests/finalClassAtFileScope()",
+      "DistributedWindowsSessionDelegateDiagnosticTests/genericStructRefused()",
+      "DistributedWindowsSessionDelegateDiagnosticTests/localStructRefused()",
+      "DistributedWindowsSessionDelegateExpansionTests/declaredConformance()",
+      "DistributedWindowsSessionDelegateExpansionTests/finalClassAtFileScope()",
+      "DistributedWindowsSessionDelegateExpansionTests/structAtFileScope()"
+    ]
+  },
+  "declaresinit": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributedActivityDelegateExpansionTests/structWithInitAmongOthers()",
+      "DistributedAndroidApplicationDelegateExpansionTests/structWithInitAmongOthers()",
+      "DistributedAppDelegateExpansionTests/declaredInitializer()",
+      "DistributedAppDelegateExpansionTests/initializerInConditionalCompilation()",
+      "DistributedProcessDelegateExpansionTests/asyncInitAccepted()",
+      "DistributedProcessDelegateExpansionTests/initInsideIfConfig()",
+      "DistributedProcessDelegateExpansionTests/structDeclaringInit()",
+      "DistributedWindowsSessionDelegateExpansionTests/structWithInitAmongOthers()"
+    ]
+  },
+  "ifconfig": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributedAppDelegateExpansionTests/initializerInConditionalCompilation()",
+      "DistributedProcessDelegateExpansionTests/initInsideIfConfig()"
+    ]
+  },
+  "convenience": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributedAppDelegateExpansionTests/convenienceInitializersOnly()",
+      "DistributedProcessDelegateExpansionTests/finalClassInheritingInit()"
+    ]
+  },
+  "failable": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributedAppDelegateDiagnosticTests/failableInitRefused()",
+      "DistributedProcessDelegateDiagnosticTests/failableInitRefused()"
+    ]
+  },
+  "throwing": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributedActivityDelegateDiagnosticTests/throwingInitRefused()",
+      "DistributedAndroidApplicationDelegateDiagnosticTests/throwingInitRefused()",
+      "DistributedAppDelegateDiagnosticTests/throwingInitRefused()",
+      "DistributedProcessDelegateDiagnosticTests/throwingInitRefused()",
+      "DistributedWindowsSessionDelegateDiagnosticTests/throwingInitRefused()"
+    ]
+  },
+  "async": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributedActivityDelegateDiagnosticTests/asyncInitRefused()",
+      "DistributedAndroidApplicationDelegateDiagnosticTests/asyncInitRefused()",
+      "DistributedAppDelegateDiagnosticTests/asyncInitRefused()",
+      "DistributedWindowsSessionDelegateDiagnosticTests/asyncInitRefused()"
+    ]
+  },
+  "parameters": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributedActivityDelegateDiagnosticTests/finalClassWithoutInitRefused()",
+      "DistributedActivityDelegateDiagnosticTests/structWithoutInitRefused()",
+      "DistributedAndroidApplicationDelegateDiagnosticTests/finalClassWithoutInitRefused()",
+      "DistributedAndroidApplicationDelegateDiagnosticTests/structWithoutInitRefused()",
+      "DistributedAppDelegateDiagnosticTests/classWithoutInitRefused()",
+      "DistributedAppDelegateDiagnosticTests/defaultedParameterInitRefused()",
+      "DistributedProcessDelegateDiagnosticTests/actorWithoutInitRefused()",
+      "DistributedProcessDelegateDiagnosticTests/classWithoutInitRefused()",
+      "DistributedProcessDelegateDiagnosticTests/defaultedParameterInitRefused()",
+      "DistributedProcessDelegateDiagnosticTests/structWithoutInitRefused()",
+      "DistributedSceneDelegateExpansionTests/noInitializerRefused()",
+      "DistributedWindowsSessionDelegateDiagnosticTests/finalClassWithoutInitRefused()",
+      "DistributedWindowsSessionDelegateDiagnosticTests/structWithoutInitRefused()"
+    ]
+  },
+  "macroname": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributedAppDelegateDiagnosticTests/actorRefused()",
+      "DistributedAppDelegateDiagnosticTests/asyncInitRefused()",
+      "DistributedAppDelegateDiagnosticTests/classWithoutInitRefused()",
+      "DistributedAppDelegateDiagnosticTests/classWithoutSuperclassRefused()",
+      "DistributedAppDelegateDiagnosticTests/defaultedParameterInitRefused()",
+      "DistributedAppDelegateDiagnosticTests/failableInitRefused()",
+      "DistributedAppDelegateDiagnosticTests/nonFinalClassRefused()",
+      "DistributedAppDelegateDiagnosticTests/propertyRefused()",
+      "DistributedAppDelegateDiagnosticTests/structRefused()",
+      "DistributedAppDelegateDiagnosticTests/throwingInitRefused()",
+      "DistributedAppKitDelegateExpansionTests/nonFinalClass()",
+      "DistributedSceneDelegateExpansionTests/noInitializerRefused()",
+      "DistributedSceneDelegateExpansionTests/noSuperclassRefused()",
+      "DistributedSceneDelegateExpansionTests/nonFinalRefused()",
+      "DistributedSceneDelegateExpansionTests/structRefused()",
+      "DistributedWatchKitDelegateExpansionTests/nonFinalClass()"
+    ]
+  },
+  "notfinalmessage": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributedAppDelegateDiagnosticTests/nonFinalClassRefused()",
+      "DistributedAppKitDelegateExpansionTests/nonFinalClass()",
+      "DistributedSceneDelegateExpansionTests/nonFinalRefused()",
+      "DistributedWatchKitDelegateExpansionTests/nonFinalClass()"
+    ]
+  },
+  "nosuperclassmessage": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributedAppDelegateDiagnosticTests/classWithoutSuperclassRefused()",
+      "DistributedSceneDelegateExpansionTests/noSuperclassRefused()"
+    ]
+  },
+  "notaclassdelegate": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributedSceneDelegateExpansionTests/structRefused()"
+    ]
+  },
+  "noinitializermessage": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributedAppDelegateDiagnosticTests/asyncInitRefused()",
+      "DistributedAppDelegateDiagnosticTests/classWithoutInitRefused()",
+      "DistributedAppDelegateDiagnosticTests/defaultedParameterInitRefused()",
+      "DistributedAppDelegateDiagnosticTests/failableInitRefused()",
+      "DistributedAppDelegateDiagnosticTests/throwingInitRefused()",
+      "DistributedSceneDelegateExpansionTests/noInitializerRefused()"
+    ]
+  },
+  "recordforwarding": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributedAppDelegateExpansionTests/recordMacroDiagnostic()"
+    ]
+  },
+  "forwardingnotaclass": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeAppDelegatesDiagnosticTests/enumRefused()",
+      "DistributeAppDelegatesDiagnosticTests/structRefused()",
+      "DistributeSceneDelegatesExpansionTests/structRefused()"
+    ]
+  },
+  "forwardingattributesonstruct": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeAppDelegatesDiagnosticTests/structRefused()",
+      "DistributeSceneDelegatesExpansionTests/structRefused()"
+    ]
+  },
+  "synthesizesdeclared": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeAppDelegatesDiagnosticTests/unnamedLaunchOptions()",
+      "DistributeAppDelegatesExpansionTests/attributeAlreadyThere()",
+      "DistributeAppDelegatesExpansionTests/declaresBoth()",
+      "DistributeAppDelegatesExpansionTests/declaresWillFinish()",
+      "DistributeAppDelegatesExpansionTests/methodInConditionalCompilation()",
+      "DistributeAppDelegatesExpansionTests/openDelegate()",
+      "DistributeAppDelegatesExpansionTests/publicDelegate()",
+      "DistributeAppDelegatesHandledExpansionTests/declaredHandledEvents()",
+      "DistributeAppDelegatesNoticeExpansionTests/declaredNotices()",
+      "DistributeAppDelegatesNoticeExpansionTests/declaresEveryMethod()",
+      "DistributeAppKitDelegatesExpansionTests/declaresEverything()",
+      "DistributeSceneDelegatesExpansionTests/declaredMethods()",
+      "DistributeSceneDelegatesExpansionTests/publicDelegate()",
+      "DistributeWatchKitDelegatesExpansionTests/declaresEverything()",
+      "DistributeWatchKitDelegatesExpansionTests/qualifiedBackgroundTasks()"
+    ]
+  },
+  "synthesizesnone": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeAppDelegatesCompletionExpansionTests/declaredAsyncMethods()",
+      "DistributeAppDelegatesCompletionExpansionTests/declaredCompletionMethods()",
+      "DistributeAppDelegatesCompletionExpansionTests/quickActionUnderTVOSCondition()",
+      "DistributeAppDelegatesCompletionExpansionTests/synchronousRemoteNotificationNotForwarded()",
+      "DistributeAppDelegatesDiagnosticTests/unnamedLaunchOptions()",
+      "DistributeAppDelegatesExpansionTests/attributeAlreadyThere()",
+      "DistributeAppDelegatesExpansionTests/declaresBoth()",
+      "DistributeAppDelegatesExpansionTests/declaresNeither()",
+      "DistributeAppDelegatesExpansionTests/declaresWillFinish()",
+      "DistributeAppDelegatesExpansionTests/methodInConditionalCompilation()",
+      "DistributeAppDelegatesExpansionTests/openDelegate()",
+      "DistributeAppDelegatesExpansionTests/otherMembersUntouched()",
+      "DistributeAppDelegatesExpansionTests/publicDelegate()",
+      "DistributeAppDelegatesHandledExpansionTests/declaredHandledEvents()",
+      "DistributeAppDelegatesNoticeExpansionTests/declaredNotices()",
+      "DistributeAppDelegatesNoticeExpansionTests/otherShapesUntouched()",
+      "DistributeAppKitDelegatesExpansionTests/declaresNothing()",
+      "DistributeAppKitDelegatesExpansionTests/otherMethodsAreLeftAlone()",
+      "DistributeAppKitDelegatesExpansionTests/publicDelegate()",
+      "DistributeSceneDelegatesExpansionTests/declaredMethods()",
+      "DistributeSceneDelegatesExpansionTests/declaresNone()",
+      "DistributeSceneDelegatesExpansionTests/publicDelegate()",
+      "DistributeWatchKitDelegatesExpansionTests/declaresNothing()",
+      "DistributeWatchKitDelegatesExpansionTests/otherHandleMethodsAreLeftAlone()",
+      "DistributeWatchKitDelegatesExpansionTests/publicDelegate()",
+      "DistributeWatchKitDelegatesExpansionTests/qualifiedBackgroundTasks()",
+      "DistributeWatchKitDelegatesExpansionTests/typealiasedBackgroundTasks()"
+    ]
+  },
+  "forwardingifconfig": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeAppDelegatesExpansionTests/methodInConditionalCompilation()"
+    ]
+  },
+  "publicmodifier": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeAppDelegatesExpansionTests/openDelegate()",
+      "DistributeAppDelegatesExpansionTests/publicDelegate()",
+      "DistributeAppKitDelegatesExpansionTests/publicDelegate()",
+      "DistributeSceneDelegatesExpansionTests/publicDelegate()",
+      "DistributeWatchKitDelegatesExpansionTests/publicDelegate()"
+    ]
+  },
+  "internalmodifier": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeAppDelegatesCompletionExpansionTests/declaredAsyncMethods()",
+      "DistributeAppDelegatesCompletionExpansionTests/declaredCompletionMethods()",
+      "DistributeAppDelegatesCompletionExpansionTests/quickActionUnderTVOSCondition()",
+      "DistributeAppDelegatesCompletionExpansionTests/synchronousRemoteNotificationNotForwarded()",
+      "DistributeAppDelegatesDiagnosticTests/unnamedLaunchOptions()",
+      "DistributeAppDelegatesExpansionTests/attributeAlreadyThere()",
+      "DistributeAppDelegatesExpansionTests/declaresBoth()",
+      "DistributeAppDelegatesExpansionTests/declaresNeither()",
+      "DistributeAppDelegatesExpansionTests/declaresWillFinish()",
+      "DistributeAppDelegatesExpansionTests/methodInConditionalCompilation()",
+      "DistributeAppDelegatesExpansionTests/otherMembersUntouched()",
+      "DistributeAppDelegatesHandledExpansionTests/declaredHandledEvents()",
+      "DistributeAppDelegatesNoticeExpansionTests/declaredNotices()",
+      "DistributeAppDelegatesNoticeExpansionTests/otherShapesUntouched()",
+      "DistributeAppKitDelegatesExpansionTests/declaresNothing()",
+      "DistributeAppKitDelegatesExpansionTests/otherMethodsAreLeftAlone()",
+      "DistributeSceneDelegatesExpansionTests/declaredMethods()",
+      "DistributeSceneDelegatesExpansionTests/declaresNone()",
+      "DistributeWatchKitDelegatesExpansionTests/declaresNothing()",
+      "DistributeWatchKitDelegatesExpansionTests/otherHandleMethodsAreLeftAlone()",
+      "DistributeWatchKitDelegatesExpansionTests/qualifiedBackgroundTasks()",
+      "DistributeWatchKitDelegatesExpansionTests/typealiasedBackgroundTasks()"
+    ]
+  },
+  "openisnotpublic": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeAppDelegatesExpansionTests/openDelegate()"
+    ]
+  },
+  "secondattribute": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeAppDelegatesExpansionTests/attributeAlreadyThere()"
+    ]
+  },
+  "noattribute": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeAppDelegatesCompletionExpansionTests/declaredAsyncMethods()",
+      "DistributeAppDelegatesCompletionExpansionTests/declaredCompletionMethods()",
+      "DistributeAppDelegatesDiagnosticTests/unnamedLaunchOptions()",
+      "DistributeAppDelegatesExpansionTests/attributeAlreadyThere()",
+      "DistributeAppDelegatesExpansionTests/declaresBoth()",
+      "DistributeAppDelegatesExpansionTests/declaresWillFinish()",
+      "DistributeAppDelegatesExpansionTests/methodInConditionalCompilation()",
+      "DistributeAppDelegatesExpansionTests/openDelegate()",
+      "DistributeAppDelegatesExpansionTests/publicDelegate()",
+      "DistributeAppDelegatesHandledExpansionTests/declaredHandledEvents()",
+      "DistributeAppDelegatesNoticeExpansionTests/declaredNotices()",
+      "DistributeAppDelegatesNoticeExpansionTests/declaresEveryMethod()",
+      "DistributeAppKitDelegatesExpansionTests/declaresEverything()",
+      "DistributeSceneDelegatesExpansionTests/declaredMethods()",
+      "DistributeSceneDelegatesExpansionTests/publicDelegate()",
+      "DistributeWatchKitDelegatesExpansionTests/declaresEverything()",
+      "DistributeWatchKitDelegatesExpansionTests/qualifiedBackgroundTasks()"
+    ]
+  },
+  "anyname": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeAppDelegatesCompletionExpansionTests/declaredAsyncMethods()",
+      "DistributeAppDelegatesCompletionExpansionTests/declaredCompletionMethods()",
+      "DistributeAppDelegatesCompletionExpansionTests/quickActionUnderTVOSCondition()",
+      "DistributeAppDelegatesCompletionExpansionTests/synchronousRemoteNotificationNotForwarded()",
+      "DistributeAppDelegatesDiagnosticTests/unnamedLaunchOptions()",
+      "DistributeAppDelegatesExpansionTests/attributeAlreadyThere()",
+      "DistributeAppDelegatesExpansionTests/declaresBoth()",
+      "DistributeAppDelegatesExpansionTests/declaresNeither()",
+      "DistributeAppDelegatesExpansionTests/declaresWillFinish()",
+      "DistributeAppDelegatesExpansionTests/methodInConditionalCompilation()",
+      "DistributeAppDelegatesExpansionTests/openDelegate()",
+      "DistributeAppDelegatesExpansionTests/otherMembersUntouched()",
+      "DistributeAppDelegatesExpansionTests/publicDelegate()",
+      "DistributeAppDelegatesHandledExpansionTests/declaredHandledEvents()",
+      "DistributeAppDelegatesNoticeExpansionTests/declaredNotices()",
+      "DistributeAppDelegatesNoticeExpansionTests/declaresEveryMethod()",
+      "DistributeAppDelegatesNoticeExpansionTests/otherShapesUntouched()",
+      "DistributeAppKitDelegatesExpansionTests/declaresEverything()",
+      "DistributeAppKitDelegatesExpansionTests/declaresNothing()",
+      "DistributeAppKitDelegatesExpansionTests/otherMethodsAreLeftAlone()",
+      "DistributeAppKitDelegatesExpansionTests/publicDelegate()",
+      "DistributeSceneDelegatesExpansionTests/declaredMethods()",
+      "DistributeSceneDelegatesExpansionTests/declaresNone()",
+      "DistributeSceneDelegatesExpansionTests/publicDelegate()",
+      "DistributeWatchKitDelegatesExpansionTests/declaresEverything()",
+      "DistributeWatchKitDelegatesExpansionTests/declaresNothing()",
+      "DistributeWatchKitDelegatesExpansionTests/otherHandleMethodsAreLeftAlone()",
+      "DistributeWatchKitDelegatesExpansionTests/publicDelegate()",
+      "DistributeWatchKitDelegatesExpansionTests/qualifiedBackgroundTasks()",
+      "DistributeWatchKitDelegatesExpansionTests/typealiasedBackgroundTasks()"
+    ]
+  },
+  "anylabels": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeAppDelegatesCompletionExpansionTests/declaredAsyncMethods()",
+      "DistributeAppDelegatesCompletionExpansionTests/declaredCompletionMethods()",
+      "DistributeAppDelegatesCompletionExpansionTests/quickActionUnderTVOSCondition()",
+      "DistributeAppDelegatesCompletionExpansionTests/synchronousRemoteNotificationNotForwarded()",
+      "DistributeAppDelegatesDiagnosticTests/otherMethodRefused()",
+      "DistributeAppDelegatesDiagnosticTests/unnamedLaunchOptions()",
+      "DistributeAppDelegatesExpansionTests/attributeAlreadyThere()",
+      "DistributeAppDelegatesExpansionTests/declaresBoth()",
+      "DistributeAppDelegatesExpansionTests/declaresNeither()",
+      "DistributeAppDelegatesExpansionTests/declaresWillFinish()",
+      "DistributeAppDelegatesExpansionTests/methodInConditionalCompilation()",
+      "DistributeAppDelegatesExpansionTests/openDelegate()",
+      "DistributeAppDelegatesExpansionTests/otherMembersUntouched()",
+      "DistributeAppDelegatesExpansionTests/publicDelegate()",
+      "DistributeAppDelegatesHandledExpansionTests/declaredHandledEvents()",
+      "DistributeAppDelegatesNoticeExpansionTests/declaredNotices()",
+      "DistributeAppDelegatesNoticeExpansionTests/declaresEveryMethod()",
+      "DistributeAppDelegatesNoticeExpansionTests/otherShapesUntouched()",
+      "DistributeAppKitDelegatesExpansionTests/otherMethodsAreLeftAlone()",
+      "DistributeSceneDelegatesExpansionTests/declaredMethods()",
+      "DistributeSceneDelegatesExpansionTests/declaresNone()",
+      "DistributeSceneDelegatesExpansionTests/otherMethodRefused()",
+      "DistributeSceneDelegatesExpansionTests/publicDelegate()"
+    ]
+  },
+  "dropsnotice": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeAppDelegatesCompletionExpansionTests/declaredAsyncMethods()",
+      "DistributeAppDelegatesCompletionExpansionTests/declaredCompletionMethods()",
+      "DistributeAppDelegatesCompletionExpansionTests/quickActionUnderTVOSCondition()",
+      "DistributeAppDelegatesCompletionExpansionTests/synchronousRemoteNotificationNotForwarded()",
+      "DistributeAppDelegatesDiagnosticTests/unnamedLaunchOptions()",
+      "DistributeAppDelegatesExpansionTests/attributeAlreadyThere()",
+      "DistributeAppDelegatesExpansionTests/declaresBoth()",
+      "DistributeAppDelegatesExpansionTests/declaresNeither()",
+      "DistributeAppDelegatesExpansionTests/declaresWillFinish()",
+      "DistributeAppDelegatesExpansionTests/methodInConditionalCompilation()",
+      "DistributeAppDelegatesExpansionTests/openDelegate()",
+      "DistributeAppDelegatesExpansionTests/otherMembersUntouched()",
+      "DistributeAppDelegatesExpansionTests/publicDelegate()",
+      "DistributeAppDelegatesHandledExpansionTests/declaredHandledEvents()",
+      "DistributeAppDelegatesNoticeExpansionTests/declaredNotices()",
+      "DistributeAppDelegatesNoticeExpansionTests/declaresEveryMethod()",
+      "DistributeAppDelegatesNoticeExpansionTests/otherShapesUntouched()"
+    ]
+  },
+  "didfinishlabel": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeAppDelegatesCompletionExpansionTests/declaredAsyncMethods()",
+      "DistributeAppDelegatesCompletionExpansionTests/declaredCompletionMethods()",
+      "DistributeAppDelegatesCompletionExpansionTests/quickActionUnderTVOSCondition()",
+      "DistributeAppDelegatesCompletionExpansionTests/synchronousRemoteNotificationNotForwarded()",
+      "DistributeAppDelegatesDiagnosticTests/unnamedApplication()",
+      "DistributeAppDelegatesDiagnosticTests/unnamedLaunchOptions()",
+      "DistributeAppDelegatesExpansionTests/attributeAlreadyThere()",
+      "DistributeAppDelegatesExpansionTests/declaresBoth()",
+      "DistributeAppDelegatesExpansionTests/declaresNeither()",
+      "DistributeAppDelegatesExpansionTests/declaresWillFinish()",
+      "DistributeAppDelegatesExpansionTests/methodInConditionalCompilation()",
+      "DistributeAppDelegatesExpansionTests/openDelegate()",
+      "DistributeAppDelegatesExpansionTests/otherMembersUntouched()",
+      "DistributeAppDelegatesExpansionTests/publicDelegate()",
+      "DistributeAppDelegatesHandledExpansionTests/declaredHandledEvents()",
+      "DistributeAppDelegatesNoticeExpansionTests/declaredNotices()",
+      "DistributeAppDelegatesNoticeExpansionTests/declaresEveryMethod()",
+      "DistributeAppDelegatesNoticeExpansionTests/otherShapesUntouched()"
+    ]
+  },
+  "discardlabel": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeAppDelegatesCompletionExpansionTests/declaredAsyncMethods()",
+      "DistributeAppDelegatesCompletionExpansionTests/declaredCompletionMethods()",
+      "DistributeAppDelegatesCompletionExpansionTests/quickActionUnderTVOSCondition()",
+      "DistributeAppDelegatesCompletionExpansionTests/synchronousRemoteNotificationNotForwarded()",
+      "DistributeAppDelegatesDiagnosticTests/unnamedLaunchOptions()",
+      "DistributeAppDelegatesExpansionTests/attributeAlreadyThere()",
+      "DistributeAppDelegatesExpansionTests/declaresBoth()",
+      "DistributeAppDelegatesExpansionTests/declaresNeither()",
+      "DistributeAppDelegatesExpansionTests/declaresWillFinish()",
+      "DistributeAppDelegatesExpansionTests/methodInConditionalCompilation()",
+      "DistributeAppDelegatesExpansionTests/openDelegate()",
+      "DistributeAppDelegatesExpansionTests/otherMembersUntouched()",
+      "DistributeAppDelegatesExpansionTests/publicDelegate()",
+      "DistributeAppDelegatesHandledExpansionTests/declaredHandledEvents()",
+      "DistributeAppDelegatesNoticeExpansionTests/declaredNotices()",
+      "DistributeAppDelegatesNoticeExpansionTests/declaresEveryMethod()",
+      "DistributeAppDelegatesNoticeExpansionTests/otherShapesUntouched()"
+    ]
+  },
+  "launchanswers": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeAppDelegatesCompletionExpansionTests/declaredAsyncMethods()",
+      "DistributeAppDelegatesCompletionExpansionTests/declaredCompletionMethods()",
+      "DistributeAppDelegatesCompletionExpansionTests/quickActionUnderTVOSCondition()",
+      "DistributeAppDelegatesCompletionExpansionTests/synchronousRemoteNotificationNotForwarded()",
+      "DistributeAppDelegatesDiagnosticTests/unnamedLaunchOptions()",
+      "DistributeAppDelegatesExpansionTests/attributeAlreadyThere()",
+      "DistributeAppDelegatesExpansionTests/declaresBoth()",
+      "DistributeAppDelegatesExpansionTests/declaresNeither()",
+      "DistributeAppDelegatesExpansionTests/declaresWillFinish()",
+      "DistributeAppDelegatesExpansionTests/methodInConditionalCompilation()",
+      "DistributeAppDelegatesExpansionTests/openDelegate()",
+      "DistributeAppDelegatesExpansionTests/otherMembersUntouched()",
+      "DistributeAppDelegatesExpansionTests/publicDelegate()",
+      "DistributeAppDelegatesHandledExpansionTests/declaredHandledEvents()",
+      "DistributeAppDelegatesNoticeExpansionTests/declaredNotices()",
+      "DistributeAppDelegatesNoticeExpansionTests/declaresEveryMethod()",
+      "DistributeAppDelegatesNoticeExpansionTests/otherShapesUntouched()"
+    ]
+  },
+  "noticeanswers": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeAppDelegatesCompletionExpansionTests/declaredAsyncMethods()",
+      "DistributeAppDelegatesCompletionExpansionTests/declaredCompletionMethods()",
+      "DistributeAppDelegatesCompletionExpansionTests/quickActionUnderTVOSCondition()",
+      "DistributeAppDelegatesCompletionExpansionTests/synchronousRemoteNotificationNotForwarded()",
+      "DistributeAppDelegatesDiagnosticTests/unnamedLaunchOptions()",
+      "DistributeAppDelegatesExpansionTests/attributeAlreadyThere()",
+      "DistributeAppDelegatesExpansionTests/declaresBoth()",
+      "DistributeAppDelegatesExpansionTests/declaresNeither()",
+      "DistributeAppDelegatesExpansionTests/declaresWillFinish()",
+      "DistributeAppDelegatesExpansionTests/methodInConditionalCompilation()",
+      "DistributeAppDelegatesExpansionTests/openDelegate()",
+      "DistributeAppDelegatesExpansionTests/otherMembersUntouched()",
+      "DistributeAppDelegatesExpansionTests/publicDelegate()",
+      "DistributeAppDelegatesHandledExpansionTests/declaredHandledEvents()",
+      "DistributeAppDelegatesNoticeExpansionTests/declaredNotices()",
+      "DistributeAppDelegatesNoticeExpansionTests/declaresEveryMethod()",
+      "DistributeAppDelegatesNoticeExpansionTests/otherShapesUntouched()"
+    ]
+  },
+  "dropsregistered": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeAppDelegatesCompletionExpansionTests/declaredAsyncMethods()",
+      "DistributeAppDelegatesCompletionExpansionTests/declaredCompletionMethods()",
+      "DistributeAppDelegatesCompletionExpansionTests/quickActionUnderTVOSCondition()",
+      "DistributeAppDelegatesCompletionExpansionTests/synchronousRemoteNotificationNotForwarded()",
+      "DistributeAppDelegatesDiagnosticTests/unnamedLaunchOptions()",
+      "DistributeAppDelegatesExpansionTests/attributeAlreadyThere()",
+      "DistributeAppDelegatesExpansionTests/declaresBoth()",
+      "DistributeAppDelegatesExpansionTests/declaresNeither()",
+      "DistributeAppDelegatesExpansionTests/declaresWillFinish()",
+      "DistributeAppDelegatesExpansionTests/methodInConditionalCompilation()",
+      "DistributeAppDelegatesExpansionTests/openDelegate()",
+      "DistributeAppDelegatesExpansionTests/otherMembersUntouched()",
+      "DistributeAppDelegatesExpansionTests/publicDelegate()",
+      "DistributeAppDelegatesHandledExpansionTests/declaredHandledEvents()",
+      "DistributeAppDelegatesNoticeExpansionTests/declaredNotices()",
+      "DistributeAppDelegatesNoticeExpansionTests/declaresEveryMethod()",
+      "DistributeAppDelegatesNoticeExpansionTests/otherShapesUntouched()"
+    ]
+  },
+  "dropsfailedtocontinue": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeAppDelegatesCompletionExpansionTests/declaredAsyncMethods()",
+      "DistributeAppDelegatesCompletionExpansionTests/declaredCompletionMethods()",
+      "DistributeAppDelegatesCompletionExpansionTests/quickActionUnderTVOSCondition()",
+      "DistributeAppDelegatesCompletionExpansionTests/synchronousRemoteNotificationNotForwarded()",
+      "DistributeAppDelegatesDiagnosticTests/unnamedLaunchOptions()",
+      "DistributeAppDelegatesExpansionTests/attributeAlreadyThere()",
+      "DistributeAppDelegatesExpansionTests/declaresBoth()",
+      "DistributeAppDelegatesExpansionTests/declaresNeither()",
+      "DistributeAppDelegatesExpansionTests/declaresWillFinish()",
+      "DistributeAppDelegatesExpansionTests/methodInConditionalCompilation()",
+      "DistributeAppDelegatesExpansionTests/openDelegate()",
+      "DistributeAppDelegatesExpansionTests/otherMembersUntouched()",
+      "DistributeAppDelegatesExpansionTests/publicDelegate()",
+      "DistributeAppDelegatesHandledExpansionTests/declaredHandledEvents()",
+      "DistributeAppDelegatesNoticeExpansionTests/declaredNotices()",
+      "DistributeAppDelegatesNoticeExpansionTests/declaresEveryMethod()",
+      "DistributeAppDelegatesNoticeExpansionTests/otherShapesUntouched()"
+    ]
+  },
+  "dropsdidupdate": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeAppDelegatesCompletionExpansionTests/declaredAsyncMethods()",
+      "DistributeAppDelegatesCompletionExpansionTests/declaredCompletionMethods()",
+      "DistributeAppDelegatesCompletionExpansionTests/quickActionUnderTVOSCondition()",
+      "DistributeAppDelegatesCompletionExpansionTests/synchronousRemoteNotificationNotForwarded()",
+      "DistributeAppDelegatesDiagnosticTests/unnamedLaunchOptions()",
+      "DistributeAppDelegatesExpansionTests/attributeAlreadyThere()",
+      "DistributeAppDelegatesExpansionTests/declaresBoth()",
+      "DistributeAppDelegatesExpansionTests/declaresNeither()",
+      "DistributeAppDelegatesExpansionTests/declaresWillFinish()",
+      "DistributeAppDelegatesExpansionTests/methodInConditionalCompilation()",
+      "DistributeAppDelegatesExpansionTests/openDelegate()",
+      "DistributeAppDelegatesExpansionTests/otherMembersUntouched()",
+      "DistributeAppDelegatesExpansionTests/publicDelegate()",
+      "DistributeAppDelegatesHandledExpansionTests/declaredHandledEvents()",
+      "DistributeAppDelegatesNoticeExpansionTests/declaredNotices()",
+      "DistributeAppDelegatesNoticeExpansionTests/declaresEveryMethod()",
+      "DistributeAppDelegatesNoticeExpansionTests/otherShapesUntouched()"
+    ]
+  },
+  "dropsfailedtoregister": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeAppDelegatesCompletionExpansionTests/declaredAsyncMethods()",
+      "DistributeAppDelegatesCompletionExpansionTests/declaredCompletionMethods()",
+      "DistributeAppDelegatesCompletionExpansionTests/quickActionUnderTVOSCondition()",
+      "DistributeAppDelegatesCompletionExpansionTests/synchronousRemoteNotificationNotForwarded()",
+      "DistributeAppDelegatesDiagnosticTests/unnamedLaunchOptions()",
+      "DistributeAppDelegatesExpansionTests/attributeAlreadyThere()",
+      "DistributeAppDelegatesExpansionTests/declaresBoth()",
+      "DistributeAppDelegatesExpansionTests/declaresNeither()",
+      "DistributeAppDelegatesExpansionTests/declaresWillFinish()",
+      "DistributeAppDelegatesExpansionTests/methodInConditionalCompilation()",
+      "DistributeAppDelegatesExpansionTests/openDelegate()",
+      "DistributeAppDelegatesExpansionTests/otherMembersUntouched()",
+      "DistributeAppDelegatesExpansionTests/publicDelegate()",
+      "DistributeAppDelegatesHandledExpansionTests/declaredHandledEvents()",
+      "DistributeAppDelegatesNoticeExpansionTests/declaredNotices()",
+      "DistributeAppDelegatesNoticeExpansionTests/declaresEveryMethod()",
+      "DistributeAppDelegatesNoticeExpansionTests/otherShapesUntouched()"
+    ]
+  },
+  "dropsfetch": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeAppDelegatesCompletionExpansionTests/declaredCompletionMethods()",
+      "DistributeAppDelegatesNoticeExpansionTests/declaresEveryMethod()"
+    ]
+  },
+  "addscompletionmethods": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeAppDelegatesCompletionExpansionTests/declaredAsyncMethods()",
+      "DistributeAppDelegatesCompletionExpansionTests/declaredCompletionMethods()",
+      "DistributeAppDelegatesCompletionExpansionTests/quickActionUnderTVOSCondition()",
+      "DistributeAppDelegatesCompletionExpansionTests/synchronousRemoteNotificationNotForwarded()",
+      "DistributeAppDelegatesDiagnosticTests/unnamedLaunchOptions()",
+      "DistributeAppDelegatesExpansionTests/attributeAlreadyThere()",
+      "DistributeAppDelegatesExpansionTests/declaresBoth()",
+      "DistributeAppDelegatesExpansionTests/declaresNeither()",
+      "DistributeAppDelegatesExpansionTests/declaresWillFinish()",
+      "DistributeAppDelegatesExpansionTests/methodInConditionalCompilation()",
+      "DistributeAppDelegatesExpansionTests/openDelegate()",
+      "DistributeAppDelegatesExpansionTests/otherMembersUntouched()",
+      "DistributeAppDelegatesExpansionTests/publicDelegate()",
+      "DistributeAppDelegatesHandledExpansionTests/declaredHandledEvents()",
+      "DistributeAppDelegatesNoticeExpansionTests/declaredNotices()",
+      "DistributeAppDelegatesNoticeExpansionTests/otherShapesUntouched()"
+    ]
+  },
+  "completionasnotice": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeAppDelegatesCompletionExpansionTests/declaredAsyncMethods()",
+      "DistributeAppDelegatesCompletionExpansionTests/declaredCompletionMethods()",
+      "DistributeAppDelegatesCompletionExpansionTests/quickActionUnderTVOSCondition()",
+      "DistributeAppDelegatesCompletionExpansionTests/synchronousRemoteNotificationNotForwarded()",
+      "DistributeAppDelegatesDiagnosticTests/unnamedLaunchOptions()",
+      "DistributeAppDelegatesExpansionTests/attributeAlreadyThere()",
+      "DistributeAppDelegatesExpansionTests/declaresBoth()",
+      "DistributeAppDelegatesExpansionTests/declaresNeither()",
+      "DistributeAppDelegatesExpansionTests/declaresWillFinish()",
+      "DistributeAppDelegatesExpansionTests/methodInConditionalCompilation()",
+      "DistributeAppDelegatesExpansionTests/openDelegate()",
+      "DistributeAppDelegatesExpansionTests/otherMembersUntouched()",
+      "DistributeAppDelegatesExpansionTests/publicDelegate()",
+      "DistributeAppDelegatesHandledExpansionTests/declaredHandledEvents()",
+      "DistributeAppDelegatesNoticeExpansionTests/declaredNotices()",
+      "DistributeAppDelegatesNoticeExpansionTests/declaresEveryMethod()",
+      "DistributeAppDelegatesNoticeExpansionTests/otherShapesUntouched()"
+    ]
+  },
+  "openurlrule": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeAppDelegatesCompletionExpansionTests/declaredAsyncMethods()",
+      "DistributeAppDelegatesCompletionExpansionTests/declaredCompletionMethods()",
+      "DistributeAppDelegatesCompletionExpansionTests/quickActionUnderTVOSCondition()",
+      "DistributeAppDelegatesCompletionExpansionTests/synchronousRemoteNotificationNotForwarded()",
+      "DistributeAppDelegatesDiagnosticTests/unnamedLaunchOptions()",
+      "DistributeAppDelegatesExpansionTests/attributeAlreadyThere()",
+      "DistributeAppDelegatesExpansionTests/declaresBoth()",
+      "DistributeAppDelegatesExpansionTests/declaresNeither()",
+      "DistributeAppDelegatesExpansionTests/declaresWillFinish()",
+      "DistributeAppDelegatesExpansionTests/methodInConditionalCompilation()",
+      "DistributeAppDelegatesExpansionTests/openDelegate()",
+      "DistributeAppDelegatesExpansionTests/otherMembersUntouched()",
+      "DistributeAppDelegatesExpansionTests/publicDelegate()",
+      "DistributeAppDelegatesNoticeExpansionTests/declaredNotices()",
+      "DistributeAppDelegatesNoticeExpansionTests/otherShapesUntouched()"
+    ]
+  },
+  "handledwithoutmethod": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeAppDelegatesCompletionExpansionTests/declaredAsyncMethods()",
+      "DistributeAppDelegatesCompletionExpansionTests/declaredCompletionMethods()",
+      "DistributeAppDelegatesCompletionExpansionTests/quickActionUnderTVOSCondition()",
+      "DistributeAppDelegatesCompletionExpansionTests/synchronousRemoteNotificationNotForwarded()",
+      "DistributeAppDelegatesDiagnosticTests/unnamedLaunchOptions()",
+      "DistributeAppDelegatesExpansionTests/attributeAlreadyThere()",
+      "DistributeAppDelegatesExpansionTests/declaresBoth()",
+      "DistributeAppDelegatesExpansionTests/declaresNeither()",
+      "DistributeAppDelegatesExpansionTests/declaresWillFinish()",
+      "DistributeAppDelegatesExpansionTests/methodInConditionalCompilation()",
+      "DistributeAppDelegatesExpansionTests/openDelegate()",
+      "DistributeAppDelegatesExpansionTests/otherMembersUntouched()",
+      "DistributeAppDelegatesExpansionTests/publicDelegate()",
+      "DistributeAppDelegatesHandledExpansionTests/declaredHandledEvents()",
+      "DistributeAppDelegatesNoticeExpansionTests/declaredNotices()",
+      "DistributeAppDelegatesNoticeExpansionTests/otherShapesUntouched()"
+    ]
+  },
+  "continuewithoutmethod": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeAppDelegatesCompletionExpansionTests/declaredAsyncMethods()",
+      "DistributeAppDelegatesCompletionExpansionTests/declaredCompletionMethods()",
+      "DistributeAppDelegatesCompletionExpansionTests/quickActionUnderTVOSCondition()",
+      "DistributeAppDelegatesCompletionExpansionTests/synchronousRemoteNotificationNotForwarded()",
+      "DistributeAppDelegatesExpansionTests/declaresNeither()",
+      "DistributeAppDelegatesExpansionTests/declaresWillFinish()",
+      "DistributeAppDelegatesExpansionTests/openDelegate()",
+      "DistributeAppDelegatesExpansionTests/otherMembersUntouched()",
+      "DistributeAppDelegatesExpansionTests/publicDelegate()",
+      "DistributeAppDelegatesNoticeExpansionTests/otherShapesUntouched()"
+    ]
+  },
+  "synthesizedreturn": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeAppDelegatesCompletionExpansionTests/declaredAsyncMethods()",
+      "DistributeAppDelegatesCompletionExpansionTests/declaredCompletionMethods()",
+      "DistributeAppDelegatesCompletionExpansionTests/quickActionUnderTVOSCondition()",
+      "DistributeAppDelegatesCompletionExpansionTests/synchronousRemoteNotificationNotForwarded()",
+      "DistributeAppDelegatesDiagnosticTests/unnamedLaunchOptions()",
+      "DistributeAppDelegatesExpansionTests/attributeAlreadyThere()",
+      "DistributeAppDelegatesExpansionTests/declaresBoth()",
+      "DistributeAppDelegatesExpansionTests/declaresNeither()",
+      "DistributeAppDelegatesExpansionTests/declaresWillFinish()",
+      "DistributeAppDelegatesExpansionTests/methodInConditionalCompilation()",
+      "DistributeAppDelegatesExpansionTests/openDelegate()",
+      "DistributeAppDelegatesExpansionTests/otherMembersUntouched()",
+      "DistributeAppDelegatesExpansionTests/publicDelegate()",
+      "DistributeAppDelegatesHandledExpansionTests/declaredHandledEvents()",
+      "DistributeAppDelegatesNoticeExpansionTests/declaredNotices()",
+      "DistributeAppDelegatesNoticeExpansionTests/otherShapesUntouched()",
+      "DistributeAppKitDelegatesExpansionTests/declaresNothing()",
+      "DistributeAppKitDelegatesExpansionTests/otherMethodsAreLeftAlone()",
+      "DistributeAppKitDelegatesExpansionTests/publicDelegate()"
+    ]
+  },
+  "forwardingappanswer": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeAppDelegatesCompletionExpansionTests/declaredAsyncMethods()",
+      "DistributeAppDelegatesCompletionExpansionTests/declaredCompletionMethods()",
+      "DistributeAppDelegatesCompletionExpansionTests/quickActionUnderTVOSCondition()",
+      "DistributeAppDelegatesCompletionExpansionTests/synchronousRemoteNotificationNotForwarded()",
+      "DistributeAppDelegatesDiagnosticTests/unnamedLaunchOptions()",
+      "DistributeAppDelegatesExpansionTests/attributeAlreadyThere()",
+      "DistributeAppDelegatesExpansionTests/declaresBoth()",
+      "DistributeAppDelegatesExpansionTests/declaresNeither()",
+      "DistributeAppDelegatesExpansionTests/declaresWillFinish()",
+      "DistributeAppDelegatesExpansionTests/methodInConditionalCompilation()",
+      "DistributeAppDelegatesExpansionTests/openDelegate()",
+      "DistributeAppDelegatesExpansionTests/otherMembersUntouched()",
+      "DistributeAppDelegatesExpansionTests/publicDelegate()",
+      "DistributeAppDelegatesHandledExpansionTests/declaredHandledEvents()",
+      "DistributeAppDelegatesNoticeExpansionTests/declaredNotices()",
+      "DistributeAppDelegatesNoticeExpansionTests/declaresEveryMethod()",
+      "DistributeAppDelegatesNoticeExpansionTests/otherShapesUntouched()",
+      "DistributeAppKitDelegatesExpansionTests/declaresEverything()",
+      "DistributeAppKitDelegatesExpansionTests/declaresNothing()",
+      "DistributeAppKitDelegatesExpansionTests/otherMethodsAreLeftAlone()",
+      "DistributeAppKitDelegatesExpansionTests/publicDelegate()"
+    ]
+  },
+  "forwardingterminateparty": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeAppKitDelegatesExpansionTests/declaresEverything()",
+      "DistributeAppKitDelegatesExpansionTests/declaresNothing()",
+      "DistributeAppKitDelegatesExpansionTests/otherMethodsAreLeftAlone()",
+      "DistributeAppKitDelegatesExpansionTests/publicDelegate()",
+      "DistributeWatchKitDelegatesExpansionTests/declaresEverything()",
+      "DistributeWatchKitDelegatesExpansionTests/declaresNothing()",
+      "DistributeWatchKitDelegatesExpansionTests/otherHandleMethodsAreLeftAlone()",
+      "DistributeWatchKitDelegatesExpansionTests/publicDelegate()",
+      "DistributeWatchKitDelegatesExpansionTests/qualifiedBackgroundTasks()",
+      "DistributeWatchKitDelegatesExpansionTests/typealiasedBackgroundTasks()"
+    ]
+  },
+  "forwardingappbody": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeAppDelegatesCompletionExpansionTests/declaredAsyncMethods()",
+      "DistributeAppDelegatesCompletionExpansionTests/declaredCompletionMethods()",
+      "DistributeAppDelegatesCompletionExpansionTests/quickActionUnderTVOSCondition()",
+      "DistributeAppDelegatesNoticeExpansionTests/declaresEveryMethod()"
+    ]
+  },
+  "forwardinglabels": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeAppDelegatesCompletionExpansionTests/declaredAsyncMethods()",
+      "DistributeAppDelegatesCompletionExpansionTests/declaredCompletionMethods()",
+      "DistributeAppDelegatesCompletionExpansionTests/quickActionUnderTVOSCondition()",
+      "DistributeAppDelegatesCompletionExpansionTests/synchronousRemoteNotificationNotForwarded()",
+      "DistributeAppDelegatesDiagnosticTests/unnamedLaunchOptions()",
+      "DistributeAppDelegatesExpansionTests/attributeAlreadyThere()",
+      "DistributeAppDelegatesExpansionTests/declaresBoth()",
+      "DistributeAppDelegatesExpansionTests/declaresNeither()",
+      "DistributeAppDelegatesExpansionTests/declaresWillFinish()",
+      "DistributeAppDelegatesExpansionTests/methodInConditionalCompilation()",
+      "DistributeAppDelegatesExpansionTests/openDelegate()",
+      "DistributeAppDelegatesExpansionTests/otherMembersUntouched()",
+      "DistributeAppDelegatesExpansionTests/publicDelegate()",
+      "DistributeAppDelegatesHandledExpansionTests/declaredHandledEvents()",
+      "DistributeAppDelegatesNoticeExpansionTests/declaredNotices()",
+      "DistributeAppDelegatesNoticeExpansionTests/declaresEveryMethod()",
+      "DistributeAppDelegatesNoticeExpansionTests/otherShapesUntouched()",
+      "DistributeAppKitDelegatesExpansionTests/declaresEverything()",
+      "DistributeSceneDelegatesExpansionTests/declaredMethods()",
+      "DistributeSceneDelegatesExpansionTests/declaresNone()",
+      "DistributeSceneDelegatesExpansionTests/publicDelegate()"
+    ]
+  },
+  "dropsappbody": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeAppDelegatesCompletionExpansionTests/declaredAsyncMethods()",
+      "DistributeAppDelegatesCompletionExpansionTests/declaredCompletionMethods()",
+      "DistributeAppDelegatesCompletionExpansionTests/quickActionUnderTVOSCondition()",
+      "DistributeAppDelegatesCompletionExpansionTests/synchronousRemoteNotificationNotForwarded()",
+      "DistributeAppDelegatesDiagnosticTests/unnamedLaunchOptions()",
+      "DistributeAppDelegatesExpansionTests/attributeAlreadyThere()",
+      "DistributeAppDelegatesExpansionTests/declaresBoth()",
+      "DistributeAppDelegatesExpansionTests/declaresNeither()",
+      "DistributeAppDelegatesExpansionTests/declaresWillFinish()",
+      "DistributeAppDelegatesExpansionTests/methodInConditionalCompilation()",
+      "DistributeAppDelegatesExpansionTests/openDelegate()",
+      "DistributeAppDelegatesExpansionTests/otherMembersUntouched()",
+      "DistributeAppDelegatesExpansionTests/publicDelegate()",
+      "DistributeAppDelegatesHandledExpansionTests/declaredHandledEvents()",
+      "DistributeAppDelegatesNoticeExpansionTests/declaredNotices()",
+      "DistributeAppDelegatesNoticeExpansionTests/declaresEveryMethod()",
+      "DistributeAppDelegatesNoticeExpansionTests/otherShapesUntouched()",
+      "DistributeAppKitDelegatesExpansionTests/declaresEverything()",
+      "DistributeAppKitDelegatesExpansionTests/declaresNothing()",
+      "DistributeAppKitDelegatesExpansionTests/otherMethodsAreLeftAlone()",
+      "DistributeAppKitDelegatesExpansionTests/publicDelegate()"
+    ]
+  },
+  "missingbodyanswer": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeAppDelegatesCompletionExpansionTests/declaredAsyncMethods()",
+      "DistributeAppDelegatesCompletionExpansionTests/declaredCompletionMethods()",
+      "DistributeAppDelegatesCompletionExpansionTests/quickActionUnderTVOSCondition()",
+      "DistributeAppDelegatesCompletionExpansionTests/synchronousRemoteNotificationNotForwarded()",
+      "DistributeAppDelegatesDiagnosticTests/unnamedLaunchOptions()",
+      "DistributeAppDelegatesExpansionTests/attributeAlreadyThere()",
+      "DistributeAppDelegatesExpansionTests/declaresBoth()",
+      "DistributeAppDelegatesExpansionTests/declaresNeither()",
+      "DistributeAppDelegatesExpansionTests/declaresWillFinish()",
+      "DistributeAppDelegatesExpansionTests/methodInConditionalCompilation()",
+      "DistributeAppDelegatesExpansionTests/openDelegate()",
+      "DistributeAppDelegatesExpansionTests/otherMembersUntouched()",
+      "DistributeAppDelegatesExpansionTests/publicDelegate()",
+      "DistributeAppDelegatesHandledExpansionTests/declaredHandledEvents()",
+      "DistributeAppDelegatesNoticeExpansionTests/declaredNotices()",
+      "DistributeAppDelegatesNoticeExpansionTests/otherShapesUntouched()",
+      "DistributeAppKitDelegatesExpansionTests/declaresNothing()",
+      "DistributeAppKitDelegatesExpansionTests/otherMethodsAreLeftAlone()",
+      "DistributeAppKitDelegatesExpansionTests/publicDelegate()"
+    ]
+  },
+  "appanswernotused": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeAppDelegatesCompletionExpansionTests/declaredAsyncMethods()",
+      "DistributeAppDelegatesCompletionExpansionTests/declaredCompletionMethods()",
+      "DistributeAppDelegatesCompletionExpansionTests/quickActionUnderTVOSCondition()",
+      "DistributeAppDelegatesCompletionExpansionTests/synchronousRemoteNotificationNotForwarded()",
+      "DistributeAppDelegatesDiagnosticTests/unnamedLaunchOptions()",
+      "DistributeAppDelegatesExpansionTests/attributeAlreadyThere()",
+      "DistributeAppDelegatesExpansionTests/declaresBoth()",
+      "DistributeAppDelegatesExpansionTests/declaresNeither()",
+      "DistributeAppDelegatesExpansionTests/declaresWillFinish()",
+      "DistributeAppDelegatesExpansionTests/methodInConditionalCompilation()",
+      "DistributeAppDelegatesExpansionTests/openDelegate()",
+      "DistributeAppDelegatesExpansionTests/otherMembersUntouched()",
+      "DistributeAppDelegatesExpansionTests/publicDelegate()",
+      "DistributeAppDelegatesHandledExpansionTests/declaredHandledEvents()",
+      "DistributeAppDelegatesNoticeExpansionTests/declaredNotices()",
+      "DistributeAppDelegatesNoticeExpansionTests/declaresEveryMethod()",
+      "DistributeAppDelegatesNoticeExpansionTests/otherShapesUntouched()",
+      "DistributeAppKitDelegatesExpansionTests/declaresEverything()",
+      "DistributeAppKitDelegatesExpansionTests/declaresNothing()",
+      "DistributeAppKitDelegatesExpansionTests/otherMethodsAreLeftAlone()",
+      "DistributeAppKitDelegatesExpansionTests/publicDelegate()"
+    ]
+  },
+  "parameterorder": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeAppDelegatesCompletionExpansionTests/declaredAsyncMethods()",
+      "DistributeAppDelegatesCompletionExpansionTests/declaredCompletionMethods()",
+      "DistributeAppDelegatesCompletionExpansionTests/quickActionUnderTVOSCondition()",
+      "DistributeAppDelegatesCompletionExpansionTests/synchronousRemoteNotificationNotForwarded()",
+      "DistributeAppDelegatesDiagnosticTests/unnamedLaunchOptions()",
+      "DistributeAppDelegatesExpansionTests/attributeAlreadyThere()",
+      "DistributeAppDelegatesExpansionTests/declaresBoth()",
+      "DistributeAppDelegatesExpansionTests/declaresNeither()",
+      "DistributeAppDelegatesExpansionTests/declaresWillFinish()",
+      "DistributeAppDelegatesExpansionTests/methodInConditionalCompilation()",
+      "DistributeAppDelegatesExpansionTests/openDelegate()",
+      "DistributeAppDelegatesExpansionTests/otherMembersUntouched()",
+      "DistributeAppDelegatesExpansionTests/publicDelegate()",
+      "DistributeAppDelegatesHandledExpansionTests/declaredHandledEvents()",
+      "DistributeAppDelegatesNoticeExpansionTests/declaredNotices()",
+      "DistributeAppDelegatesNoticeExpansionTests/declaresEveryMethod()",
+      "DistributeAppDelegatesNoticeExpansionTests/otherShapesUntouched()",
+      "DistributeAppKitDelegatesExpansionTests/declaresEverything()",
+      "DistributeSceneDelegatesExpansionTests/declaredMethods()",
+      "DistributeSceneDelegatesExpansionTests/declaresNone()",
+      "DistributeSceneDelegatesExpansionTests/publicDelegate()"
+    ]
+  },
+  "labelforname": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeAppDelegatesCompletionExpansionTests/declaredAsyncMethods()",
+      "DistributeAppDelegatesCompletionExpansionTests/declaredCompletionMethods()",
+      "DistributeAppDelegatesCompletionExpansionTests/quickActionUnderTVOSCondition()",
+      "DistributeAppDelegatesCompletionExpansionTests/synchronousRemoteNotificationNotForwarded()",
+      "DistributeAppDelegatesDiagnosticTests/unnamedLaunchOptions()",
+      "DistributeAppDelegatesExpansionTests/attributeAlreadyThere()",
+      "DistributeAppDelegatesExpansionTests/declaresBoth()",
+      "DistributeAppDelegatesExpansionTests/declaresNeither()",
+      "DistributeAppDelegatesExpansionTests/declaresWillFinish()",
+      "DistributeAppDelegatesExpansionTests/methodInConditionalCompilation()",
+      "DistributeAppDelegatesExpansionTests/openDelegate()",
+      "DistributeAppDelegatesExpansionTests/otherMembersUntouched()",
+      "DistributeAppDelegatesExpansionTests/publicDelegate()",
+      "DistributeAppDelegatesHandledExpansionTests/declaredHandledEvents()",
+      "DistributeAppDelegatesNoticeExpansionTests/declaredNotices()",
+      "DistributeAppDelegatesNoticeExpansionTests/declaresEveryMethod()",
+      "DistributeAppDelegatesNoticeExpansionTests/otherShapesUntouched()",
+      "DistributeAppKitDelegatesExpansionTests/declaresEverything()",
+      "DistributeAppKitDelegatesExpansionTests/declaresNothing()",
+      "DistributeAppKitDelegatesExpansionTests/otherMethodsAreLeftAlone()",
+      "DistributeAppKitDelegatesExpansionTests/publicDelegate()",
+      "DistributeSceneDelegatesExpansionTests/declaredMethods()",
+      "DistributeSceneDelegatesExpansionTests/declaresNone()",
+      "DistributeSceneDelegatesExpansionTests/publicDelegate()",
+      "DistributeWatchKitDelegatesExpansionTests/declaresEverything()",
+      "DistributeWatchKitDelegatesExpansionTests/declaresNothing()",
+      "DistributeWatchKitDelegatesExpansionTests/otherHandleMethodsAreLeftAlone()",
+      "DistributeWatchKitDelegatesExpansionTests/publicDelegate()",
+      "DistributeWatchKitDelegatesExpansionTests/qualifiedBackgroundTasks()",
+      "DistributeWatchKitDelegatesExpansionTests/typealiasedBackgroundTasks()"
+    ]
+  },
+  "answerasnotice": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeAppDelegatesCompletionExpansionTests/declaredAsyncMethods()",
+      "DistributeAppDelegatesCompletionExpansionTests/declaredCompletionMethods()",
+      "DistributeAppDelegatesCompletionExpansionTests/quickActionUnderTVOSCondition()",
+      "DistributeAppDelegatesCompletionExpansionTests/synchronousRemoteNotificationNotForwarded()",
+      "DistributeAppDelegatesDiagnosticTests/unnamedLaunchOptions()",
+      "DistributeAppDelegatesExpansionTests/attributeAlreadyThere()",
+      "DistributeAppDelegatesExpansionTests/declaresBoth()",
+      "DistributeAppDelegatesExpansionTests/declaresNeither()",
+      "DistributeAppDelegatesExpansionTests/declaresWillFinish()",
+      "DistributeAppDelegatesExpansionTests/methodInConditionalCompilation()",
+      "DistributeAppDelegatesExpansionTests/openDelegate()",
+      "DistributeAppDelegatesExpansionTests/otherMembersUntouched()",
+      "DistributeAppDelegatesExpansionTests/publicDelegate()",
+      "DistributeAppDelegatesHandledExpansionTests/declaredHandledEvents()",
+      "DistributeAppDelegatesNoticeExpansionTests/declaredNotices()",
+      "DistributeAppDelegatesNoticeExpansionTests/declaresEveryMethod()",
+      "DistributeAppDelegatesNoticeExpansionTests/otherShapesUntouched()",
+      "DistributeAppKitDelegatesExpansionTests/declaresEverything()",
+      "DistributeAppKitDelegatesExpansionTests/declaresNothing()",
+      "DistributeAppKitDelegatesExpansionTests/otherMethodsAreLeftAlone()",
+      "DistributeAppKitDelegatesExpansionTests/publicDelegate()"
+    ]
+  },
+  "completiondropsbody": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeAppDelegatesCompletionExpansionTests/declaredCompletionMethods()",
+      "DistributeAppDelegatesCompletionExpansionTests/quickActionUnderTVOSCondition()",
+      "DistributeAppDelegatesNoticeExpansionTests/declaresEveryMethod()"
+    ]
+  },
+  "completionfirstparameter": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeAppDelegatesCompletionExpansionTests/declaredCompletionMethods()",
+      "DistributeAppDelegatesCompletionExpansionTests/quickActionUnderTVOSCondition()",
+      "DistributeAppDelegatesNoticeExpansionTests/declaresEveryMethod()"
+    ]
+  },
+  "asyncanyeffects": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeAppDelegatesCompletionExpansionTests/synchronousRemoteNotificationNotForwarded()"
+    ]
+  },
+  "addsasyncmethods": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeAppDelegatesCompletionExpansionTests/declaredCompletionMethods()",
+      "DistributeAppDelegatesCompletionExpansionTests/quickActionUnderTVOSCondition()",
+      "DistributeAppDelegatesCompletionExpansionTests/synchronousRemoteNotificationNotForwarded()",
+      "DistributeAppDelegatesDiagnosticTests/unnamedLaunchOptions()",
+      "DistributeAppDelegatesExpansionTests/attributeAlreadyThere()",
+      "DistributeAppDelegatesExpansionTests/declaresBoth()",
+      "DistributeAppDelegatesExpansionTests/declaresNeither()",
+      "DistributeAppDelegatesExpansionTests/declaresWillFinish()",
+      "DistributeAppDelegatesExpansionTests/methodInConditionalCompilation()",
+      "DistributeAppDelegatesExpansionTests/openDelegate()",
+      "DistributeAppDelegatesExpansionTests/otherMembersUntouched()",
+      "DistributeAppDelegatesExpansionTests/publicDelegate()",
+      "DistributeAppDelegatesHandledExpansionTests/declaredHandledEvents()",
+      "DistributeAppDelegatesNoticeExpansionTests/declaredNotices()",
+      "DistributeAppDelegatesNoticeExpansionTests/declaresEveryMethod()",
+      "DistributeAppDelegatesNoticeExpansionTests/otherShapesUntouched()"
+    ]
+  },
+  "asyncfetchnotasync": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeAppDelegatesCompletionExpansionTests/declaredAsyncMethods()",
+      "DistributeAppDelegatesCompletionExpansionTests/synchronousRemoteNotificationNotForwarded()"
+    ]
+  },
+  "asyncdropsbody": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeAppDelegatesCompletionExpansionTests/declaredAsyncMethods()"
+    ]
+  },
+  "asyncreturnclause": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeAppDelegatesCompletionExpansionTests/declaredAsyncMethods()"
+    ]
+  },
+  "asyncnotreturned": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeAppDelegatesCompletionExpansionTests/declaredAsyncMethods()"
+    ]
+  },
+  "noticedropsbody": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeAppDelegatesNoticeExpansionTests/declaredNotices()",
+      "DistributeAppKitDelegatesExpansionTests/declaresEverything()",
+      "DistributeSceneDelegatesExpansionTests/declaredMethods()",
+      "DistributeWatchKitDelegatesExpansionTests/declaresEverything()",
+      "DistributeWatchKitDelegatesExpansionTests/qualifiedBackgroundTasks()"
+    ]
+  },
+  "noticebodynotcalled": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeAppDelegatesNoticeExpansionTests/declaredNotices()",
+      "DistributeAppKitDelegatesExpansionTests/declaresEverything()",
+      "DistributeSceneDelegatesExpansionTests/declaredMethods()",
+      "DistributeWatchKitDelegatesExpansionTests/declaresEverything()",
+      "DistributeWatchKitDelegatesExpansionTests/qualifiedBackgroundTasks()"
+    ]
+  },
+  "emptynoticenoforwarding": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeAppDelegatesCompletionExpansionTests/declaredAsyncMethods()",
+      "DistributeAppDelegatesCompletionExpansionTests/declaredCompletionMethods()",
+      "DistributeAppDelegatesCompletionExpansionTests/quickActionUnderTVOSCondition()",
+      "DistributeAppDelegatesCompletionExpansionTests/synchronousRemoteNotificationNotForwarded()",
+      "DistributeAppDelegatesDiagnosticTests/unnamedLaunchOptions()",
+      "DistributeAppDelegatesExpansionTests/attributeAlreadyThere()",
+      "DistributeAppDelegatesExpansionTests/declaresBoth()",
+      "DistributeAppDelegatesExpansionTests/declaresNeither()",
+      "DistributeAppDelegatesExpansionTests/declaresWillFinish()",
+      "DistributeAppDelegatesExpansionTests/methodInConditionalCompilation()",
+      "DistributeAppDelegatesExpansionTests/openDelegate()",
+      "DistributeAppDelegatesExpansionTests/otherMembersUntouched()",
+      "DistributeAppDelegatesExpansionTests/publicDelegate()",
+      "DistributeAppDelegatesHandledExpansionTests/declaredHandledEvents()",
+      "DistributeAppDelegatesNoticeExpansionTests/declaredNotices()",
+      "DistributeAppDelegatesNoticeExpansionTests/declaresEveryMethod()",
+      "DistributeAppDelegatesNoticeExpansionTests/otherShapesUntouched()",
+      "DistributeAppKitDelegatesExpansionTests/declaresEverything()",
+      "DistributeAppKitDelegatesExpansionTests/declaresNothing()",
+      "DistributeAppKitDelegatesExpansionTests/otherMethodsAreLeftAlone()",
+      "DistributeAppKitDelegatesExpansionTests/publicDelegate()",
+      "DistributeSceneDelegatesExpansionTests/declaredMethods()",
+      "DistributeSceneDelegatesExpansionTests/declaresNone()",
+      "DistributeSceneDelegatesExpansionTests/publicDelegate()",
+      "DistributeWatchKitDelegatesExpansionTests/declaresEverything()",
+      "DistributeWatchKitDelegatesExpansionTests/declaresNothing()",
+      "DistributeWatchKitDelegatesExpansionTests/otherHandleMethodsAreLeftAlone()",
+      "DistributeWatchKitDelegatesExpansionTests/publicDelegate()",
+      "DistributeWatchKitDelegatesExpansionTests/qualifiedBackgroundTasks()",
+      "DistributeWatchKitDelegatesExpansionTests/typealiasedBackgroundTasks()"
+    ]
+  },
+  "noticenoforwarding": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeAppDelegatesNoticeExpansionTests/declaredNotices()",
+      "DistributeAppKitDelegatesExpansionTests/declaresEverything()",
+      "DistributeSceneDelegatesExpansionTests/declaredMethods()",
+      "DistributeWatchKitDelegatesExpansionTests/declaresEverything()",
+      "DistributeWatchKitDelegatesExpansionTests/qualifiedBackgroundTasks()"
+    ]
+  },
+  "unchangednoforwarding": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeAppDelegatesCompletionExpansionTests/declaredAsyncMethods()",
+      "DistributeAppDelegatesCompletionExpansionTests/declaredCompletionMethods()",
+      "DistributeAppDelegatesCompletionExpansionTests/quickActionUnderTVOSCondition()",
+      "DistributeAppDelegatesCompletionExpansionTests/synchronousRemoteNotificationNotForwarded()",
+      "DistributeAppDelegatesDiagnosticTests/unnamedLaunchOptions()",
+      "DistributeAppDelegatesExpansionTests/attributeAlreadyThere()",
+      "DistributeAppDelegatesExpansionTests/declaresBoth()",
+      "DistributeAppDelegatesExpansionTests/declaresNeither()",
+      "DistributeAppDelegatesExpansionTests/declaresWillFinish()",
+      "DistributeAppDelegatesExpansionTests/methodInConditionalCompilation()",
+      "DistributeAppDelegatesExpansionTests/openDelegate()",
+      "DistributeAppDelegatesExpansionTests/otherMembersUntouched()",
+      "DistributeAppDelegatesExpansionTests/publicDelegate()",
+      "DistributeAppDelegatesHandledExpansionTests/declaredHandledEvents()",
+      "DistributeAppDelegatesNoticeExpansionTests/declaredNotices()",
+      "DistributeAppDelegatesNoticeExpansionTests/declaresEveryMethod()",
+      "DistributeAppDelegatesNoticeExpansionTests/otherShapesUntouched()",
+      "DistributeAppKitDelegatesExpansionTests/declaresEverything()",
+      "DistributeAppKitDelegatesExpansionTests/declaresNothing()",
+      "DistributeAppKitDelegatesExpansionTests/otherMethodsAreLeftAlone()",
+      "DistributeAppKitDelegatesExpansionTests/publicDelegate()",
+      "DistributeSceneDelegatesExpansionTests/declaredMethods()",
+      "DistributeSceneDelegatesExpansionTests/declaresNone()",
+      "DistributeSceneDelegatesExpansionTests/publicDelegate()",
+      "DistributeWatchKitDelegatesExpansionTests/declaresEverything()",
+      "DistributeWatchKitDelegatesExpansionTests/declaresNothing()",
+      "DistributeWatchKitDelegatesExpansionTests/otherHandleMethodsAreLeftAlone()",
+      "DistributeWatchKitDelegatesExpansionTests/publicDelegate()",
+      "DistributeWatchKitDelegatesExpansionTests/qualifiedBackgroundTasks()",
+      "DistributeWatchKitDelegatesExpansionTests/typealiasedBackgroundTasks()"
+    ]
+  },
+  "unnamedaccepted": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeAppDelegatesDiagnosticTests/unnamedApplication()",
+      "DistributeAppDelegatesDiagnosticTests/unnamedLaunchOptions()",
+      "DistributeSceneDelegatesExpansionTests/unnamedParameterRefused()"
+    ]
+  },
+  "anymethod": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeAppDelegatesDiagnosticTests/otherMethodRefused()",
+      "DistributeSceneDelegatesExpansionTests/otherMethodRefused()",
+      "DistributeWatchKitDelegatesExpansionTests/forwardingAttributeOnUserActivity()"
+    ]
+  },
+  "forwardingnotaclassmessage": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeAppDelegatesDiagnosticTests/enumRefused()",
+      "DistributeAppDelegatesDiagnosticTests/structRefused()",
+      "DistributeSceneDelegatesExpansionTests/structRefused()"
+    ]
+  },
+  "unnamedmessage": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeAppDelegatesDiagnosticTests/unnamedApplication()",
+      "DistributeAppDelegatesDiagnosticTests/unnamedLaunchOptions()",
+      "DistributeSceneDelegatesExpansionTests/unnamedParameterRefused()"
+    ]
+  },
+  "notforwardedmessage": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeAppDelegatesDiagnosticTests/initializerRefused()",
+      "DistributeAppDelegatesDiagnosticTests/otherMethodRefused()",
+      "DistributeSceneDelegatesExpansionTests/otherMethodRefused()",
+      "DistributeWatchKitDelegatesExpansionTests/forwardingAttributeOnUserActivity()"
+    ]
+  },
+  "nostoredmembers": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeSceneDelegatesExpansionTests/declaredMethods()",
+      "DistributeSceneDelegatesExpansionTests/declaresNone()",
+      "DistributeSceneDelegatesExpansionTests/publicDelegate()"
+    ]
+  },
+  "noavailability": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeSceneDelegatesExpansionTests/declaresNone()",
+      "DistributeSceneDelegatesExpansionTests/publicDelegate()"
+    ]
+  },
+  "fixedattribute": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeSceneDelegatesExpansionTests/declaredMethods()",
+      "DistributeSceneDelegatesExpansionTests/declaresNone()",
+      "DistributeSceneDelegatesExpansionTests/publicDelegate()"
+    ]
+  },
+  "scenekind": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributedSceneDelegateExpansionTests/declaredConformance()",
+      "DistributedSceneDelegateExpansionTests/finalClassAtFileScope()"
+    ]
+  },
+  "sceneconformance": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributedSceneDelegateExpansionTests/declaredConformance()",
+      "DistributedSceneDelegateExpansionTests/finalClassAtFileScope()"
+    ]
+  },
+  "scenedelegatedescription": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributedSceneDelegateExpansionTests/noSuperclassRefused()",
+      "DistributedSceneDelegateExpansionTests/structRefused()"
+    ]
+  },
+  "scenedistributetable": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeSceneDelegatesExpansionTests/declaredMethods()",
+      "DistributeSceneDelegatesExpansionTests/declaresNone()",
+      "DistributeSceneDelegatesExpansionTests/publicDelegate()",
+      "DistributeSceneDelegatesExpansionTests/structRefused()"
+    ]
+  },
+  "sceneforwardtable": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeSceneDelegatesExpansionTests/declaredMethods()",
+      "DistributeSceneDelegatesExpansionTests/declaresNone()",
+      "DistributeSceneDelegatesExpansionTests/otherMethodRefused()",
+      "DistributeSceneDelegatesExpansionTests/publicDelegate()",
+      "DistributeSceneDelegatesExpansionTests/unnamedParameterRefused()"
+    ]
+  },
+  "scenetable": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeSceneDelegatesExpansionTests/declaredMethods()",
+      "DistributeSceneDelegatesExpansionTests/declaresNone()",
+      "DistributeSceneDelegatesExpansionTests/publicDelegate()",
+      "DistributeSceneDelegatesExpansionTests/unnamedParameterRefused()"
+    ]
+  },
+  "scenelisteners": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeSceneDelegatesExpansionTests/declaredMethods()",
+      "DistributeSceneDelegatesExpansionTests/declaresNone()",
+      "DistributeSceneDelegatesExpansionTests/publicDelegate()"
+    ]
+  },
+  "scenenostorage": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeSceneDelegatesExpansionTests/declaredMethods()",
+      "DistributeSceneDelegatesExpansionTests/declaresNone()",
+      "DistributeSceneDelegatesExpansionTests/publicDelegate()"
+    ]
+  },
+  "sceneattribute": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeSceneDelegatesExpansionTests/declaredMethods()",
+      "DistributeSceneDelegatesExpansionTests/declaresNone()",
+      "DistributeSceneDelegatesExpansionTests/publicDelegate()"
+    ]
+  },
+  "scenedistributingname": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeSceneDelegatesExpansionTests/otherMethodRefused()"
+    ]
+  },
+  "scenedelegateword": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeSceneDelegatesExpansionTests/structRefused()"
+    ]
+  },
+  "scenemethodword": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeSceneDelegatesExpansionTests/otherMethodRefused()"
+    ]
+  },
+  "scenedropsconnect": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeSceneDelegatesExpansionTests/declaredMethods()",
+      "DistributeSceneDelegatesExpansionTests/declaresNone()",
+      "DistributeSceneDelegatesExpansionTests/publicDelegate()"
+    ]
+  },
+  "scenedropsdisconnect": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeSceneDelegatesExpansionTests/declaredMethods()",
+      "DistributeSceneDelegatesExpansionTests/declaresNone()",
+      "DistributeSceneDelegatesExpansionTests/publicDelegate()"
+    ]
+  },
+  "sceneconnectcreatesnone": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeSceneDelegatesExpansionTests/declaredMethods()",
+      "DistributeSceneDelegatesExpansionTests/declaresNone()",
+      "DistributeSceneDelegatesExpansionTests/publicDelegate()"
+    ]
+  },
+  "scenedisconnectreleasesnone": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeSceneDelegatesExpansionTests/declaredMethods()",
+      "DistributeSceneDelegatesExpansionTests/declaresNone()",
+      "DistributeSceneDelegatesExpansionTests/publicDelegate()"
+    ]
+  },
+  "sceneconnectafter": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeSceneDelegatesExpansionTests/declaredMethods()",
+      "DistributeSceneDelegatesExpansionTests/declaresNone()",
+      "DistributeSceneDelegatesExpansionTests/publicDelegate()"
+    ]
+  },
+  "scenereleasebefore": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeSceneDelegatesExpansionTests/declaredMethods()",
+      "DistributeSceneDelegatesExpansionTests/declaresNone()",
+      "DistributeSceneDelegatesExpansionTests/publicDelegate()"
+    ]
+  },
+  "scenedropsopenurl": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeSceneDelegatesExpansionTests/declaredMethods()",
+      "DistributeSceneDelegatesExpansionTests/declaresNone()",
+      "DistributeSceneDelegatesExpansionTests/publicDelegate()"
+    ]
+  },
+  "scenedropscontinue": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeSceneDelegatesExpansionTests/declaredMethods()",
+      "DistributeSceneDelegatesExpansionTests/declaresNone()",
+      "DistributeSceneDelegatesExpansionTests/publicDelegate()"
+    ]
+  },
+  "scenedropsgeometry": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeSceneDelegatesExpansionTests/declaredMethods()",
+      "DistributeSceneDelegatesExpansionTests/declaresNone()",
+      "DistributeSceneDelegatesExpansionTests/publicDelegate()"
+    ]
+  },
+  "scenegeometryavailability": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeSceneDelegatesExpansionTests/declaresNone()",
+      "DistributeSceneDelegatesExpansionTests/publicDelegate()"
+    ]
+  },
+  "sceneparametertype": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeSceneDelegatesExpansionTests/declaredMethods()",
+      "DistributeSceneDelegatesExpansionTests/declaresNone()"
+    ]
+  },
+  "scenenoticeanswers": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeSceneDelegatesExpansionTests/declaredMethods()",
+      "DistributeSceneDelegatesExpansionTests/declaresNone()",
+      "DistributeSceneDelegatesExpansionTests/publicDelegate()"
+    ]
+  },
+  "scenemethodanswers": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeSceneDelegatesExpansionTests/declaredMethods()",
+      "DistributeSceneDelegatesExpansionTests/declaresNone()",
+      "DistributeSceneDelegatesExpansionTests/publicDelegate()"
+    ]
+  },
+  "watchkind": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributedWatchKitDelegateExpansionTests/declaredConformance()",
+      "DistributedWatchKitDelegateExpansionTests/finalClassAtFileScope()"
+    ]
+  },
+  "watchdistributetable": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeWatchKitDelegatesExpansionTests/declaresEverything()",
+      "DistributeWatchKitDelegatesExpansionTests/declaresNothing()",
+      "DistributeWatchKitDelegatesExpansionTests/otherHandleMethodsAreLeftAlone()",
+      "DistributeWatchKitDelegatesExpansionTests/publicDelegate()",
+      "DistributeWatchKitDelegatesExpansionTests/qualifiedBackgroundTasks()",
+      "DistributeWatchKitDelegatesExpansionTests/typealiasedBackgroundTasks()"
+    ]
+  },
+  "watchforwardtable": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeWatchKitDelegatesExpansionTests/declaresEverything()",
+      "DistributeWatchKitDelegatesExpansionTests/declaresNothing()",
+      "DistributeWatchKitDelegatesExpansionTests/otherHandleMethodsAreLeftAlone()",
+      "DistributeWatchKitDelegatesExpansionTests/publicDelegate()",
+      "DistributeWatchKitDelegatesExpansionTests/qualifiedBackgroundTasks()",
+      "DistributeWatchKitDelegatesExpansionTests/typealiasedBackgroundTasks()"
+    ]
+  },
+  "watchtable": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeWatchKitDelegatesExpansionTests/declaresEverything()",
+      "DistributeWatchKitDelegatesExpansionTests/declaresNothing()",
+      "DistributeWatchKitDelegatesExpansionTests/otherHandleMethodsAreLeftAlone()",
+      "DistributeWatchKitDelegatesExpansionTests/publicDelegate()",
+      "DistributeWatchKitDelegatesExpansionTests/qualifiedBackgroundTasks()",
+      "DistributeWatchKitDelegatesExpansionTests/typealiasedBackgroundTasks()"
+    ]
+  },
+  "watchdropsnotice": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeWatchKitDelegatesExpansionTests/declaresEverything()",
+      "DistributeWatchKitDelegatesExpansionTests/declaresNothing()",
+      "DistributeWatchKitDelegatesExpansionTests/otherHandleMethodsAreLeftAlone()",
+      "DistributeWatchKitDelegatesExpansionTests/publicDelegate()",
+      "DistributeWatchKitDelegatesExpansionTests/qualifiedBackgroundTasks()",
+      "DistributeWatchKitDelegatesExpansionTests/typealiasedBackgroundTasks()"
+    ]
+  },
+  "watchdropshandle": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeWatchKitDelegatesExpansionTests/declaresEverything()",
+      "DistributeWatchKitDelegatesExpansionTests/declaresNothing()",
+      "DistributeWatchKitDelegatesExpansionTests/otherHandleMethodsAreLeftAlone()",
+      "DistributeWatchKitDelegatesExpansionTests/publicDelegate()",
+      "DistributeWatchKitDelegatesExpansionTests/qualifiedBackgroundTasks()",
+      "DistributeWatchKitDelegatesExpansionTests/typealiasedBackgroundTasks()"
+    ]
+  },
+  "watchhandletype": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeWatchKitDelegatesExpansionTests/declaresNothing()",
+      "DistributeWatchKitDelegatesExpansionTests/otherHandleMethodsAreLeftAlone()",
+      "DistributeWatchKitDelegatesExpansionTests/publicDelegate()",
+      "DistributeWatchKitDelegatesExpansionTests/typealiasedBackgroundTasks()"
+    ]
+  },
+  "watchhandleanswers": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeWatchKitDelegatesExpansionTests/declaresEverything()",
+      "DistributeWatchKitDelegatesExpansionTests/declaresNothing()",
+      "DistributeWatchKitDelegatesExpansionTests/otherHandleMethodsAreLeftAlone()",
+      "DistributeWatchKitDelegatesExpansionTests/publicDelegate()",
+      "DistributeWatchKitDelegatesExpansionTests/qualifiedBackgroundTasks()",
+      "DistributeWatchKitDelegatesExpansionTests/typealiasedBackgroundTasks()"
+    ]
+  },
+  "watchnoticeanswers": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeWatchKitDelegatesExpansionTests/declaresEverything()",
+      "DistributeWatchKitDelegatesExpansionTests/declaresNothing()",
+      "DistributeWatchKitDelegatesExpansionTests/otherHandleMethodsAreLeftAlone()",
+      "DistributeWatchKitDelegatesExpansionTests/publicDelegate()",
+      "DistributeWatchKitDelegatesExpansionTests/qualifiedBackgroundTasks()",
+      "DistributeWatchKitDelegatesExpansionTests/typealiasedBackgroundTasks()"
+    ]
+  },
+  "watchnoticetakesapplication": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeWatchKitDelegatesExpansionTests/declaresEverything()",
+      "DistributeWatchKitDelegatesExpansionTests/declaresNothing()",
+      "DistributeWatchKitDelegatesExpansionTests/otherHandleMethodsAreLeftAlone()",
+      "DistributeWatchKitDelegatesExpansionTests/publicDelegate()",
+      "DistributeWatchKitDelegatesExpansionTests/qualifiedBackgroundTasks()",
+      "DistributeWatchKitDelegatesExpansionTests/typealiasedBackgroundTasks()"
+    ]
+  },
+  "watchhandlenotoverloaded": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeWatchKitDelegatesExpansionTests/forwardingAttributeOnUserActivity()",
+      "DistributeWatchKitDelegatesExpansionTests/otherHandleMethodsAreLeftAlone()",
+      "DistributeWatchKitDelegatesExpansionTests/typealiasedBackgroundTasks()"
+    ]
+  },
+  "overloadignorestypes": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeWatchKitDelegatesExpansionTests/forwardingAttributeOnUserActivity()",
+      "DistributeWatchKitDelegatesExpansionTests/otherHandleMethodsAreLeftAlone()",
+      "DistributeWatchKitDelegatesExpansionTests/typealiasedBackgroundTasks()"
+    ]
+  },
+  "unqualifiedkeepsqualifiers": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeWatchKitDelegatesExpansionTests/declaresEverything()",
+      "DistributeWatchKitDelegatesExpansionTests/qualifiedBackgroundTasks()"
+    ]
+  },
+  "unqualifiedkeepsperiods": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributeWatchKitDelegatesExpansionTests/declaresEverything()",
+      "DistributeWatchKitDelegatesExpansionTests/qualifiedBackgroundTasks()"
+    ]
+  },
+  "processkind": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributedProcessDelegateExpansionTests/actorAtFileScope()",
+      "DistributedProcessDelegateExpansionTests/asyncInitAccepted()",
+      "DistributedProcessDelegateExpansionTests/declaredConformance()",
+      "DistributedProcessDelegateExpansionTests/finalClassInheritingInit()",
+      "DistributedProcessDelegateExpansionTests/finalClassWithoutSuperclass()",
+      "DistributedProcessDelegateExpansionTests/initInsideIfConfig()",
+      "DistributedProcessDelegateExpansionTests/structAtFileScope()",
+      "DistributedProcessDelegateExpansionTests/structDeclaringInit()"
+    ]
+  },
+  "processprotocol": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributedProcessDelegateExpansionTests/actorAtFileScope()",
+      "DistributedProcessDelegateExpansionTests/asyncInitAccepted()",
+      "DistributedProcessDelegateExpansionTests/declaredConformance()",
+      "DistributedProcessDelegateExpansionTests/finalClassInheritingInit()",
+      "DistributedProcessDelegateExpansionTests/finalClassWithoutSuperclass()",
+      "DistributedProcessDelegateExpansionTests/initInsideIfConfig()",
+      "DistributedProcessDelegateExpansionTests/structAtFileScope()",
+      "DistributedProcessDelegateExpansionTests/structDeclaringInit()"
+    ]
+  },
+  "processrecordmacro": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributedProcessDelegateExpansionTests/actorAtFileScope()",
+      "DistributedProcessDelegateExpansionTests/asyncInitAccepted()",
+      "DistributedProcessDelegateExpansionTests/declaredConformance()",
+      "DistributedProcessDelegateExpansionTests/finalClassInheritingInit()",
+      "DistributedProcessDelegateExpansionTests/finalClassWithoutSuperclass()",
+      "DistributedProcessDelegateExpansionTests/initInsideIfConfig()",
+      "DistributedProcessDelegateExpansionTests/structAtFileScope()",
+      "DistributedProcessDelegateExpansionTests/structDeclaringInit()"
+    ]
+  },
+  "processpeerchecks": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributedProcessDelegateDiagnosticTests/actorWithoutInitRefused()",
+      "DistributedProcessDelegateDiagnosticTests/classWithoutInitRefused()",
+      "DistributedProcessDelegateDiagnosticTests/defaultedParameterInitRefused()",
+      "DistributedProcessDelegateDiagnosticTests/enumRefused()",
+      "DistributedProcessDelegateDiagnosticTests/failableInitRefused()",
+      "DistributedProcessDelegateDiagnosticTests/nonFinalClassRefused()",
+      "DistributedProcessDelegateDiagnosticTests/propertyRefused()",
+      "DistributedProcessDelegateDiagnosticTests/protocolRefused()",
+      "DistributedProcessDelegateDiagnosticTests/structWithoutInitRefused()",
+      "DistributedProcessDelegateDiagnosticTests/throwingInitRefused()"
+    ]
+  },
+  "processextensionprotocols": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributedProcessDelegateExpansionTests/declaredConformance()"
+    ]
+  },
+  "processextensionchecks": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributedProcessDelegateDiagnosticTests/actorWithoutInitRefused()",
+      "DistributedProcessDelegateDiagnosticTests/classWithoutInitRefused()",
+      "DistributedProcessDelegateDiagnosticTests/defaultedParameterInitRefused()",
+      "DistributedProcessDelegateDiagnosticTests/enumRefused()",
+      "DistributedProcessDelegateDiagnosticTests/failableInitRefused()",
+      "DistributedProcessDelegateDiagnosticTests/nonFinalClassRefused()",
+      "DistributedProcessDelegateDiagnosticTests/structWithoutInitRefused()",
+      "DistributedProcessDelegateDiagnosticTests/throwingInitRefused()"
+    ]
+  },
+  "processextensionlinkersetschecks": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributedProcessDelegateDiagnosticTests/genericStructRefused()",
+      "DistributedProcessDelegateDiagnosticTests/localStructRefused()",
+      "DistributedProcessDelegateDiagnosticTests/structInGenericArgumentsExtensionRefused()"
+    ]
+  },
+  "processrefusesstruct": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributedProcessDelegateDiagnosticTests/defaultedParameterInitRefused()",
+      "DistributedProcessDelegateDiagnosticTests/failableInitRefused()",
+      "DistributedProcessDelegateDiagnosticTests/genericStructRefused()",
+      "DistributedProcessDelegateDiagnosticTests/localStructRefused()",
+      "DistributedProcessDelegateDiagnosticTests/structInGenericArgumentsExtensionRefused()",
+      "DistributedProcessDelegateDiagnosticTests/structWithoutInitRefused()",
+      "DistributedProcessDelegateDiagnosticTests/throwingInitRefused()",
+      "DistributedProcessDelegateExpansionTests/asyncInitAccepted()",
+      "DistributedProcessDelegateExpansionTests/declaredConformance()",
+      "DistributedProcessDelegateExpansionTests/initInsideIfConfig()",
+      "DistributedProcessDelegateExpansionTests/structAtFileScope()",
+      "DistributedProcessDelegateExpansionTests/structDeclaringInit()"
+    ]
+  },
+  "processrefusesactor": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributedProcessDelegateDiagnosticTests/actorWithoutInitRefused()",
+      "DistributedProcessDelegateExpansionTests/actorAtFileScope()"
+    ]
+  },
+  "processrefusesclass": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributedProcessDelegateDiagnosticTests/classWithoutInitRefused()",
+      "DistributedProcessDelegateDiagnosticTests/nonFinalClassRefused()",
+      "DistributedProcessDelegateExpansionTests/finalClassInheritingInit()",
+      "DistributedProcessDelegateExpansionTests/finalClassWithoutSuperclass()"
+    ]
+  },
+  "processnotfinal": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributedProcessDelegateDiagnosticTests/nonFinalClassRefused()"
+    ]
+  },
+  "processnoinitializer": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributedProcessDelegateDiagnosticTests/actorWithoutInitRefused()",
+      "DistributedProcessDelegateDiagnosticTests/classWithoutInitRefused()",
+      "DistributedProcessDelegateDiagnosticTests/defaultedParameterInitRefused()",
+      "DistributedProcessDelegateDiagnosticTests/failableInitRefused()",
+      "DistributedProcessDelegateDiagnosticTests/structWithoutInitRefused()",
+      "DistributedProcessDelegateDiagnosticTests/throwingInitRefused()"
+    ]
+  },
+  "processasyncinit": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributedProcessDelegateExpansionTests/asyncInitAccepted()"
+    ]
+  },
+  "processnotfinalnode": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributedProcessDelegateDiagnosticTests/nonFinalClassRefused()"
+    ]
+  },
+  "processnoinitializernode": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributedProcessDelegateDiagnosticTests/actorWithoutInitRefused()",
+      "DistributedProcessDelegateDiagnosticTests/classWithoutInitRefused()",
+      "DistributedProcessDelegateDiagnosticTests/defaultedParameterInitRefused()",
+      "DistributedProcessDelegateDiagnosticTests/failableInitRefused()",
+      "DistributedProcessDelegateDiagnosticTests/structWithoutInitRefused()",
+      "DistributedProcessDelegateDiagnosticTests/throwingInitRefused()"
+    ]
+  },
+  "processnotatypemessage": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributedProcessDelegateDiagnosticTests/enumRefused()",
+      "DistributedProcessDelegateDiagnosticTests/propertyRefused()",
+      "DistributedProcessDelegateDiagnosticTests/protocolRefused()"
+    ]
+  },
+  "processnotfinalmessage": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributedProcessDelegateDiagnosticTests/nonFinalClassRefused()"
+    ]
+  },
+  "processnoinitializermessage": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributedProcessDelegateDiagnosticTests/actorWithoutInitRefused()",
+      "DistributedProcessDelegateDiagnosticTests/classWithoutInitRefused()",
+      "DistributedProcessDelegateDiagnosticTests/defaultedParameterInitRefused()",
+      "DistributedProcessDelegateDiagnosticTests/failableInitRefused()",
+      "DistributedProcessDelegateDiagnosticTests/structWithoutInitRefused()",
+      "DistributedProcessDelegateDiagnosticTests/throwingInitRefused()"
+    ]
+  },
+  "activitykind": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributedActivityDelegateExpansionTests/declaredConformance()",
+      "DistributedActivityDelegateExpansionTests/finalClassAtFileScope()",
+      "DistributedActivityDelegateExpansionTests/structAtFileScope()",
+      "DistributedActivityDelegateExpansionTests/structWithInitAmongOthers()"
+    ]
+  },
+  "androidapplicationkind": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributedAndroidApplicationDelegateExpansionTests/declaredConformance()",
+      "DistributedAndroidApplicationDelegateExpansionTests/finalClassAtFileScope()",
+      "DistributedAndroidApplicationDelegateExpansionTests/structAtFileScope()",
+      "DistributedAndroidApplicationDelegateExpansionTests/structWithInitAmongOthers()"
+    ]
+  },
+  "activityprotocol": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributedActivityDelegateExpansionTests/declaredConformance()",
+      "DistributedActivityDelegateExpansionTests/finalClassAtFileScope()",
+      "DistributedActivityDelegateExpansionTests/structAtFileScope()",
+      "DistributedActivityDelegateExpansionTests/structWithInitAmongOthers()"
+    ]
+  },
+  "androidrecordmacro": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributedAndroidApplicationDelegateExpansionTests/declaredConformance()",
+      "DistributedAndroidApplicationDelegateExpansionTests/finalClassAtFileScope()",
+      "DistributedAndroidApplicationDelegateExpansionTests/structAtFileScope()",
+      "DistributedAndroidApplicationDelegateExpansionTests/structWithInitAmongOthers()"
+    ]
+  },
+  "activityrecordmacro": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributedActivityDelegateExpansionTests/declaredConformance()",
+      "DistributedActivityDelegateExpansionTests/finalClassAtFileScope()",
+      "DistributedActivityDelegateExpansionTests/structAtFileScope()",
+      "DistributedActivityDelegateExpansionTests/structWithInitAmongOthers()"
+    ]
+  },
+  "androidextensionprotocols": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributedActivityDelegateExpansionTests/declaredConformance()",
+      "DistributedAndroidApplicationDelegateExpansionTests/declaredConformance()",
+      "DistributedWindowsSessionDelegateExpansionTests/declaredConformance()"
+    ]
+  },
+  "androidextensionchecks": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributedActivityDelegateDiagnosticTests/actorRefused()",
+      "DistributedActivityDelegateDiagnosticTests/asyncInitRefused()",
+      "DistributedActivityDelegateDiagnosticTests/enumRefused()",
+      "DistributedActivityDelegateDiagnosticTests/finalClassWithoutInitRefused()",
+      "DistributedActivityDelegateDiagnosticTests/nonFinalClassRefused()",
+      "DistributedActivityDelegateDiagnosticTests/structWithoutInitRefused()",
+      "DistributedActivityDelegateDiagnosticTests/throwingInitRefused()",
+      "DistributedAndroidApplicationDelegateDiagnosticTests/actorRefused()",
+      "DistributedAndroidApplicationDelegateDiagnosticTests/asyncInitRefused()",
+      "DistributedAndroidApplicationDelegateDiagnosticTests/enumRefused()",
+      "DistributedAndroidApplicationDelegateDiagnosticTests/finalClassWithoutInitRefused()",
+      "DistributedAndroidApplicationDelegateDiagnosticTests/nonFinalClassRefused()",
+      "DistributedAndroidApplicationDelegateDiagnosticTests/structWithoutInitRefused()",
+      "DistributedAndroidApplicationDelegateDiagnosticTests/throwingInitRefused()",
+      "DistributedWindowsSessionDelegateDiagnosticTests/actorRefused()",
+      "DistributedWindowsSessionDelegateDiagnosticTests/asyncInitRefused()",
+      "DistributedWindowsSessionDelegateDiagnosticTests/enumRefused()",
+      "DistributedWindowsSessionDelegateDiagnosticTests/finalClassWithoutInitRefused()",
+      "DistributedWindowsSessionDelegateDiagnosticTests/nonFinalClassRefused()",
+      "DistributedWindowsSessionDelegateDiagnosticTests/structWithoutInitRefused()",
+      "DistributedWindowsSessionDelegateDiagnosticTests/throwingInitRefused()"
+    ]
+  },
+  "androidrefusesstruct": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributedActivityDelegateDiagnosticTests/asyncInitRefused()",
+      "DistributedActivityDelegateDiagnosticTests/genericStructRefused()",
+      "DistributedActivityDelegateDiagnosticTests/localStructRefused()",
+      "DistributedActivityDelegateDiagnosticTests/structWithoutInitRefused()",
+      "DistributedActivityDelegateDiagnosticTests/throwingInitRefused()",
+      "DistributedActivityDelegateExpansionTests/structAtFileScope()",
+      "DistributedActivityDelegateExpansionTests/structWithInitAmongOthers()",
+      "DistributedAndroidApplicationDelegateDiagnosticTests/asyncInitRefused()",
+      "DistributedAndroidApplicationDelegateDiagnosticTests/genericStructRefused()",
+      "DistributedAndroidApplicationDelegateDiagnosticTests/localStructRefused()",
+      "DistributedAndroidApplicationDelegateDiagnosticTests/structWithoutInitRefused()",
+      "DistributedAndroidApplicationDelegateDiagnosticTests/throwingInitRefused()",
+      "DistributedAndroidApplicationDelegateExpansionTests/structAtFileScope()",
+      "DistributedAndroidApplicationDelegateExpansionTests/structWithInitAmongOthers()",
+      "DistributedWindowsSessionDelegateDiagnosticTests/asyncInitRefused()",
+      "DistributedWindowsSessionDelegateDiagnosticTests/genericStructRefused()",
+      "DistributedWindowsSessionDelegateDiagnosticTests/localStructRefused()",
+      "DistributedWindowsSessionDelegateDiagnosticTests/structWithoutInitRefused()",
+      "DistributedWindowsSessionDelegateDiagnosticTests/throwingInitRefused()",
+      "DistributedWindowsSessionDelegateExpansionTests/structAtFileScope()",
+      "DistributedWindowsSessionDelegateExpansionTests/structWithInitAmongOthers()"
+    ]
+  },
+  "androidrefusesclass": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributedActivityDelegateDiagnosticTests/finalClassWithoutInitRefused()",
+      "DistributedActivityDelegateDiagnosticTests/nonFinalClassRefused()",
+      "DistributedActivityDelegateExpansionTests/declaredConformance()",
+      "DistributedActivityDelegateExpansionTests/finalClassAtFileScope()",
+      "DistributedAndroidApplicationDelegateDiagnosticTests/finalClassWithoutInitRefused()",
+      "DistributedAndroidApplicationDelegateDiagnosticTests/nonFinalClassRefused()",
+      "DistributedAndroidApplicationDelegateExpansionTests/declaredConformance()",
+      "DistributedAndroidApplicationDelegateExpansionTests/finalClassAtFileScope()",
+      "DistributedWindowsSessionDelegateDiagnosticTests/finalClassWithoutInitRefused()",
+      "DistributedWindowsSessionDelegateDiagnosticTests/nonFinalClassRefused()",
+      "DistributedWindowsSessionDelegateExpansionTests/declaredConformance()",
+      "DistributedWindowsSessionDelegateExpansionTests/finalClassAtFileScope()"
+    ]
+  },
+  "androidnotfinal": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributedActivityDelegateDiagnosticTests/nonFinalClassRefused()",
+      "DistributedAndroidApplicationDelegateDiagnosticTests/nonFinalClassRefused()",
+      "DistributedWindowsSessionDelegateDiagnosticTests/nonFinalClassRefused()"
+    ]
+  },
+  "androidnoinitializer": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributedActivityDelegateDiagnosticTests/asyncInitRefused()",
+      "DistributedActivityDelegateDiagnosticTests/finalClassWithoutInitRefused()",
+      "DistributedActivityDelegateDiagnosticTests/structWithoutInitRefused()",
+      "DistributedActivityDelegateDiagnosticTests/throwingInitRefused()",
+      "DistributedAndroidApplicationDelegateDiagnosticTests/asyncInitRefused()",
+      "DistributedAndroidApplicationDelegateDiagnosticTests/finalClassWithoutInitRefused()",
+      "DistributedAndroidApplicationDelegateDiagnosticTests/structWithoutInitRefused()",
+      "DistributedAndroidApplicationDelegateDiagnosticTests/throwingInitRefused()",
+      "DistributedWindowsSessionDelegateDiagnosticTests/asyncInitRefused()",
+      "DistributedWindowsSessionDelegateDiagnosticTests/finalClassWithoutInitRefused()",
+      "DistributedWindowsSessionDelegateDiagnosticTests/structWithoutInitRefused()",
+      "DistributedWindowsSessionDelegateDiagnosticTests/throwingInitRefused()"
+    ]
+  },
+  "androidasyncinit": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributedActivityDelegateDiagnosticTests/asyncInitRefused()",
+      "DistributedAndroidApplicationDelegateDiagnosticTests/asyncInitRefused()",
+      "DistributedWindowsSessionDelegateDiagnosticTests/asyncInitRefused()"
+    ]
+  },
+  "androidnotfinalnode": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributedActivityDelegateDiagnosticTests/nonFinalClassRefused()",
+      "DistributedAndroidApplicationDelegateDiagnosticTests/nonFinalClassRefused()",
+      "DistributedWindowsSessionDelegateDiagnosticTests/nonFinalClassRefused()"
+    ]
+  },
+  "androidnotastructmessage": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributedActivityDelegateDiagnosticTests/actorRefused()",
+      "DistributedActivityDelegateDiagnosticTests/enumRefused()",
+      "DistributedActivityDelegateDiagnosticTests/protocolRefused()",
+      "DistributedAndroidApplicationDelegateDiagnosticTests/actorRefused()",
+      "DistributedAndroidApplicationDelegateDiagnosticTests/enumRefused()",
+      "DistributedAndroidApplicationDelegateDiagnosticTests/protocolRefused()",
+      "DistributedWindowsSessionDelegateDiagnosticTests/actorRefused()",
+      "DistributedWindowsSessionDelegateDiagnosticTests/enumRefused()",
+      "DistributedWindowsSessionDelegateDiagnosticTests/protocolRefused()"
+    ]
+  },
+  "androidnotfinalmessage": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributedActivityDelegateDiagnosticTests/nonFinalClassRefused()",
+      "DistributedAndroidApplicationDelegateDiagnosticTests/nonFinalClassRefused()",
+      "DistributedWindowsSessionDelegateDiagnosticTests/nonFinalClassRefused()"
+    ]
+  },
+  "windowssessionkind": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributedWindowsSessionDelegateExpansionTests/declaredConformance()",
+      "DistributedWindowsSessionDelegateExpansionTests/finalClassAtFileScope()",
+      "DistributedWindowsSessionDelegateExpansionTests/structAtFileScope()",
+      "DistributedWindowsSessionDelegateExpansionTests/structWithInitAmongOthers()"
+    ]
+  },
+  "windowssessionprotocol": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributedWindowsSessionDelegateExpansionTests/declaredConformance()",
+      "DistributedWindowsSessionDelegateExpansionTests/finalClassAtFileScope()",
+      "DistributedWindowsSessionDelegateExpansionTests/structAtFileScope()",
+      "DistributedWindowsSessionDelegateExpansionTests/structWithInitAmongOthers()"
+    ]
+  },
+  "windowssessionrecordmacro": {
+    "//Tests/DistributedAppLifecycleMacrosTests:DistributedAppLifecycleMacrosTests": [
+      "DistributedWindowsSessionDelegateExpansionTests/declaredConformance()",
+      "DistributedWindowsSessionDelegateExpansionTests/finalClassAtFileScope()",
+      "DistributedWindowsSessionDelegateExpansionTests/structAtFileScope()",
+      "DistributedWindowsSessionDelegateExpansionTests/structWithInitAmongOthers()"
+    ]
+  }
+}

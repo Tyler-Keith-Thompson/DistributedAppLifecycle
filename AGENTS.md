@@ -103,8 +103,8 @@ Every shell command gets a timeout. macOS has no `timeout`; use
 | `just build` / `just test` | Build / test everything (debug) |
 | `bazel test //Tests/XTests` | One test target (`just test-one //Tests/XTests`) |
 | `just filter <pattern>` | Tests whose name matches |
-| `just mutate <Module> [--all]` | Mutation testing: every planted bug in `scripts/mutants/<Module>.py` must be caught |
-| `just wasi-test [-c release] [--targets X,Y]` | SwiftPM tests on wasm32-wasi under wasmtime: a 32-bit `Int` |
+| `just mutate <Module> [--all]` | Mutation testing through Bazel: every planted bug in `scripts/mutants/<Module>.py` must be caught; caught ones stay cached, pinned to their tests in `<Module>.pins.json` |
+| `just wasi-test [-c release] [--targets X,Y \| --executables [A,B]]` | SwiftPM tests on wasm32-wasi under wasmtime: a 32-bit `Int`; `--executables` runs `WASI_EXECUTABLES` alone |
 | `just examples-test`, `just example-ios` / `-mac` / `-visionos` / `-watchos`, `just examples` | The examples' tests (SwiftPM, in `Examples/`); build one Apple example app; every app, then the tests |
 | `just android`, `just android-test [--avd X]` | The Android app's debug APK; its instrumented tests on the one device `adb` lists, else on an emulator booted without a window |
 | `just windows` | The Windows CI job on the committed HEAD, through a `windows-check/` branch it deletes afterwards; its log when it fails |
@@ -160,10 +160,13 @@ CI runs the same script in `.github/workflows/WASI.yml`.
 ## Building blocks
 
 The owner's own libraries come first under "Don't reinvent the wheel" (House rules), before
-hand-written code or a third-party package for the same job: Grafluent (graphs and their
-algorithms), GrafluentCollections (sorted and prefix-sum collections), SwiftPRNG (seeded
-randomness), DependencyInjection and Afluent (async pipelines).
-`docs/agents/building-blocks.md` says what each holds, its products and how to add one.
+hand-written code or a third-party package for the same job. Each session starts with the list of
+them, found on GitHub by a SessionStart hook (`scripts/building_blocks.py`), with each one's
+products and status; check it before writing anything general (a data structure, a client, a state
+store, an analytics or flag layer). `docs/agents/building-blocks.md` says how a library is found and
+how to depend on one.
+Every project leans on DependencyInjection and Afluent (Seams and composition) and SwiftPRNG (seeded
+tests).
 
 Their conventions carry over: value types, typed errors, tests with Swift Testing.
 
@@ -184,9 +187,11 @@ have.
    - a property test against a naive reference (`swift-property-based`).
    - planted bugs in `scripts/mutants/<Module>.py` for the new code, then `just mutate <Module>`:
      every mutant caught, or a note in the spec on why a survivor is equivalent. A new module
-     gets a spec of its own, copied from `Greetings.py`. A simulator test target in the spec's
-     `TESTS` runs through Bazel, in a copy of the workspace, for the mutants the Mac tests let
-     through, so a mutant in code under `#if canImport(UIKit)` is caught there.
+     gets a spec of its own, copied from `Greetings.py`. Each mutant is a Bazel test that runs
+     the spec's `TESTS`, simulator targets included, so a mutant in code under
+     `#if canImport(UIKit)` is caught there. Commit `scripts/mutants/<Module>.pins.json`, the
+     tests that caught each mutant: a later run reruns a mutant only when what its tests are
+     built from changed, and then only those tests.
 3. **A README example**, if the feature changes how the package is introduced, copied verbatim
    into `Tests/DistributedAppLifecycleTests`.
 

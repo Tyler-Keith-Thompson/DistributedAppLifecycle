@@ -1,0 +1,136 @@
+{
+  "productionkind": {
+    "//Tests/ProcessListenersTests:ProcessListenersTests": [
+      "ProcessSignalTests/signalStopsTheProcess(_:)"
+    ]
+  },
+  "listenertypeskind": {
+    "//Tests/ProcessListenersTests:ProcessListenersTests": [
+      "DistributedProcessLifecycleTests/listenerTypesHoldsTheMarkedTypes()"
+    ]
+  },
+  "productiondropssighup": {
+    "//Tests/ProcessListenersTests:ProcessListenersTests": [
+      "ProcessSignalTests/signalStopsTheProcess(_:)"
+    ]
+  },
+  "traps": {
+    "//Tests/ProcessListenersTests:ProcessListenersTests": [
+      "ProcessSignalTests/signalStopsTheProcess(_:)"
+    ]
+  },
+  "dropsexit": {
+    "//Tests/ProcessListenersTests:ProcessListenersTests": [
+      "DistributedProcessLifecyclePropertyTests/anyReleaseOrderMatchesTheReference()",
+      "DistributedProcessLifecycleTests/cancellationIsAStopRequest()",
+      "DistributedProcessLifecycleTests/cancelledBeforeStarting()",
+      "DistributedProcessLifecycleTests/emptyListenerUsesTheDefaults()",
+      "DistributedProcessLifecycleTests/everyInitBeforeAnyEvent()",
+      "DistributedProcessLifecycleTests/gracefulShutdownBeforeTheRun()",
+      "DistributedProcessLifecycleTests/gracefulShutdownInOrder()",
+      "DistributedProcessLifecycleTests/laterEventsReadNoRecordAgain()",
+      "DistributedProcessLifecycleTests/stopCompletesAfterBothListeners(releaseOrder:)",
+      "ProcessSignalTests/signalStopsTheProcess(_:)"
+    ]
+  },
+  "exitfirst": {
+    "//Tests/ProcessListenersTests:ProcessListenersTests": [
+      "DistributedProcessLifecyclePropertyTests/anyReleaseOrderMatchesTheReference()",
+      "DistributedProcessLifecycleTests/cancellationIsAStopRequest()",
+      "DistributedProcessLifecycleTests/cancelledBeforeStarting()",
+      "DistributedProcessLifecycleTests/emptyListenerUsesTheDefaults()",
+      "DistributedProcessLifecycleTests/everyInitBeforeAnyEvent()",
+      "DistributedProcessLifecycleTests/gracefulShutdownBeforeTheRun()",
+      "DistributedProcessLifecycleTests/gracefulShutdownInOrder()",
+      "DistributedProcessLifecycleTests/laterEventsReadNoRecordAgain()",
+      "DistributedProcessLifecycleTests/stopCompletesAfterBothListeners(releaseOrder:)",
+      "ProcessSignalTests/signalStopsTheProcess(_:)"
+    ]
+  },
+  "stoprecreates": {
+    "//Tests/ProcessListenersTests:ProcessListenersTests": [
+      "DistributedProcessLifecyclePropertyTests/anyReleaseOrderMatchesTheReference()",
+      "DistributedProcessLifecycleTests/cancellationIsAStopRequest()",
+      "DistributedProcessLifecycleTests/cancelledBeforeStarting()",
+      "DistributedProcessLifecycleTests/emptyListenerUsesTheDefaults()",
+      "DistributedProcessLifecycleTests/everyInitBeforeAnyEvent()",
+      "DistributedProcessLifecycleTests/gracefulShutdownBeforeTheRun()",
+      "DistributedProcessLifecycleTests/gracefulShutdownInOrder()",
+      "DistributedProcessLifecycleTests/laterEventsReadNoRecordAgain()",
+      "DistributedProcessLifecycleTests/stopCompletesAfterBothListeners(releaseOrder:)",
+      "ProcessSignalTests/signalStopsTheProcess(_:)"
+    ]
+  },
+  "exitrecreates": {
+    "//Tests/ProcessListenersTests:ProcessListenersTests": [
+      "DistributedProcessLifecyclePropertyTests/anyReleaseOrderMatchesTheReference()",
+      "DistributedProcessLifecycleTests/cancellationIsAStopRequest()",
+      "DistributedProcessLifecycleTests/cancelledBeforeStarting()",
+      "DistributedProcessLifecycleTests/emptyListenerUsesTheDefaults()",
+      "DistributedProcessLifecycleTests/everyInitBeforeAnyEvent()",
+      "DistributedProcessLifecycleTests/gracefulShutdownBeforeTheRun()",
+      "DistributedProcessLifecycleTests/gracefulShutdownInOrder()",
+      "DistributedProcessLifecycleTests/laterEventsReadNoRecordAgain()",
+      "DistributedProcessLifecycleTests/stopCompletesAfterBothListeners(releaseOrder:)",
+      "ProcessSignalTests/signalStopsTheProcess(_:)"
+    ]
+  },
+  "followrereads": {
+    "//Tests/ProcessListenersTests:ProcessListenersTests": [
+      "DistributedProcessLifecyclePropertyTests/anyReleaseOrderMatchesTheReference()",
+      "DistributedProcessLifecycleTests/cancellationIsAStopRequest()",
+      "DistributedProcessLifecycleTests/cancelledBeforeStarting()",
+      "DistributedProcessLifecycleTests/emptyListenerUsesTheDefaults()",
+      "DistributedProcessLifecycleTests/everyInitBeforeAnyEvent()",
+      "DistributedProcessLifecycleTests/gracefulShutdownBeforeTheRun()",
+      "DistributedProcessLifecycleTests/gracefulShutdownInOrder()",
+      "DistributedProcessLifecycleTests/laterEventsReadNoRecordAgain()",
+      "DistributedProcessLifecycleTests/stopCompletesAfterBothListeners(releaseOrder:)",
+      "ProcessSignalTests/signalStopsTheProcess(_:)"
+    ]
+  },
+  "cancellationreason": {
+    "//Tests/ProcessListenersTests:ProcessListenersTests": [
+      "DistributedProcessLifecycleTests/cancellationIsAStopRequest()",
+      "DistributedProcessLifecycleTests/cancelledBeforeStarting()"
+    ]
+  },
+  "gracefulreason": {
+    "//Tests/ProcessListenersTests:ProcessListenersTests": [
+      "DistributedProcessLifecyclePropertyTests/anyReleaseOrderMatchesTheReference()",
+      "DistributedProcessLifecycleTests/emptyListenerUsesTheDefaults()",
+      "DistributedProcessLifecycleTests/gracefulShutdownBeforeTheRun()",
+      "DistributedProcessLifecycleTests/gracefulShutdownInOrder()",
+      "DistributedProcessLifecycleTests/laterEventsReadNoRecordAgain()",
+      "DistributedProcessLifecycleTests/stopCompletesAfterBothListeners(releaseOrder:)"
+    ]
+  },
+  "sigtermreason": {
+    "//Tests/ProcessListenersTests:ProcessListenersTests": [
+      "ProcessSignalTests/signalStopsTheProcess(_:)"
+    ]
+  },
+  "sigintreason": {
+    "//Tests/ProcessListenersTests:ProcessListenersTests": [
+      "ProcessSignalTests/signalStopsTheProcess(_:)"
+    ]
+  },
+  "sighupreason": {
+    "//Tests/ProcessListenersTests:ProcessListenersTests": [
+      "ProcessSignalTests/signalStopsTheProcess(_:)"
+    ]
+  },
+  "ignoressignal": {
+    "//Tests/ProcessListenersTests:ProcessListenersTests": [
+      "ProcessSignalTests/signalStopsTheProcess(_:)"
+    ]
+  },
+  "unawaited": {
+    "//Tests/ProcessListenersTests:ProcessListenersTests": [
+      "DistributedProcessLifecyclePropertyTests/anyReleaseOrderMatchesTheReference()",
+      "DistributedProcessLifecycleTests/emptyListenerUsesTheDefaults()",
+      "DistributedProcessLifecycleTests/gracefulShutdownBeforeTheRun()",
+      "DistributedProcessLifecycleTests/stopCompletesAfterBothListeners(releaseOrder:)"
+    ]
+  }
+}

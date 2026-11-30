@@ -1,0 +1,250 @@
+{
+  "activitykind": {
+    "//Tests/AndroidListenersTests:AndroidListenersTests": [
+      "AndroidListenerMacroTests/activityListenersReadTheProductionKind()"
+    ]
+  },
+  "applicationkind": {
+    "//Tests/AndroidListenersTests:AndroidListenersTests": [
+      "AndroidListenerMacroTests/applicationListenersReadTheProductionKind()"
+    ]
+  },
+  "activitylistenertypeskind": {
+    "//Tests/AndroidListenersTests:AndroidListenersTests": [
+      "AndroidListenerMacroTests/activityListenerTypesHoldTheMarkedTypes()"
+    ]
+  },
+  "applicationlistenertypeskind": {
+    "//Tests/AndroidListenersTests:AndroidListenersTests": [
+      "AndroidListenerMacroTests/applicationListenerTypesHoldTheMarkedTypes()"
+    ]
+  },
+  "sharedlisteners": {
+    "//Tests/AndroidListenersTests:AndroidListenersTests": [
+      "ActivityListenersPropertyTests/callbacksMatchTheReference()",
+      "ActivityListenersTests/activitiesGetSeparateListeners()",
+      "ActivityListenersTests/createdReachesEveryListener()",
+      "ActivityListenersTests/destroyedReachesEveryListener()",
+      "ActivityListenersTests/eachEventReachesEveryListener(event:)",
+      "ActivityListenersTests/eventReachesOnlyItsActivity(event:)",
+      "ActivityListenersTests/releaseFreesOnlyThatActivitysListeners()",
+      "ActivityListenersTests/silentListenerLivesWithItsActivity()",
+      "InstanceStateForwardingTests/eachListenerGetsItsOwnKeys()",
+      "InstanceStateForwardingTests/foreignKeysGiveAnEmptyState()",
+      "InstanceStateForwardingTests/noSavedStateIsNil()",
+      "InstanceStateForwardingTests/saveAsksEveryListener()"
+    ]
+  },
+  "activityreadsfull": {
+    "//Tests/AndroidListenersTests:AndroidListenersTests": [
+      "ActivityListenersTests/laterActivityReadsNoRecordAgain()"
+    ]
+  },
+  "activityrereads": {
+    "//Tests/AndroidListenersTests:AndroidListenersTests": [
+      "ActivityListenersPropertyTests/callbacksMatchTheReference()",
+      "ActivityListenersTests/activitiesGetSeparateListeners()",
+      "ActivityListenersTests/createAgainReplacesListeners()",
+      "ActivityListenersTests/followingAfterCreateReadsNoRecordAgain()",
+      "ActivityListenersTests/laterActivityReadsNoRecordAgain()"
+    ]
+  },
+  "activityfollowreadsearly": {
+    "//Tests/AndroidListenersTests:AndroidListenersTests": [
+      "ActivityListenersTests/followingBeforeAnyActivityReadsNothing()"
+    ]
+  },
+  "neverreleased": {
+    "//Tests/AndroidListenersTests:AndroidListenersTests": [
+      "ActivityListenersPropertyTests/callbacksMatchTheReference()",
+      "ActivityListenersTests/eventAfterDestroyReachesNone(event:)",
+      "ActivityListenersTests/releaseFreesOnlyThatActivitysListeners()",
+      "ActivityListenersTests/silentListenerLivesWithItsActivity()"
+    ]
+  },
+  "releasesall": {
+    "//Tests/AndroidListenersTests:AndroidListenersTests": [
+      "ActivityListenersPropertyTests/callbacksMatchTheReference()",
+      "ActivityListenersTests/releaseFreesOnlyThatActivitysListeners()"
+    ]
+  },
+  "dropscreated": {
+    "//Tests/AndroidListenersTests:AndroidListenersTests": [
+      "ActivityListenersPropertyTests/callbacksMatchTheReference()",
+      "ActivityListenersTests/createdReachesEveryListener()",
+      "InstanceStateForwardingTests/eachListenerGetsItsOwnKeys()",
+      "InstanceStateForwardingTests/foreignKeysGiveAnEmptyState()",
+      "InstanceStateForwardingTests/noSavedStateIsNil()"
+    ]
+  },
+  "dropsstarted": {
+    "//Tests/AndroidListenersTests:AndroidListenersTests": [
+      "ActivityListenersPropertyTests/callbacksMatchTheReference()",
+      "ActivityListenersTests/eachEventReachesEveryListener(event:)",
+      "ActivityListenersTests/eventReachesOnlyItsActivity(event:)"
+    ]
+  },
+  "dropsresumed": {
+    "//Tests/AndroidListenersTests:AndroidListenersTests": [
+      "ActivityListenersPropertyTests/callbacksMatchTheReference()",
+      "ActivityListenersTests/eachEventReachesEveryListener(event:)",
+      "ActivityListenersTests/eventReachesOnlyItsActivity(event:)"
+    ]
+  },
+  "dropspaused": {
+    "//Tests/AndroidListenersTests:AndroidListenersTests": [
+      "ActivityListenersPropertyTests/callbacksMatchTheReference()",
+      "ActivityListenersTests/eachEventReachesEveryListener(event:)",
+      "ActivityListenersTests/eventReachesOnlyItsActivity(event:)"
+    ]
+  },
+  "dropsstopped": {
+    "//Tests/AndroidListenersTests:AndroidListenersTests": [
+      "ActivityListenersPropertyTests/callbacksMatchTheReference()",
+      "ActivityListenersTests/eachEventReachesEveryListener(event:)",
+      "ActivityListenersTests/eventReachesOnlyItsActivity(event:)"
+    ]
+  },
+  "dropsdestroyed": {
+    "//Tests/AndroidListenersTests:AndroidListenersTests": [
+      "ActivityListenersPropertyTests/callbacksMatchTheReference()",
+      "ActivityListenersTests/destroyedReachesEveryListener()"
+    ]
+  },
+  "pausedisstopped": {
+    "//Tests/AndroidListenersTests:AndroidListenersTests": [
+      "ActivityListenersPropertyTests/callbacksMatchTheReference()",
+      "ActivityListenersTests/eachEventReachesEveryListener(event:)",
+      "ActivityListenersTests/eventReachesOnlyItsActivity(event:)"
+    ]
+  },
+  "savesnothing": {
+    "//Tests/AndroidListenersTests:AndroidListenersTests": [
+      "InstanceStateForwardingTests/eachListenerGetsItsOwnKeys()",
+      "InstanceStateForwardingTests/saveAsksEveryListener()"
+    ]
+  },
+  "restoresall": {
+    "//Tests/AndroidListenersTests:AndroidListenersTests": [
+      "InstanceStateForwardingTests/eachListenerGetsItsOwnKeys()",
+      "InstanceStateForwardingTests/foreignKeysGiveAnEmptyState()"
+    ]
+  },
+  "restoresnil": {
+    "//Tests/AndroidListenersTests:AndroidListenersTests": [
+      "InstanceStateForwardingTests/eachListenerGetsItsOwnKeys()",
+      "InstanceStateForwardingTests/foreignKeysGiveAnEmptyState()"
+    ]
+  },
+  "sharedprefix": {
+    "//Tests/AndroidListenersTests:AndroidListenersTests": [
+      "InstanceStateForwardingTests/eachListenerGetsItsOwnKeys()",
+      "InstanceStateForwardingTests/foreignKeysGiveAnEmptyState()",
+      "InstanceStateForwardingTests/saveAsksEveryListener()"
+    ]
+  },
+  "keepsprefix": {
+    "//Tests/AndroidListenersTests:AndroidListenersTests": [
+      "InstanceStateForwardingTests/eachListenerGetsItsOwnKeys()"
+    ]
+  },
+  "bundleprefix": {
+    "//Tests/AndroidListenersTests:AndroidListenersTests": [
+      "InstanceStateForwardingTests/savedKeysStartWithThePrefix()"
+    ]
+  },
+  "createsagain": {
+    "//Tests/AndroidListenersTests:AndroidListenersTests": [
+      "ApplicationListenersTests/createMakesEachListenerOnce()",
+      "ApplicationListenersTests/followingReadsNoRecordAgain()"
+    ]
+  },
+  "appcreatesnone": {
+    "//Tests/AndroidListenersTests:AndroidListenersTests": [
+      "AndroidListenerMacroTests/applicationListenersReadTheProductionKind()",
+      "ApplicationListenersTests/configurationChangePassesItsConfiguration()",
+      "ApplicationListenersTests/createMakesEachListenerOnce()",
+      "ApplicationListenersTests/eachEventReachesEveryListener(event:)",
+      "ApplicationListenersTests/followingReadsNoRecordAgain()",
+      "ApplicationListenersTests/trimPassesItsLevel()"
+    ]
+  },
+  "followrecreates": {
+    "//Tests/AndroidListenersTests:AndroidListenersTests": [
+      "ApplicationListenersTests/createMakesEachListenerOnce()",
+      "ApplicationListenersTests/followingBeforeCreateCreatesNone()",
+      "ApplicationListenersTests/followingReadsNoRecordAgain()"
+    ]
+  },
+  "followcreatesearly": {
+    "//Tests/AndroidListenersTests:AndroidListenersTests": [
+      "ApplicationListenersTests/createMakesEachListenerOnce()",
+      "ApplicationListenersTests/followingBeforeCreateCreatesNone()",
+      "ApplicationListenersTests/followingReadsNoRecordAgain()"
+    ]
+  },
+  "followrereads": {
+    "//Tests/AndroidListenersTests:AndroidListenersTests": [
+      "ApplicationListenersTests/createMakesEachListenerOnce()",
+      "ApplicationListenersTests/followingReadsNoRecordAgain()"
+    ]
+  },
+  "dropsoncreate": {
+    "//Tests/AndroidListenersTests:AndroidListenersTests": [
+      "ApplicationListenersTests/eachEventReachesEveryListener(event:)"
+    ]
+  },
+  "dropstrim": {
+    "//Tests/AndroidListenersTests:AndroidListenersTests": [
+      "ApplicationListenersTests/eachEventReachesEveryListener(event:)",
+      "ApplicationListenersTests/trimPassesItsLevel()"
+    ]
+  },
+  "dropslowmemory": {
+    "//Tests/AndroidListenersTests:AndroidListenersTests": [
+      "ApplicationListenersTests/eachEventReachesEveryListener(event:)"
+    ]
+  },
+  "dropsconfiguration": {
+    "//Tests/AndroidListenersTests:AndroidListenersTests": [
+      "ApplicationListenersTests/configurationChangePassesItsConfiguration()",
+      "ApplicationListenersTests/eachEventReachesEveryListener(event:)"
+    ]
+  },
+  "setignored": {
+    "//Tests/AndroidListenersTests:AndroidListenersTests": [
+      "InstanceStateForwardingTests/saveAsksEveryListener()",
+      "InstanceStateTests/copiesAreIndependent()",
+      "InstanceStateTests/keysAreSorted()",
+      "InstanceStateTests/setThenGet(value:)",
+      "InstanceStateTests/settingAgainReplaces()"
+    ]
+  },
+  "keysunsorted": {
+    "//Tests/AndroidListenersTests:AndroidListenersTests": [
+      "InstanceStateTests/keysAreSorted()"
+    ]
+  },
+  "neverempty": {
+    "//Tests/AndroidListenersTests:AndroidListenersTests": [
+      "InstanceStateTests/newStateIsEmpty()",
+      "InstanceStateTests/settingNilRemoves()"
+    ]
+  },
+  "uihiddenvalue": {
+    "//Tests/AndroidListenersTests:AndroidListenersTests": [
+      "TrimMemoryLevelTests/namedLevelHasAndroidsValue(_:)"
+    ]
+  },
+  "backgroundvalue": {
+    "//Tests/AndroidListenersTests:AndroidListenersTests": [
+      "TrimMemoryLevelTests/namedLevelHasAndroidsValue(_:)"
+    ]
+  },
+  "reversedorder": {
+    "//Tests/AndroidListenersTests:AndroidListenersTests": [
+      "TrimMemoryLevelTests/laterLevelsCompareByValue(lower:higher:)",
+      "TrimMemoryLevelTests/namedLevelsSortInOrder()"
+    ]
+  }
+}

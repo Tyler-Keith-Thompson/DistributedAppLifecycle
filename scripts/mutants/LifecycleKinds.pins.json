@@ -1,0 +1,89 @@
+{
+  "appdelegateletter": {
+    "//Tests/LifecycleKindsTests:LifecycleKindsTests": [
+      "LifecycleKindTests/kindIsItsLetters(_:)"
+    ]
+  },
+  "appdelegatebyteorder": {
+    "//Tests/LifecycleKindsTests:LifecycleKindsTests": [
+      "LifecycleKindTests/kindIsItsLetters(_:)"
+    ]
+  },
+  "scenedelegateletter": {
+    "//Tests/LifecycleKindsTests:LifecycleKindsTests": [
+      "LifecycleKindTests/kindIsItsLetters(_:)"
+    ]
+  },
+  "scenedelegateisapp": {
+    "//Tests/LifecycleKindsTests:LifecycleKindsTests": [
+      "LifecycleKindTests/kindIsItsLetters(_:)",
+      "LifecycleKindTests/kindsAreDistinct()"
+    ]
+  },
+  "watchdelegateletter": {
+    "//Tests/LifecycleKindsTests:LifecycleKindsTests": [
+      "LifecycleKindTests/kindIsItsLetters(_:)"
+    ]
+  },
+  "watchdelegateisapp": {
+    "//Tests/LifecycleKindsTests:LifecycleKindsTests": [
+      "LifecycleKindTests/kindIsItsLetters(_:)",
+      "LifecycleKindTests/kindsAreDistinct()"
+    ]
+  },
+  "macdelegateletter": {
+    "//Tests/LifecycleKindsTests:LifecycleKindsTests": [
+      "LifecycleKindTests/kindIsItsLetters(_:)"
+    ]
+  },
+  "macdelegateisapp": {
+    "//Tests/LifecycleKindsTests:LifecycleKindsTests": [
+      "LifecycleKindTests/kindIsItsLetters(_:)",
+      "LifecycleKindTests/kindsAreDistinct()"
+    ]
+  },
+  "processdelegateletter": {
+    "//Tests/LifecycleKindsTests:LifecycleKindsTests": [
+      "LifecycleKindTests/kindIsItsLetters(_:)"
+    ]
+  },
+  "processdelegateisapp": {
+    "//Tests/LifecycleKindsTests:LifecycleKindsTests": [
+      "LifecycleKindTests/kindIsItsLetters(_:)",
+      "LifecycleKindTests/kindsAreDistinct()"
+    ]
+  },
+  "activitydelegateletter": {
+    "//Tests/LifecycleKindsTests:LifecycleKindsTests": [
+      "LifecycleKindTests/kindIsItsLetters(_:)"
+    ]
+  },
+  "activitydelegateisapp": {
+    "//Tests/LifecycleKindsTests:LifecycleKindsTests": [
+      "LifecycleKindTests/kindIsItsLetters(_:)",
+      "LifecycleKindTests/kindsAreDistinct()"
+    ]
+  },
+  "androidapplicationdelegateletter": {
+    "//Tests/LifecycleKindsTests:LifecycleKindsTests": [
+      "LifecycleKindTests/kindIsItsLetters(_:)"
+    ]
+  },
+  "androidapplicationdelegateisactivity": {
+    "//Tests/LifecycleKindsTests:LifecycleKindsTests": [
+      "LifecycleKindTests/kindIsItsLetters(_:)",
+      "LifecycleKindTests/kindsAreDistinct()"
+    ]
+  },
+  "sessiondelegateletter": {
+    "//Tests/LifecycleKindsTests:LifecycleKindsTests": [
+      "LifecycleKindTests/kindIsItsLetters(_:)"
+    ]
+  },
+  "sessiondelegateisprocess": {
+    "//Tests/LifecycleKindsTests:LifecycleKindsTests": [
+      "LifecycleKindTests/kindIsItsLetters(_:)",
+      "LifecycleKindTests/kindsAreDistinct()"
+    ]
+  }
+}

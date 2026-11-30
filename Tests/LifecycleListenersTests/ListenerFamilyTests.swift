@@ -151,6 +151,30 @@ struct ListenerFamilyTests {
         #expect(recordedListeners == expectedRecorded)
     }
 
+    @Test("Reading a kind's records as a type they don't store creates none of the listeners of the family that reads them as they are again")
+    func otherRecordTypeKeepsTheRecordedFamilysListeners() {
+        let kind = LinkerSetKind(rawValue: 0x6474_6C31)  // "dtl1"
+        @MainActor final class Creations {
+            var count = 0
+        }
+        let creations = Creations()
+        let sut = ListenerFamily<String>(kind: kind, reading: (any FixtureListener.Type).self) { type in
+            creations.count += 1
+            return String(describing: type)
+        }
+        let other = ListenerFamily<String>(kind: kind, reading: (any UnrecordedFixtureListener.Type).self) { String(describing: $0) }
+        let expectedListeners = Set(sut.listeners)
+        // Another test's family of the same kind, record type and listener type may have created
+        // them first, so the count to keep is the one after this family's first read.
+        let expectedCreations = creations.count
+        _ = other.listeners
+
+        let actual = Set(sut.listeners)
+
+        #expect(actual == expectedListeners)
+        #expect(creations.count == expectedCreations)
+    }
+
     @Test("Families of one kind and record type but different listener types keep their own listeners")
     func listenerTypesKeepTheirOwnListeners() {
         let kind = LinkerSetKind(rawValue: 0x6474_6C31)  // "dtl1"

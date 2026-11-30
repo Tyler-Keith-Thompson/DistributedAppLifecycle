@@ -1,0 +1,138 @@
+{
+  "productionkind": {
+    "//Tests/WindowsListenersTests:WindowsListenersTests": [
+      "SessionListenersTests/defaultListenersAreTheMarkedOnes()"
+    ]
+  },
+  "listenertypeskind": {
+    "//Tests/WindowsListenersTests:WindowsListenersTests": [
+      "SessionListenersTests/listenerTypesHoldsTheMarkedTypes()"
+    ]
+  },
+  "createsagain": {
+    "//Tests/WindowsListenersTests:WindowsListenersTests": [
+      "SessionListenersTests/createMakesEachListenerOnce()",
+      "SessionListenersTests/creatingAgainReadsNoRecordAgain()"
+    ]
+  },
+  "createsnone": {
+    "//Tests/WindowsListenersTests:WindowsListenersTests": [
+      "SessionListenersPropertyTests/queryMatchesTheReference()",
+      "SessionListenersTests/createMakesEachListenerOnce()",
+      "SessionListenersTests/creatingAgainReadsNoRecordAgain()",
+      "SessionListenersTests/creatingKeepsTheCreatedListeners()",
+      "SessionListenersTests/creatingOnlyWhileMarked()",
+      "SessionListenersTests/defaultListenersAreTheMarkedOnes()",
+      "SessionListenersTests/endReachesEveryListener(ending:)",
+      "SessionListenersTests/queryAllowsOnlyIfBothAllow(_:)",
+      "SessionListenersTests/queryAsksEveryListener(_:)"
+    ]
+  },
+  "followrereads": {
+    "//Tests/WindowsListenersTests:WindowsListenersTests": [
+      "SessionListenersTests/createMakesEachListenerOnce()",
+      "SessionListenersTests/creatingAgainReadsNoRecordAgain()"
+    ]
+  },
+  "creatingnotmarked": {
+    "//Tests/WindowsListenersTests:WindowsListenersTests": [
+      "SessionListenersTests/creatingOnlyWhileMarked()"
+    ]
+  },
+  "creatingneverreported": {
+    "//Tests/WindowsListenersTests:WindowsListenersTests": [
+      "SessionListenersTests/creatingOnlyWhileMarked()"
+    ]
+  },
+  "creatingdropslisteners": {
+    "//Tests/WindowsListenersTests:WindowsListenersTests": [
+      "SessionListenersTests/creatingAgainReadsNoRecordAgain()",
+      "SessionListenersTests/creatingKeepsTheCreatedListeners()"
+    ]
+  },
+  "anyallows": {
+    "//Tests/WindowsListenersTests:WindowsListenersTests": [
+      "SessionListenersPropertyTests/queryMatchesTheReference()",
+      "SessionListenersTests/creatingKeepsTheCreatedListeners()",
+      "SessionListenersTests/queryAllowsOnlyIfBothAllow(_:)"
+    ]
+  },
+  "lastanswerwins": {
+    "//Tests/WindowsListenersTests:WindowsListenersTests": [
+      "SessionListenersPropertyTests/queryMatchesTheReference()",
+      "SessionListenersTests/queryAllowsOnlyIfBothAllow(_:)"
+    ]
+  },
+  "refusalskipsrest": {
+    "//Tests/WindowsListenersTests:WindowsListenersTests": [
+      "SessionListenersPropertyTests/queryMatchesTheReference()",
+      "SessionListenersTests/queryAsksEveryListener(_:)"
+    ]
+  },
+  "alwaysallows": {
+    "//Tests/WindowsListenersTests:WindowsListenersTests": [
+      "SessionListenersPropertyTests/queryMatchesTheReference()",
+      "SessionListenersTests/creatingKeepsTheCreatedListeners()",
+      "SessionListenersTests/queryAllowsOnlyIfBothAllow(_:)"
+    ]
+  },
+  "startsrefused": {
+    "//Tests/WindowsListenersTests:WindowsListenersTests": [
+      "SessionListenersPropertyTests/queryMatchesTheReference()",
+      "SessionListenersTests/creatingHasNoListeners()",
+      "SessionListenersTests/emptyListenerUsesTheDefaults()",
+      "SessionListenersTests/noListenersAllow()",
+      "SessionListenersTests/queryAllowsOnlyIfBothAllow(_:)",
+      "SessionListenersTests/queryBeforeCreateReachesNone()"
+    ]
+  },
+  "queryreasonsdropped": {
+    "//Tests/WindowsListenersTests:WindowsListenersTests": [
+      "SessionListenersPropertyTests/queryMatchesTheReference()",
+      "SessionListenersTests/defaultListenersAreTheMarkedOnes()",
+      "SessionListenersTests/queryAsksEveryListener(_:)"
+    ]
+  },
+  "endsnone": {
+    "//Tests/WindowsListenersTests:WindowsListenersTests": [
+      "SessionListenersTests/endReachesEveryListener(ending:)"
+    ]
+  },
+  "endingflipped": {
+    "//Tests/WindowsListenersTests:WindowsListenersTests": [
+      "SessionListenersTests/endReachesEveryListener(ending:)"
+    ]
+  },
+  "endreasonsdropped": {
+    "//Tests/WindowsListenersTests:WindowsListenersTests": [
+      "SessionListenersTests/endReachesEveryListener(ending:)"
+    ]
+  },
+  "closeappvalue": {
+    "//Tests/WindowsListenersTests:WindowsListenersTests": [
+      "EndSessionReasonsTests/flagsCombine(_:)",
+      "EndSessionReasonsTests/rawValueIsTheFlag(_:)"
+    ]
+  },
+  "criticalvalue": {
+    "//Tests/WindowsListenersTests:WindowsListenersTests": [
+      "EndSessionReasonsTests/rawValueIsTheFlag(_:)"
+    ]
+  },
+  "logoffvalue": {
+    "//Tests/WindowsListenersTests:WindowsListenersTests": [
+      "EndSessionReasonsTests/rawValueIsTheFlag(_:)"
+    ]
+  },
+  "rawvalueignored": {
+    "//Tests/WindowsListenersTests:WindowsListenersTests": [
+      "EndSessionReasonsTests/flagsCombine(_:)",
+      "EndSessionReasonsTests/rawValueIsTheFlag(_:)"
+    ]
+  },
+  "defaultrefuses": {
+    "//Tests/WindowsListenersTests:WindowsListenersTests": [
+      "SessionListenersTests/emptyListenerUsesTheDefaults()"
+    ]
+  }
+}
